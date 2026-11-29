@@ -28,10 +28,11 @@
  * 권한다 — 첫 확인은 질문 전에 일반 기준으로 돌았기 때문이다. 자동으로 다시 돌리지는
  * 않는다(모든 확인은 하루 상한에 들어간다).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/I18nProvider";
+import { detectInitialLocale } from "@/i18n/dictionary.mjs";
 import type { Dictionary } from "@/i18n/dictionary.mjs";
 import {
   getUserKey,
@@ -100,7 +101,14 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
   const [rechecking, setRechecking] = useState(false);
   const [recheckNotice, setRecheckNotice] = useState<RecheckNotice | null>(null);
 
+  // 읽기 요청 순번 — 늦게 도착한 옛 응답이 화면을 덮지 못하게 한다(2026-11-29 라이브 실측:
+  // 첫 방문 때 en→ko로 언어가 정해지며 읽기가 두 번 나갔고, 두 번째 응답이 방금 누른 "네, 맞아요"를
+  // 되돌려 카드가 다른 항목으로 다시 떴다).
+  const inferSeq = useRef(0);
+
   const infer = useCallback(async () => {
+    const seq = ++inferSeq.current;
+    const stale = () => seq !== inferSeq.current;
     setPhase("loading");
     try {
       const resp = await fetch(
@@ -113,6 +121,7 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
         },
       );
       const data = (await resp.json().catch(() => null)) as InferResponse | null;
+      if (stale()) return;
       if (!data?.ok) {
         setPhase("error");
         return;
@@ -138,6 +147,7 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
       setDropped(new Set(loaded.map((i) => i.id)));
       setPhase("ready");
     } catch {
+      if (stale()) return;
       setPhase("error");
     }
   }, [projectId, locale]);
@@ -150,10 +160,25 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
       setPhase("done");
       return;
     }
-    void infer();
-  }, [projectId, infer]);
+    // 화면 언어는 첫 그리기 때 기본값(en)이었다가 저장·브라우저 언어로 바뀐다(I18nProvider).
+    // 아직 안 정해졌으면 읽지 않는다 — 곧 버려질 언어로 LLM 읽기를 한 번 더 쓰지 않는다.
+    // 언어가 바뀌면 이 effect가 다시 돈다. 저장소가 막힌 브라우저를 위해 잠깐 뒤에는 그냥 읽는다.
+    const settled =
+      detectInitialLocale(
+        typeof window !== "undefined" ? window.localStorage : null,
+        typeof navigator !== "undefined" ? navigator.language : null,
+      ) === locale;
+    if (settled) {
+      void infer();
+      return;
+    }
+    const timer = setTimeout(() => void infer(), 1500);
+    return () => clearTimeout(timer);
+  }, [projectId, infer, locale]);
 
   function confirm() {
+    // 아직 오고 있는 읽기 응답이 확정을 되돌리지 못하게 한다.
+    inferSeq.current++;
     // 2026-10-05: 사용자가 적은 "빠진 것"도 확인된 항목이다 — 앱에서 읽지 못한 원래 의도가 기준이 된다.
     const added = missingItemsFromText(missing, items.map((i) => i.id));
     const kept = [...items.filter((i) => !dropped.has(i.id)), ...added];
