@@ -311,6 +311,21 @@ describe("결함 3 — 문 (c)에서 확정한 뒤 '이 기준으로 다시 확�
     assert.equal(after(undefined), "hide");
   });
 
+  test("2026-11-29: 다른 문도 확정한 항목이 하나라도 있으면 재확인 안내(옛 코드에서 실패). 없으면 사라진다", () => {
+    const after = fn("intentCardAfterConfirm");
+    assert.equal(after("broken", 1), "recheck");
+    assert.equal(after(null, 3), "recheck");
+    assert.equal(after("broken", 0), "hide");
+    assert.equal(after("broken", Number.NaN), "hide");
+    assert.equal(after("differs", 0), "recheck");
+  });
+
+  test("2026-11-29: 재확인은 기준 정리(미러 → 지시서)가 끝난 뒤에 나간다", () => {
+    assert.match(cardSrc, /rulerRef\.current = mirrorThenBuildIntentRuler\(/);
+    const re = cardSrc.slice(cardSrc.indexOf("async function recheckWithIntent()"));
+    assert.ok(re.indexOf("await rulerRef.current") > 0 && re.indexOf("await rulerRef.current") < re.indexOf("runVisualCheck("));
+  });
+
   test("안내 문구·버튼·진행 중 문구가 KO/EN 모두 있고, 개발 용어·숫자 점수가 없다", () => {
     for (const loc of ["ko", "en"]) {
       const c = DICTIONARIES[loc].intentConfirm;
@@ -342,7 +357,7 @@ describe("결함 3 — 문 (c)에서 확정한 뒤 '이 기준으로 다시 확�
   test("카드 배선: 확정 뒤 문 (c)는 'confirmed' 단계로, 재확인은 버튼을 눌렀을 때만(보조 버튼), 확정한 문장을 의도로 보낸다", () => {
     const body = cardSrc.slice(cardSrc.indexOf("  function confirm()"));
     const confirmFn = body.slice(0, body.indexOf("\n  }\n"));
-    assert.match(confirmFn, /intentCardAfterConfirm\(entryDoor\) === "recheck" \? "confirmed" : "done"/);
+    assert.match(confirmFn, /intentCardAfterConfirm\(entryDoor, kept\.length\) === "recheck" \? "confirmed" : "done"/);
     const confirmed = phaseBlock(cardSrc, "confirmed");
     assert.match(confirmed, /c\.differsRecheckLead/);
     assert.match(confirmed, /onClick=\{\(\) => void recheckWithIntent\(\)\}/);

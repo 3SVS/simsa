@@ -797,6 +797,13 @@ const REPORT_STR: Record<ReportLocale, {
   oneLineWorks: string;
   /** ② 성공 경로 — 확언하지도, 침묵하지도 않는 자리. */
   oneLineNoProblems: string;
+  /**
+   * 2026-11-29: 같은 자리인데 **확인한 기준이 하나도 없을 때**(첫 검수 — 사용자가 아직 '꼭 되어야 하는 것'을
+   * 정하지 않았다). 판정은 그대로 두고, 본 범위가 "한 가지 흐름"뿐이라는 것과 기준을 정하면 그 기준으로
+   * 다시 확인한다는 것을 말한다. 라이브 실측에서 고장 앱의 첫 검수가 범위 설명 없이 "문제 없음"으로만 읽혔다.
+   */
+  oneLineNoProblemsNoCriteria: string;
+  nextSetCriteria: string;
   oneLineBroken: (firstWhat: string) => string;
   oneLineUnverified: (firstWhat: string) => string;
   nextTop: (how: string) => string;
@@ -816,6 +823,10 @@ const REPORT_STR: Record<ReportLocale, {
     oneLineWorks: "핵심 흐름이 눈으로 확인한 범위에서 정상 동작했어요.",
     oneLineNoProblems:
       "핵심 흐름을 따라가 봤는데 문제를 찾지 못했어요. 다만 로그인 뒤 화면은 확인하지 않았습니다.",
+    oneLineNoProblemsNoCriteria:
+      "한 가지 흐름을 눌러 봤는데 문제를 찾지 못했어요. 다만 '꼭 되어야 하는 것'을 기준으로 확인한 것은 아직 없고, 로그인 뒤 화면도 확인하지 않았습니다.",
+    nextSetCriteria:
+      "이 앱에서 꼭 되어야 하는 것을 정해 주세요 — 그 기준 하나하나를 실제로 해 보고 다시 알려드려요.",
     oneLineBroken: (w) => `핵심 흐름이 지금은 작동하지 않아요. ${w}`.trim(),
     oneLineUnverified: (w) => `아직 '작동한다'고 확정하기엔 확인이 더 필요해요. ${w}`.trim(),
     nextTop: (how) => `가장 급한 것부터: ${how}`,
@@ -837,6 +848,10 @@ const REPORT_STR: Record<ReportLocale, {
     oneLineWorks: "The core flow worked correctly within what we could observe.",
     oneLineNoProblems:
       "We followed the core flow and could not find a problem. Anything behind a login was not checked.",
+    oneLineNoProblemsNoCriteria:
+      "We tried one flow and could not find a problem. Nothing has been checked against what must work yet, and anything behind a login was not checked.",
+    nextSetCriteria:
+      "Tell us what must work in this app — we'll try each of those for real and report back.",
     oneLineBroken: (w) => `The core flow doesn't work right now. ${w}`.trim(),
     oneLineUnverified: (w) => `More checking is needed before we can confirm it "works". ${w}`.trim(),
     nextTop: (how) => `Most urgent first: ${how}`,
@@ -884,13 +899,17 @@ export function buildNonDevReport(input: VisualCheckInput, locale: ReportLocale 
   // ② "문제를 찾지 못했어요"는 실패가 아니다 — 종전 문구("확인이 더 필요해요")를
   //    그대로 쓰면 성공 경로가 실패처럼 읽힌다. 판정과 문구를 같이 옮긴다.
   const noProblems = input.decision === "Conditionally Ready";
+  // 확인한 기준이 하나도 없는 "문제 못 찾음"은 범위를 말한다(판정 값은 그대로).
+  const noCriteriaChecked = noProblems && (input.acceptanceResults ?? []).length === 0;
   const oneLine =
     works === true
       ? s.oneLineWorks
       : works === false
         ? s.oneLineBroken(firstWhat)
         : noProblems
-          ? s.oneLineNoProblems
+          ? noCriteriaChecked
+            ? s.oneLineNoProblemsNoCriteria
+            : s.oneLineNoProblems
           : s.oneLineUnverified(firstWhat);
 
   // 다음 할 일 (2026-09-28 실측 수정): '가장 급한 것'과 '고친 뒤 다시'는 **고칠 것**이 있을 때만.
@@ -901,7 +920,7 @@ export function buildNonDevReport(input: VisualCheckInput, locale: ReportLocale 
   if (actionable[0]) nextSteps.push(s.nextTop(actionable[0].how));
   if (works === null && !noProblems && input.primaryActionFound === false) nextSteps.push(s.nextNoPrimary);
   const somethingToFix = actionable.length > 0 || works === false || (works === null && !noProblems);
-  nextSteps.push(somethingToFix ? s.nextRerun : s.nextNothingToFix);
+  nextSteps.push(somethingToFix ? s.nextRerun : noCriteriaChecked ? s.nextSetCriteria : s.nextNothingToFix);
 
   // SI 티어 A5: 수용 기준 요약 — 있을 때만. 개수뿐이고 점수가 아니다.
   const ar = input.acceptanceResults ?? [];

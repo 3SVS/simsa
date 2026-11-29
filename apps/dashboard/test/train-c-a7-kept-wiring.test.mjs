@@ -40,7 +40,7 @@ test("K-1: confirm()이 kept 항목 id를 intentConfirmedItemIds로 남긴다(�
 
 test("K-2: confirm()이 미러 뒤 역추론 지시서 생성에 kept id를 동봉한다(실패는 조용히)", () => {
   const body = confirmBody(card);
-  assert.match(body, /void mirrorThenBuildIntentRuler\(projectId, locale === "en" \? "en" : "ko", kept\.map\(\(i\) => i\.id\)\)\.catch\(\(\) => undefined\)/);
+  assert.match(body, /rulerRef\.current = mirrorThenBuildIntentRuler\(projectId, locale === "en" \? "en" : "ko", kept\.map\(\(i\) => i\.id\)\)\.catch\(\(\) => undefined\)/);
 });
 
 test("K-3: 헬퍼 — 미러 먼저, 확인 0이면 생성 안 함, 있으면 confirmedItemIds로", () => {

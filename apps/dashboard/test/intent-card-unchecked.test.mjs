@@ -46,3 +46,19 @@ describe("맞나요? 카드 — 읽기 한 번 · 늦은 응답이 확정을 못
     assert.ok(card.includes("return () => clearTimeout(timer);"));
   });
 });
+
+describe("맞나요? 카드 — 읽어 낸 초안을 저장해 방문마다 목록이 바뀌지 않는다 (2026-11-29 라이브 실측)", () => {
+  const card = read("src", "components", "IntentConfirmCard.tsx");
+  it("같은 언어의 저장된 초안이 있으면 서버를 다시 부르지 않는다", () => {
+    assert.ok(card.includes("const saved = loadExtendedProjectData(projectId)?.intentDraft;"));
+    assert.ok(card.includes("saved && saved.locale === locale"));
+    assert.ok(card.includes("savedData?.ok && savedData.inferred ? null : await fetch("));
+  });
+  it("새로 읽은 것 중 읽기에 성공한 것만 저장한다(못 읽음·용량 초과는 다음에 다시 읽는다)", () => {
+    assert.ok(card.includes("if (resp && data?.ok && data.inferred) {"));
+    assert.ok(card.includes("intentDraft: { locale:"));
+  });
+  it("저장 자리는 프로젝트 확장 데이터(intentDraft)", () => {
+    assert.ok(read("src", "lib", "workflow-store.ts").includes("intentDraft?: { locale: \"ko\" | \"en\"; savedAt: string; data: unknown };"));
+  });
+});

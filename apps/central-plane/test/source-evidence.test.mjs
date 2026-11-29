@@ -207,3 +207,17 @@ describe("★증거가 없으면 빈 아이디어를 돌려준다 (②) — 지�
     assert.match(idea, /supabase/);
   });
 });
+
+// 2026-11-29 라이브 실측: 읽어 낸 항목 9개가 전부 겉모습이었다 — 항목은 해 보고 확인할 수 있는 동작이어야 한다.
+describe("composeIdeaFromEvidence — 확인 항목 쓰는 법 (옛 코드에서 실패)", () => {
+  const ev = { kind: "website", reference: "https://x.example/", title: "작동해?", text: "AI로 만든 서비스의 실제 작동 여부를 검증합니다.", stack: { tools: [], hosting: null, data: null }, readSources: ["page"] };
+  it("KO: 동작으로 적기 · 입력에 따라 결과가 달라짐 · 저장이 남음 · 겉모습 항목 금지 — 증거보다 앞에 온다", () => {
+    const idea = composeIdeaFromEvidence(ev, "ko");
+    for (const re of [/직접 해 보고 결과로 확인할 수 있는 동작/, /입력을 다르게 넣으면 결과도 그 입력에 맞게 달라진다/, /새로 고치거나 다른 사람이 열어도/, /겉모습·분위기·문구 품질/]) assert.match(idea, re);
+    assert.ok(idea.indexOf("[확인 항목 쓰는 법]") < idea.indexOf("[What the project says about itself]"));
+  });
+  it("EN도 같은 안내. 증거가 없으면 여전히 빈 문자열(안내만으로 LLM을 부르지 않는다)", () => {
+    assert.match(composeIdeaFromEvidence(ev, "en"), /a different input gives a result that matches that input/);
+    assert.equal(composeIdeaFromEvidence({ ...ev, title: "", text: "" }, "ko"), "");
+  });
+});

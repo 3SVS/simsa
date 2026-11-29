@@ -224,3 +224,45 @@ describe("planner — 주소 칸에는 실제 주소를 넣는다", () => {
     assert.equal(p2.find((s) => s.action === "type").value, "서울");
   });
 });
+
+// ── 2026-11-29 라이브 실측(app.trysimsa.com, 익명): 파일럿 ChatGPT 앱이 "문제를 찾지 못했어요"로 나왔다 ──
+describe("H2 — Enter로 내는 흐름도 껍데기를 본다 · 진행 화면을 결과로 읽지 않는다 (옛 코드에서 실패)", () => {
+  const runner = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
+  it("두 번째 시도는 클릭 단계가 없는 계획에서도 돈다(planHasClick 조건 없음) + 같은 방식(Enter)으로 낸다", () => {
+    assert.doesNotMatch(runner, /if \(typedStep && planHasClick && !gate/);
+    assert.match(runner, /if \(typedStep && !gate && networkFailures\.length === 0 && !overBudget\(\)\)/);
+    assert.match(runner, /await field\.fill\(value2, \{ timeout: 8000 \}\);\s*\/\/[^\n]*\n\s*if \(!planHasClick\) await field\.press\("Enter"\)/);
+  });
+  it("진행 중 문구: '검사하고 있습니다'·'…하는 중'·'잠시만'도 진행 중이다. 끝난 결과 화면은 아니다", () => {
+    const m = runner.match(/export const IN_PROGRESS_RE = (\/.*\/i);/);
+    assert.ok(m, "IN_PROGRESS_RE를 찾는다");
+    const re = new RegExp(m[1].slice(1, -2), "i");
+    for (const t of ["AI 서비스를 검사하고 있습니다", "결과를 정리하는 중", "잠시만 기다려 주세요", "분석 중…", "Loading"]) assert.ok(re.test(t), t);
+    for (const t of ["검사 완료 서비스 건강도 78/100", "2개의 문제를 발견했습니다", "예약이 완료되었습니다"]) assert.ok(!re.test(t), t);
+  });
+  it("화면이 연속 두 번 같아야 멈춘 것으로 본다", () => {
+    assert.match(runner, /if \(same >= 2 && !IN_PROGRESS_RE\.test\(now\)\) return now;/);
+  });
+});
+
+describe("확인한 기준이 없는 '문제 못 찾음'은 범위를 말한다 (옛 코드에서 실패)", () => {
+  const input = {
+    targetUrl: "https://x.example/", intentAnchor: "핵심 기능", decision: "Conditionally Ready", loadStatus: 200,
+    consoleErrors: [], networkFailures: [], primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [{ label: "입력", ok: true }],
+  };
+  it("기준 0개: 한 줄이 '기준으로 확인한 것은 아직 없다'를 말하고, 다음 할 일은 기준 정하기(KO/EN). 판정 값은 그대로", () => {
+    const ko = R.buildNonDevReport(input, "ko");
+    assert.equal(ko.verdict, "문제를 찾지 못했어요");
+    assert.equal(ko.works, null);
+    assert.match(ko.oneLine, /꼭 되어야 하는 것.*아직 없고/);
+    assert.match(ko.nextSteps.at(-1), /꼭 되어야 하는 것을 정해 주세요/);
+    const en = R.buildNonDevReport(input, "en");
+    assert.match(en.oneLine, /Nothing has been checked against what must work yet/);
+  });
+  it("기준을 확인한 런은 종전 문구 그대로", () => {
+    const withAc = { ...input, acceptanceResults: [{ acceptanceId: "AC-1", featureTitle: "예약", then: "예약이 된다", status: "no_problem" }] };
+    const ko = R.buildNonDevReport(withAc, "ko");
+    assert.match(ko.oneLine, /핵심 흐름을 따라가 봤는데 문제를 찾지 못했어요/);
+    assert.match(ko.nextSteps.at(-1), /지금 고칠 것은 없어요/);
+  });
+});

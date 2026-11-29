@@ -40,4 +40,4 @@ export function intentCardCanConfirm(input: {
 }): boolean;
 
 /** PR #571 검증 결함 3: door (c) offers a re-check with the confirmed line after confirming. */
-export function intentCardAfterConfirm(entryDoor: unknown): "recheck" | "hide";
+export function intentCardAfterConfirm(entryDoor: unknown, confirmedCount?: number): "recheck" | "hide";
