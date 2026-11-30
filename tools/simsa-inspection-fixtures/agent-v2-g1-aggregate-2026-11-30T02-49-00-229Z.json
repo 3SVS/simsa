@@ -1,0 +1,51 @@
+{
+ "model": "gpt-5.6-sol",
+ "runs": 1,
+ "spentUsd": 18.2625,
+ "maxUsd": 30,
+ "stoppedByBudget": false,
+ "mean": {
+  "hitPct": 89.5,
+  "mismatchPct": 33.3,
+  "opposite": 0,
+  "extra": 5,
+  "citedPct": 100,
+  "decisionsOk": 12,
+  "errors": 0
+ },
+ "gatePassAllRuns": false,
+ "perRun": [
+  {
+   "k": 1,
+   "kstStart": "2026. 11. 30. 오전 11:49:00",
+   "summary": {
+    "apps": 12,
+    "errors": 0,
+    "keyCells": 19,
+    "hits": 17,
+    "hitPct": 89.5,
+    "nightOnlyHits": 1,
+    "timeDependentNotJudged": 3,
+    "mismatchKey": 3,
+    "mismatchHits": 1,
+    "mismatchPct": 33.3,
+    "opposite": 0,
+    "extra": 5,
+    "derived": 4,
+    "unknownFails": 3,
+    "citedPct": 100,
+    "decisionsOk": 12,
+    "gate": {
+     "hits80": true,
+     "mismatch80": false,
+     "opposite0": true,
+     "extraLe1": false,
+     "cited100": true,
+     "noErrors": true,
+     "pass": false
+    }
+   },
+   "usd": 18.2625
+  }
+ ]
+}
