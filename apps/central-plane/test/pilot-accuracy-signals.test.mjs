@@ -317,3 +317,33 @@ describe("H6 — 양식의 한 칸만 채운 것은 '해 봤다'가 아니다 (�
     assert.match(runner, /evidence\.formHalfDriven \? \{ formHalfDriven: true \}/);
   });
 });
+
+// ── 2026-11-30: 시작 화면의 약속 "체크하지 않으면 보기만 하고 입력·제출은 하지 않아요"를 기본 엔진도 지킨다 ──
+describe("보기 전용 런 — 입력 칸에 아무것도 넣지 않는다 (옛 코드에서 실패)", () => {
+  const runner = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
+  const server = readFileSync(new URL("../inspector-container/server.mjs", import.meta.url), "utf8");
+  it("러너 배선: 보기 전용이면 계획에 입력 칸을 넘기지 않는다(핵심 흐름·기준 시나리오 모두), 서버가 값을 넘긴다", () => {
+    assert.match(runner, /inputs: readOnly \? \[\] : inputs,/);
+    assert.match(runner, /const inputs = readOnly \? \[\] : await collectInputs\(page\);/);
+    assert.match(server, /readOnly: payload\.readOnly === true,/);
+  });
+  it("입력 칸이 없는 계획은 값을 넣는 단계가 없다(버튼만 누르거나 보기만 한다)", () => {
+    const plan = planVisualFlow({ intentAnchor: "핵심 기능", ctas: [{ text: "시작하기", selector: "text=시작하기" }], inputs: [] });
+    assert.ok(plan.every((s) => s.action !== "type"));
+  });
+  it("입력 칸을 건너뛴 런은 '문제를 찾지 못했어요'도 고장도 아니다 — 직접 확인 필요", () => {
+    const base = { loadStatus: 200, networkFailures: [], interacted: true, routeAfterClick: null, primaryActionFound: true };
+    assert.equal(R.decideFromEvidence({ ...base, visibleChangeAfterAction: true, readOnlySkippedInput: true }, [{ ok: true }]), "User Acceptance Required");
+    assert.equal(R.decideFromEvidence({ ...base, visibleChangeAfterAction: false, consoleErrorCount: 2, readOnlySkippedInput: true }, [{ ok: true }]), "User Acceptance Required");
+    assert.equal(R.decideFromEvidence({ ...base, readOnlySkippedInput: true, networkFailures: ["GET /api 500"] }, [{ ok: true }]), "Needs Fix", "진짜 실패 신호는 그대로");
+  });
+  it("리포트가 이유와 다음 할 일(동의에 체크하고 다시)을 쉬운 말로 말한다(KO/EN)", () => {
+    const input = { targetUrl: "https://x.example/", intentAnchor: "핵심 기능", decision: "User Acceptance Required", loadStatus: 200,
+      consoleErrors: [], networkFailures: [], primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], readOnlySkippedInput: true };
+    const f = R.buildNonDevReport(input, "ko").findings.find((x) => x.code === "read_only_run");
+    assert.ok(f);
+    assert.match(f.what, /보기만 했어요/);
+    assert.match(f.how, /동의에 체크하고 다시 확인/);
+    assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "read_only_run"));
+  });
+});

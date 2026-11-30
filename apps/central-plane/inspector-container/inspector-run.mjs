@@ -124,7 +124,7 @@ const STEP_NOTES = {
  * sampleQuery has NO default here on purpose: planVisualFlow picks one from the
  * locale, and a default at this seam would silently win over it.
  */
-export async function runInspection({ targetUrl, intent, outDir, sampleQuery, locale = "ko", budgetMs, runId, onPhase, signup, acceptancePlan }) {
+export async function runInspection({ targetUrl, intent, outDir, sampleQuery, locale = "ko", budgetMs, runId, onPhase, signup, acceptancePlan, readOnly = false }) {
   const N = STEP_NOTES[locale === "en" ? "en" : "ko"];
   // E-corpus-1 phase log: one line per runner phase, elapsed-stamped, so the
   // LAST entry before silence names the exact operation that hangs.
@@ -231,6 +231,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     outputLanguageMismatch: null,
     needsUserCredential: null,
     formHalfDriven: null,
+    readOnlySkippedInput: null,
   };
   /** 리포트용 상세(판정용 boolean과 분리). */
   const pilotSignals = { cannedResult: null, outputLanguageMismatch: null, needsUserCredential: null };
@@ -337,10 +338,15 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     const inputs = await collectInputs(page);
     plog(`collect:inputs done n=${inputs.length}`);
 
+    // 보기 전용 런: 입력 칸을 계획에서 뺀다 — 값을 넣지도, Enter로 내지도 않는다(버튼 누르기는 한다, agent 엔진과 같은 선).
+    if (readOnly && inputs.length > 0) {
+      evidence.readOnlySkippedInput = true;
+      plog(`readonly:skipped inputs=${inputs.length}`);
+    }
     const plan = planVisualFlow({
       intentAnchor: intent,
       ctas: ctas.map((c) => ({ text: c.text, selector: c.selector })),
-      inputs,
+      inputs: readOnly ? [] : inputs,
       forbidden: FORBIDDEN_ACTIONS,
       sampleQuery,
       locale,
@@ -569,7 +575,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
           acceptanceResults.push({ acceptanceId: sc.acceptanceId, featureTitle: sc.featureTitle, then: sc.then, status: "not_run", note: "budget" });
           continue;
         }
-        const r = await runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles });
+        const r = await runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles, readOnly });
         acceptanceResults.push(r);
         if (r.status === "broken" || r.status === "not_confirmed") {
           acceptanceStepFailures.push({ label: `${sc.acceptanceId} ${sc.featureTitle}`, ok: false, note: r.note });
@@ -665,6 +671,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     ...(missingIndexFile ? { missingIndexFile: true } : {}),
     ...(pilotSignals.cannedResult ? { cannedResult: pilotSignals.cannedResult } : {}),
     ...(evidence.formHalfDriven ? { formHalfDriven: true } : {}),
+    ...(evidence.readOnlySkippedInput ? { readOnlySkippedInput: true } : {}),
     ...(pilotSignals.outputLanguageMismatch ? { outputLanguageMismatch: pilotSignals.outputLanguageMismatch } : {}),
     ...(pilotSignals.needsUserCredential ? { needsUserCredential: pilotSignals.needsUserCredential } : {}),
   };
@@ -730,7 +737,7 @@ function safeLogHost(url) {
  * 안전 레일은 핵심 흐름과 동일(forbidden 리스트로 계획, 클릭 시 classifyActionSafety 재확인).
  * 절대 throw하지 않는다 — 실패는 결과의 status로만 돌아간다.
  */
-async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles }) {
+async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles, readOnly = false }) {
   const N = STEP_NOTES[locale === "en" ? "en" : "ko"];
   const base = { acceptanceId: sc.acceptanceId, featureTitle: sc.featureTitle, then: sc.then };
   // 시나리오당 예산: 남은 시간을 넘기지 않고 최대 40초.
@@ -754,7 +761,7 @@ async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline,
     await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: Math.max(5000, Math.min(20000, budget - 3000)) });
     await page.waitForTimeout(1200);
     const ctas = await collectCtas(page);
-    const inputs = await collectInputs(page);
+    const inputs = readOnly ? [] : await collectInputs(page);
     const plan = planVisualFlow({
       intentAnchor: sc.anchor,
       ctas: ctas.map((c) => ({ text: c.text, selector: c.selector })),

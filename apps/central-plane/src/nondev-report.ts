@@ -73,6 +73,8 @@ export interface VisualCheckInput {
   cannedResult?: { intentMentionsReview: boolean } | null;
   /** H6 (2026-11-30): 입력 칸이 여럿인 양식인데 한 칸만 채우고 Enter를 쳤다 — 제출까지 해 본 것이 아니다. */
   formHalfDriven?: boolean | null;
+  /** 보기 전용 런(시험 데이터 동의 없음)이라 입력 칸에 아무것도 넣지 않았다. */
+  readOnlySkippedInput?: boolean | null;
   /** H4: 흐름 뒤 앱이 낸 결과가 화면 언어와 다른 언어로 나왔다(예: 한국어 앱에 중국어 결과). */
   outputLanguageMismatch?: { found: string; sample: string } | null;
   /** H5: 핵심 동작을 누르자 "API 키를 넣어 주세요"처럼 사용자 자격 증명을 요구하는 안내가 떴다. */
@@ -134,6 +136,7 @@ export const FINDING_CODES = [
   "missing_index_file",
   // 2026-11-30 로컬 실측(H6)
   "form_half_driven",
+  "read_only_run",
 ] as const;
 
 export type FindingCode = (typeof FINDING_CODES)[number];
@@ -270,6 +273,7 @@ const FIND: Record<ReportLocale, {
   noiseInfo: WWH;
   noPrimary: WWH;
   formHalfDriven: WWH;
+  readOnlyRun: WWH;
   stepFailed: (label: string, note?: string) => WWH;
   acBroken: (featureTitle: string, then: string) => WWH;
   acNotConfirmed: (featureTitle: string, then: string) => WWH;
@@ -309,6 +313,11 @@ const FIND: Record<ReportLocale, {
       what: "외부 스크립트 일부가 불러와지지 않았어요 (앱 자체 문제는 아니에요).",
       why: "광고·통계·폰트 같은 외부 서비스 요청이 실패했지만, 앱의 핵심 동작과는 무관해요. (자동 검수가 봇으로 차단됐을 때도 이렇게 보여요.)",
       how: "특별히 고칠 필요는 없어요. 신경 쓰이면 안 쓰는 외부 스크립트를 정리하세요.",
+    },
+    readOnlyRun: {
+      what: "입력은 하지 않고 보기만 했어요.",
+      why: "시험 데이터를 만들어도 된다는 동의가 없어서 입력 칸에는 아무것도 넣지 않았어요. 그래서 무언가를 넣어야 되는 기능은 확인하지 못했어요. 앱이 고장 났다는 뜻은 아니에요.",
+      how: "이 앱이 본인 것이고 시험 데이터(이름 '심사테스트')를 만들어도 괜찮다면, 동의에 체크하고 다시 확인해 주세요.",
     },
     formHalfDriven: {
       what: "입력 칸이 여러 개인 양식이라, 끝까지 내 보지는 못했어요.",
@@ -393,6 +402,11 @@ const FIND: Record<ReportLocale, {
       what: "Some external scripts didn't load (not a problem with your app).",
       why: "Requests to third-party services like ads, analytics, or fonts failed, but they're unrelated to your app's core behavior. (This also shows up when the automated review is bot-blocked.)",
       how: "No action needed. If it bothers you, remove third-party scripts you don't use.",
+    },
+    readOnlyRun: {
+      what: "We only looked — we did not type anything.",
+      why: "Without your consent to create test data we left every input empty, so features that need input could not be confirmed. This does not mean the app is broken.",
+      how: "If this app is yours and test data (name '심사테스트') is fine, tick the consent box and check again.",
     },
     formHalfDriven: {
       what: "This is a form with several fields, and we did not get to submit it.",
@@ -609,6 +623,11 @@ export interface DecisionEvidence {
    * 측정된 true만 신호.
    */
   formHalfDriven?: boolean | null;
+  /**
+   * 2026-11-30: 보기 전용 런인데 화면에 입력 칸이 있었다 — 넣지 않았으므로 입력이 필요한 기능은 본 것이 아니다.
+   * 고장도, "문제 못 찾음"도 말하지 않는다. 측정된 true만 신호.
+   */
+  readOnlySkippedInput?: boolean | null;
   /** H4 (2026-10-04): 결과 언어가 화면 언어와 다르다 — 고장 판정이 아니라 "사람 확인"으로 낮춘다. */
   outputLanguageMismatch?: boolean | null;
   /** H5 (2026-10-04): 시작하려면 사용자가 직접 API 키 등을 넣어야 한다 — 고장이 아니라 "사람 확인"(비개발자 막힘). */
@@ -651,7 +670,7 @@ export function decideFromEvidence(
   // a no-change action alone stays "couldn't confirm" (subtle UIs exist).
   // H6: 양식의 한 칸만 채운 것은 "동작"이 아니다 — 변화가 없는 것이 당연하므로 크래시 결합으로 보지 않는다
   // (실측: 낮에는 작동하는 v0 미용실 앱이 React 경고 하나 + 이 Enter로 "작동 안 해요"가 됐다).
-  if (e.interacted && e.visibleChangeAfterAction === false && (e.consoleErrorCount ?? 0) > 0 && e.formHalfDriven !== true) return "Needs Fix";
+  if (e.interacted && e.visibleChangeAfterAction === false && (e.consoleErrorCount ?? 0) > 0 && e.formHalfDriven !== true && e.readOnlySkippedInput !== true) return "Needs Fix";
   // G4-① (2026-07-18): 화면은 바뀌었는데(항목이 추가된 것처럼 보였는데) 새로고침
   // 후 입력한 내용이 사라졌다 — 낙관적 UI만 있고 저장이 없는 앱(Potemkin의 마지막
   // 형태). 측정된 false만 신호: null/undefined(비적용·측정 실패)는 판정 무영향,
@@ -694,6 +713,8 @@ export function decideFromEvidence(
   // H6: 양식을 끝까지 내 보지 못했으면 긍정 판정을 하지 않는다(실측: 고장 난 Claude 미용실 앱이 이름 한 칸 +
   // Enter 뒤 글자 하나 바뀐 것으로 "문제를 찾지 못했어요"가 됐다).
   if (e.formHalfDriven === true) return "User Acceptance Required";
+  // 보기 전용이라 입력 칸을 건너뛰었으면 긍정 판정을 하지 않는다 — 시작 화면의 약속("그러면 확인하지 못해요")대로.
+  if (e.readOnlySkippedInput === true) return "User Acceptance Required";
   if (e.interacted && e.loginDepth === "L3" && e.persistedAfterReload === true) return "Ready";
   if (e.interacted) return "Conditionally Ready";
   return "Not Verified";
@@ -724,6 +745,9 @@ export function classifyFindings(input: VisualCheckInput, locale: ReportLocale =
   }
   if (input.missingIndexFile) {
     findings.push({ severity: "high", code: "missing_index_file", ...t.missingIndex, evidence: "static host root 404" });
+  }
+  if (input.readOnlySkippedInput) {
+    findings.push({ severity: "medium", code: "read_only_run", ...t.readOnlyRun, evidence: null });
   }
   if (input.formHalfDriven) {
     findings.push({ severity: "medium", code: "form_half_driven", ...t.formHalfDriven, evidence: null });

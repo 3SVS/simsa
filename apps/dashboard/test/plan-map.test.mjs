@@ -62,7 +62,7 @@ describe("buildPlanMapPreview", () => {
   it("always exposes the read-only gate set, all requiring approval", () => {
     const p = buildPlanMapPreview({ title: "P" });
     const keys = p.gates.map((g) => g.key);
-    for (const required of ["merge", "deploy", "migration", "mcpPublish", "npmPublish", "auth", "payment", "dns", "productionWrite"]) {
+    for (const required of ["merge", "deploy", "migration", "auth", "payment", "dns", "productionWrite"]) {
       assert.ok(keys.includes(required), `missing gate ${required}`);
     }
     assert.ok(p.gates.every((g) => g.requiresApproval === true));
@@ -119,4 +119,9 @@ describe("planMap dictionary", () => {
       }
     }
   });
+});
+
+it("2026-11-30: 비개발자 지도에 저장소 릴리스 관문(MCP·npm 게시)은 없다", () => {
+  const keys = PLAN_MAP_GATES.map((g) => g.key);
+  assert.ok(!keys.includes("mcpPublish") && !keys.includes("npmPublish"));
 });

@@ -29,8 +29,8 @@ export const PLAN_MAP_GATES = [
   { key: "merge", risk: "low" },
   { key: "deploy", risk: "medium" },
   { key: "migration", risk: "high" },
-  { key: "mcpPublish", risk: "medium" },
-  { key: "npmPublish", risk: "medium" },
+  // 2026-11-30 라이브 실측: "MCP 게시"·"npm 게시"는 Conclave 저장소 자체의 릴리스 관문이었다 — 비개발자의
+  // 앱에는 해당이 없고 뜻도 통하지 않아 지도에서 뺐다(사전 문구는 남겨 둔다).
   { key: "auth", risk: "high" },
   { key: "payment", risk: "high" },
   { key: "dns", risk: "high" },
