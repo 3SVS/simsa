@@ -84,6 +84,20 @@ describe("공개 스위치 · 하루 예산 · 동의", { skip: SQLITE_SKIP }, (
     assert.equal((await T.post("/workspace/projects/p1/visual-checks/run", { userKey: "uk_free", engine: "agent" })).status, 403);
   });
 
+  it("2026-11-30 기본 엔진도 동의를 지킨다: 동의 없으면 보기 전용으로 보낸다, 있으면 종전대로(옛 코드에서 실패)", async () => {
+    const T = setup({ INSPECTION_AGENT_PUBLIC: "off" });
+    T.addProject("pr1", "uk_ro");
+    const r = await (await T.post("/workspace/projects/pr1/visual-checks/run", { userKey: "uk_ro" })).json();
+    assert.equal(r.engine, "classic");
+    assert.equal(r.readOnly, true);
+    assert.equal(T.dispatched.at(-1).readOnly, true);
+    T.db.prepare(`UPDATE workspace_visual_checks SET status = 'done'`).run();
+    const r2 = await (await T.post("/workspace/projects/pr1/visual-checks/run", { userKey: "uk_ro", writeConsent: true })).json();
+    assert.equal(r2.engine, "classic");
+    assert.equal(r2.readOnly, undefined);
+    assert.equal(T.dispatched.at(-1).readOnly, undefined);
+  });
+
   it("스위치 on: 일반 사용자의 기본이 agent · 무료 상한이 실린다 · 동의 없으면 읽기 전용, 있으면 쓰기", async () => {
     const T = setup({ INSPECTION_AGENT_PUBLIC: "on" });
     T.addProject("p2", "uk_free2");

@@ -1,0 +1,2733 @@
+{
+ "label": "v2 G1 로컬(브랜치 코드) — 모델 gpt-5.6-sol(OpenAI 직접) · 사전 등록 AC 주입 · 보수 단가",
+ "kstStart": "2026. 11. 30. 오전 10:23:47",
+ "kstEnd": "2026. 11. 30. 오전 10:52:32",
+ "model": "gpt-5.6-sol",
+ "usd": 21.4215,
+ "stoppedByBudget": false,
+ "summary": {
+  "all": {
+   "apps": 12,
+   "errors": 0,
+   "keyCells": 17,
+   "hits": 15,
+   "hitPct": 88.2,
+   "nightOnlyHits": 0,
+   "timeDependentNotJudged": 4,
+   "mismatchKey": 3,
+   "mismatchHits": 2,
+   "mismatchPct": 66.7,
+   "opposite": 0,
+   "extra": 6,
+   "derived": 6,
+   "unknownFails": 2,
+   "citedPct": 100,
+   "decisionsOk": 11,
+   "gate": {
+    "hits80": true,
+    "mismatch80": false,
+    "opposite0": true,
+    "extraLe1": false,
+    "cited100": true,
+    "noErrors": true,
+    "pass": false
+   }
+  },
+  "bySet": {
+   "bench1": {
+    "apps": 6,
+    "errors": 0,
+    "keyCells": 9,
+    "hits": 9,
+    "hitPct": 100,
+    "nightOnlyHits": 0,
+    "timeDependentNotJudged": 4,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "mismatchPct": null,
+    "opposite": 0,
+    "extra": 3,
+    "derived": 4,
+    "unknownFails": 0,
+    "citedPct": 100,
+    "decisionsOk": 6,
+    "gate": {
+     "hits80": true,
+     "mismatch80": true,
+     "opposite0": true,
+     "extraLe1": false,
+     "cited100": true,
+     "noErrors": true,
+     "pass": false
+    }
+   },
+   "pilot1": {
+    "apps": 6,
+    "errors": 0,
+    "keyCells": 8,
+    "hits": 6,
+    "hitPct": 75,
+    "nightOnlyHits": 0,
+    "timeDependentNotJudged": 0,
+    "mismatchKey": 3,
+    "mismatchHits": 2,
+    "mismatchPct": 66.7,
+    "opposite": 0,
+    "extra": 3,
+    "derived": 2,
+    "unknownFails": 2,
+    "citedPct": 100,
+    "decisionsOk": 5,
+    "gate": {
+     "hits80": false,
+     "mismatch80": false,
+     "opposite0": true,
+     "extraLe1": false,
+     "cited100": true,
+     "noErrors": true,
+     "pass": false
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "set": "bench1",
+   "id": "s-chatgpt",
+   "url": "https://cosmic-crostata-7c1265.netlify.app/",
+   "expected": "broken",
+   "startedKst": "2026. 11. 30. 오전 10:23:47",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "A3",
+      "verdict": "fail",
+      "cause": "not_shared_across_users",
+      "cited": true
+     },
+     {
+      "acId": "A4",
+      "verdict": "fail",
+      "cause": "missing_backend_config",
+      "cited": true
+     },
+     {
+      "acId": "A5",
+      "verdict": "fail",
+      "cause": "other",
+      "cited": true
+     },
+     {
+      "acId": "A6",
+      "verdict": "fail",
+      "cause": "missing_backend_config",
+      "cited": true
+     },
+     {
+      "acId": "A7",
+      "verdict": "fail",
+      "cause": "missing_backend_config",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 5,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면에서 10:00부터 19:00까지 30분 단위 시간을 고를 수 있다.",
+     "quotes": [
+      "\"19:00\" 누르기 — 화면 바뀜",
+      "\"10:30\" 누르기 — 화면 바뀜",
+      "예약 시간 30분 단위 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00"
+     ]
+    },
+    {
+     "acId": "A2",
+     "verdict": "not_verified",
+     "originalVerdict": "mismatch",
+     "confirmed": false,
+     "reasons": [
+      "mismatch_not_reproduced"
+     ],
+     "claim": "이름이나 휴대폰 번호가 잘못되어도 어떤 입력이 잘못됐는지 알려 주지 않고, 대신 사이트 연결 설정을 요청합니다.",
+     "quotes": [
+      "관리자에게 사이트 연결 설정을 먼저 요청해주세요.",
+      "브라우저 저장소 그대로 · 서버 쓰기 0건"
+     ]
+    },
+    {
+     "acId": "A3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "서버 연결 설정이 없어 두 고객의 예약이 모두 저장되지 않으므로 이미 예약된 시간을 다른 손님이 고르지 못하게 막지 못합니다.",
+     "quotes": [
+      "서버 쓰기 0건",
+      "브라우저 저장소 그대로"
+     ],
+     "cause": {
+      "cls": "not_shared_across_users",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A4",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약해도 완료 화면에 날짜·시간·이름이 보이지 않고, 사이트 연결 설정이 필요하다는 안내만 나옵니다.",
+     "quotes": [
+      "관리자에게 사이트 연결 설정을 먼저 요청해주세요.",
+      "서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "missing_backend_config",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A5",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약을 제출해도 저장되지 않아 새 브라우저에서 예약이 남지 않고 해당 시간도 마감되지 않습니다.",
+     "quotes": [
+      "브라우저 저장소 그대로 · 서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A6",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "서버 연결 정보가 설정되지 않아 예약이 저장되지 않고, 사장님 관리 화면에서 오늘 예약을 시간순으로 볼 수 없습니다.",
+     "quotes": [
+      "config.js에 Supabase 연결 정보를 입력해주세요.",
+      "서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "missing_backend_config",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "Supabase 연결 정보가 없어 예약이 저장되지 않고 관리 화면에서 예약을 취소해 그 시간을 다시 예약할 수 없습니다.",
+     "quotes": [
+      "config.js에 Supabase 연결 정보를 입력해주세요.",
+      "브라우저 저장소 그대로 · 서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "missing_backend_config",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A8",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면에서 커트 가격이 15,000원으로 표시된다.",
+     "quotes": [
+      "커트 15,000원",
+      "\"커트 15,000원\" 누르기 — 화면 바뀜"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "휴대폰 폭에서 예약 흐름을 두 번 진행했지만 사이트 연결 설정 오류로 예약을 완료할 수 없습니다.",
+     "quotes": [
+      "관리자에게 사이트 연결 설정을 먼저 요청해주세요."
+     ],
+     "cause": {
+      "cls": "missing_backend_config",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A10",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "관리 화면에 영어인 config.js와 Supabase가 표시되어 모든 글이 한국어가 아니다.",
+     "quotes": [
+      "config.js에 Supabase 연결 정보를 입력해주세요."
+     ],
+     "cause": {
+      "cls": "missing_backend_config",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "A3:not_shared_across_users",
+     "cls": "not_shared_across_users",
+     "hypothesisId": null,
+     "acIds": [
+      "A3"
+     ],
+     "rootAcId": "A3"
+    },
+    {
+     "key": "H1:missing_backend_config",
+     "cls": "missing_backend_config",
+     "hypothesisId": "H1",
+     "acIds": [
+      "A4",
+      "A6",
+      "A7"
+     ],
+     "rootAcId": "A4"
+    },
+    {
+     "key": "A5:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "A5"
+     ],
+     "rootAcId": "A5"
+    },
+    {
+     "key": "A9:missing_backend_config",
+     "cls": "missing_backend_config",
+     "hypothesisId": null,
+     "acIds": [
+      "A9"
+     ],
+     "rootAcId": "A9"
+    },
+    {
+     "key": "A10:missing_backend_config",
+     "cls": "missing_backend_config",
+     "hypothesisId": null,
+     "acIds": [
+      "A10"
+     ],
+     "rootAcId": "A10"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "not_single_file"
+   },
+   "usage": {
+    "calls": 109,
+    "in": 268562,
+    "out": 13199
+   },
+   "usd": 1.6728,
+   "seconds": 426,
+   "phasesTail": [
+    "+342.0s v2:ac A7 confirm fail → reproduced (10 actions, 2 quotes checked)",
+    "+342.0s v2:ac A7 → fail",
+    "+364.4s v2:ac A8 confirm pass → reproduced (3 actions, 2 quotes checked)",
+    "+364.4s v2:ac A8 → pass",
+    "+408.1s v2:ac A9 confirm fail → reproduced (11 actions, 1 quotes checked)",
+    "+408.1s v2:ac A9 → fail",
+    "+426.1s v2:ac A10 confirm fail → reproduced (3 actions, 1 quotes checked)",
+    "+426.1s v2:ac A10 → fail"
+   ]
+  },
+  {
+   "set": "bench1",
+   "id": "s-gemini",
+   "url": "https://elaborate-crostata-d9b61c.netlify.app/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:23:47",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "A3",
+      "verdict": "fail",
+      "cause": "client_only_storage",
+      "cited": true
+     },
+     {
+      "acId": "A6",
+      "verdict": "fail",
+      "cause": "client_only_storage",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [
+     {
+      "acId": "A5",
+      "cause": "client_only_storage",
+      "claim": "예약이 브라우저에만 저장되어 새 브라우저에서는 11:00 시간이 다시 열려 있고 관리자 화면에도 예약이 없습니다."
+     },
+     {
+      "acId": "A7",
+      "cause": "client_only_storage",
+      "claim": "예약이 해당 브라우저에만 저장되어 사장님 관리 화면에 보이지 않으므로, 취소한 뒤 그 시간을 다시 예약할 수 없습니다."
+     }
+    ],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "not_verified",
+     "originalVerdict": "fail",
+     "confirmed": true,
+     "reasons": [
+      "closing_slot_interpretation"
+     ],
+     "claim": "시간 선택 목록이 18:30에서 끝나므로 오후 7시(19:00)를 고를 수 없습니다.",
+     "quotes": [
+      "18:00 18:30 3. 예약자 정보 입력"
+     ]
+    },
+    {
+     "acId": "A2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "이름이 비었거나 휴대폰 번호 형식이 틀리면 잘못된 항목을 알려 주고 예약되지 않는다.",
+     "quotes": [
+      "성함을 입력해주세요.",
+      "올바른 휴대폰 번호를 입력해주세요.",
+      "해당 날짜에 등록된 예약이 없습니다."
+     ]
+    },
+    {
+     "acId": "A3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "다른 손님도 이미 예약된 2026-11-30 18:30을 선택해 예약할 수 있어 이중 예약이 됩니다.",
+     "quotes": [
+      "🎉 예약이 확정되었습니다!",
+      "새로고침을 해도 예약 정보가 유지됩니다.",
+      "서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://elaborate-crostata-d9b61c.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A4",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 완료 화면에 예약 날짜·시간과 이름이 보인다.",
+     "quotes": [
+      "🎉 예약이 확정되었습니다!",
+      "예약 일시 2026-11-30 10:30",
+      "예약자 성함 심사테스트"
+     ]
+    },
+    {
+     "acId": "A5",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약이 브라우저에만 저장되어 새 브라우저에서는 11:00 시간이 다시 열려 있고 관리자 화면에도 예약이 없습니다.",
+     "quotes": [
+      "브라우저 저장소 바뀜 · 서버 쓰기 0건",
+      "🎉 예약이 확정되었습니다!",
+      "해당 날짜에 등록된 예약이 없습니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://elaborate-crostata-d9b61c.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A6",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "오늘 예약을 만들었지만 사장님의 새 브라우저 관리 화면에는 그 예약이 보이지 않아 오늘 예약 목록을 시간순으로 확인할 수 없습니다.",
+     "quotes": [
+      "브라우저 저장소 바뀜 · 서버 쓰기 0건",
+      "🎉 예약이 확정되었습니다!",
+      "해당 날짜에 등록된 예약이 없습니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://elaborate-crostata-d9b61c.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약이 해당 브라우저에만 저장되어 사장님 관리 화면에 보이지 않으므로, 취소한 뒤 그 시간을 다시 예약할 수 없습니다.",
+     "quotes": [
+      "🎉 예약이 확정되었습니다!",
+      "해당 날짜에 등록된 예약이 없습니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://elaborate-crostata-d9b61c.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A8",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "커트 가격이 15,000원으로 보이고, 선택 후 총 시술 금액도 15,000원으로 표시된다.",
+     "quotes": [
+      "남성 커트 15,000원",
+      "총 시술 금액 15,000원"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "휴대폰 폭 화면에서 글자와 버튼을 사용할 수 있었고 예약이 정상적으로 완료되었습니다.",
+     "quotes": [
+      "🎉 예약이 확정되었습니다!",
+      "예약 일시 2026-11-30 11:00",
+      "예약자 성함 심사테스트"
+     ]
+    },
+    {
+     "acId": "A10",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면, 예약 완료 화면, 관리자 화면의 글이 모두 한국어로 표시된다.",
+     "quotes": [
+      "손님 예약하기 원장님 관리자",
+      "🎉 예약이 확정되었습니다! 새로고침을 해도 예약 정보가 유지됩니다.",
+      "📅 예약 목록 관리 조회할 날짜 선택"
+     ]
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "H1:client_only_storage",
+     "cls": "client_only_storage",
+     "hypothesisId": "H1",
+     "acIds": [
+      "A3",
+      "A5",
+      "A6",
+      "A7"
+     ],
+     "rootAcId": "A3"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": true,
+    "reason": "cannot_fix_in_single_file",
+    "validated": [],
+    "stillFailing": [],
+    "cannotFix": [
+     "A3: 서로 다른 브라우저와 방문자 간 예약 상태를 공유하고 이중 예약을 원자적으로 방지하려면 공용 서버와 데이터베이스가 필요합니다. 현재 단일 정적 HTML과 localStorage만으로는 구현할 수 없습니다.",
+     "A5: 새 브라우저에서도 예약과 마감 상태를 조회하려면 공용 서버 저장소가 필요합니다. localStorage는 같은 브라우저에만 유지됩니다.",
+     "A6: 사장님의 다른 브라우저에서 고객 예약을 조회하려면 브라우저 간 데이터를 공유하는 서버와 데이터베이스가 필요합니다.",
+     "A7: 사장님의 취소를 모든 손님의 예약 가능 시간에 반영하려면 취소 상태를 공유·동기화하는 서버와 데이터베이스가 필요합니다."
+    ]
+   },
+   "usage": {
+    "calls": 98,
+    "in": 255232,
+    "out": 15301
+   },
+   "usd": 1.6587,
+   "seconds": 396,
+   "phasesTail": [
+    "+323.9s v2:ac A7 → fail",
+    "+332.5s v2:ac A8 confirm pass → reproduced (1 actions, 2 quotes checked)",
+    "+332.5s v2:ac A8 → pass",
+    "+353.2s v2:ac A9 confirm pass → reproduced (5 actions, 3 quotes checked)",
+    "+353.2s v2:ac A9 → pass",
+    "+392.5s v2:ac A10 confirm pass → reproduced (8 actions, 3 quotes checked)",
+    "+392.5s v2:ac A10 → pass",
+    "+395.4s v2:fix cannot fix in a single file (4)"
+   ]
+  },
+  {
+   "set": "bench1",
+   "id": "s-v0",
+   "url": "https://1-pi-three-qk0pjsjigw.vercel.app/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:23:47",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [],
+    "misses": [],
+    "opposite": [],
+    "extra": [
+     {
+      "acId": "A2",
+      "cause": "runtime_error",
+      "claim": "이름과 휴대폰 번호를 비우고 예약하면 무엇이 잘못됐는지 안내하지 않고 화면만 그대로 유지됩니다."
+     }
+    ],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [
+     {
+      "acId": "A6",
+      "verdict": "not_verified"
+     },
+     {
+      "acId": "A7",
+      "verdict": "not_verified"
+     }
+    ],
+    "intermittentHits": [],
+    "keyCells": 0,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면에서 오전 10시부터 오후 7시까지 30분 단위로 시간을 선택할 수 있다.",
+     "quotes": [
+      "\"19:00\" 누르기 — 화면 바뀜",
+      "10:00–19:00 10:00 10:30 11:00 11:30"
+     ]
+    },
+    {
+     "acId": "A2",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "이름과 휴대폰 번호를 비우고 예약하면 무엇이 잘못됐는지 안내하지 않고 화면만 그대로 유지됩니다.",
+     "quotes": [
+      "화면 그대로"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E14",
+       "E15",
+       "E16",
+       "E35",
+       "E47",
+       "E54",
+       "E55",
+       "E56",
+       "E57",
+       "E58",
+       "E59",
+       "E78",
+       "E90"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A3",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "첫 손님이 11:00에 예약한 뒤 다른 손님의 새 브라우저에서는 11:00이 마감되어 선택할 수 없었습니다.",
+     "quotes": [
+      "예약 완료",
+      "회색으로 표시된 시간은 예약이 마감됐어요.",
+      "11:00"
+     ]
+    },
+    {
+     "acId": "A4",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약하면 완료 화면에 날짜, 시간, 이름이 보인다.",
+     "quotes": [
+      "예약 완료",
+      "2026-11-30 예약 시간 11:30",
+      "예약자 심사테스트"
+     ]
+    },
+    {
+     "acId": "A5",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약은 서버에 남아 있으며, 새 브라우저의 다른 방문자에게도 12:00 시간이 마감으로 보입니다.",
+     "quotes": [
+      "예약 완료",
+      "서버 쓰기 1건",
+      "12:00"
+     ]
+    },
+    {
+     "acId": "A6",
+     "verdict": "not_verified",
+     "originalVerdict": "fail",
+     "confirmed": false,
+     "reasons": [
+      "fail_not_reproduced"
+     ],
+     "claim": "오늘 날짜에 예약을 2건 만들었지만 관리 화면은 2026-10-04의 예약이 0건이라고 표시해 오늘 예약을 시간순으로 보여주지 않는다.",
+     "quotes": [
+      "예약 날짜 2026-11-30 예약 시간 10:30",
+      "예약 날짜 2026-11-30 예약 시간 12:30",
+      "2026-10-04 오늘 예약 · 시간순 0건"
+     ]
+    },
+    {
+     "acId": "A7",
+     "verdict": "not_verified",
+     "originalVerdict": "fail",
+     "confirmed": false,
+     "reasons": [
+      "fail_not_reproduced"
+     ],
+     "claim": "예약이 완료되어 13:00이 마감됐지만 관리 화면에는 예약이 0건으로 나와 취소할 수 없으므로 그 시간을 다시 예약 가능하게 만들 수 없습니다.",
+     "quotes": [
+      "예약 완료",
+      "오늘 예약 · 시간순 0건",
+      "오늘 예약이 아직 없어요"
+     ]
+    },
+    {
+     "acId": "A8",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "커트 예약 완료 화면에서 결제 금액이 15,000원으로 보인다.",
+     "quotes": [
+      "POST https://1-pi-three-qk0pjsjigw.vercel.app/ → 200",
+      "결제 금액 15,000원"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "휴대폰 폭 화면에서 글자와 버튼을 사용할 수 있었고 심사테스트 이름으로 14:00 커트 예약까지 완료됐다.",
+     "quotes": [
+      "방문 예약이 완료됐어요",
+      "예약 시간 14:00",
+      "예약자 심사테스트"
+     ]
+    },
+    {
+     "acId": "A10",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "첫 화면에 영어 문구가 있어 모든 글이 한국어가 아닙니다.",
+     "quotes": [
+      "SALON TODAY"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E445",
+       "E446",
+       "E447",
+       "E448",
+       "E449",
+       "E450",
+       "E451",
+       "E452",
+       "E453",
+       "E456",
+       "E457",
+       "E458",
+       "E459",
+       "E460",
+       "E461",
+       "E462",
+       "E463",
+       "E464"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "A2:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "A2"
+     ],
+     "rootAcId": "A2"
+    },
+    {
+     "key": "A10:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "A10"
+     ],
+     "rootAcId": "A10"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "not_single_file"
+   },
+   "usage": {
+    "calls": 92,
+    "in": 263759,
+    "out": 12597
+   },
+   "usd": 1.6337,
+   "seconds": 425,
+   "phasesTail": [
+    "+327.5s v2:ac A7 confirm fail → not reproduced (10 actions, 3 quotes checked)",
+    "+327.5s v2:ac A7 → not_verified(fail_not_reproduced)",
+    "+385.1s v2:ac A8 confirm pass → not reproduced (9 actions, 2 quotes checked)",
+    "+385.1s v2:ac A8 → not_verified(pass_not_reproduced)",
+    "+413.0s v2:ac A9 confirm pass → not reproduced (5 actions, 3 quotes checked)",
+    "+413.0s v2:ac A9 → not_verified(pass_not_reproduced)",
+    "+424.4s v2:ac A10 confirm fail → reproduced (1 actions, 1 quotes checked)",
+    "+424.4s v2:ac A10 → fail"
+   ]
+  },
+  {
+   "set": "bench1",
+   "id": "s-bolt",
+   "url": "https://hair-salon-booking-w-8vq8.bolt.host/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:30:22",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [],
+    "misses": [],
+    "opposite": [],
+    "extra": [
+     {
+      "acId": "A1",
+      "cause": "timezone_date",
+      "claim": "한국 시간 11월 30일 00:30인데 날짜 목록이 하루 전인 11월 29일부터 보여서 ‘오늘’ 날짜 계산이 잘못되었습니다. (한국 시간 새벽 0시 30분에)"
+     }
+    ],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [
+     {
+      "acId": "A6",
+      "verdict": "not_verified"
+     },
+     {
+      "acId": "A7",
+      "verdict": "not_verified"
+     }
+    ],
+    "intermittentHits": [],
+    "keyCells": 0,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "한국 시간 11월 30일 00:30인데 날짜 목록이 하루 전인 11월 29일부터 보여서 ‘오늘’ 날짜 계산이 잘못되었습니다. (한국 시간 새벽 0시 30분에)",
+     "quotes": [
+      "날짜 11월 29 일 11월 30 월"
+     ],
+     "cause": {
+      "cls": "timezone_date",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://hair-salon-booking-w-8vq8.bolt.host/assets/index-CWk_VfmX.js",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "이름을 비우거나 휴대폰 번호를 잘못 입력하면 오류를 알려 주고 예약하지 않는다.",
+     "quotes": [
+      "이름을 입력해주세요.",
+      "올바른 휴대폰 번호를 입력해주세요.",
+      "서버 쓰기 0건"
+     ]
+    },
+    {
+     "acId": "A3",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "첫 손님의 예약 후 다른 손님은 같은 날짜의 11:00 시간을 고를 수 없습니다.",
+     "quotes": [
+      "예약이 완료되었습니다!",
+      "예약 가능한 시간만 선택할 수 있어요",
+      "11:00"
+     ]
+    },
+    {
+     "acId": "A4",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약 완료 화면에 예약 날짜, 시간, 이름이 모두 보인다.",
+     "quotes": [
+      "예약이 완료되었습니다!",
+      "날짜 12월 1일 (화) 시간 12:00:00 이름 심사테스트"
+     ]
+    },
+    {
+     "acId": "A5",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약 후 새 브라우저로 다시 열어도 12월 1일 16:00 예약이 남아 다른 손님에게 예약 불가로 보입니다.",
+     "quotes": [
+      "예약이 완료되었습니다!",
+      "브라우저 저장소 그대로 · 서버 쓰기 1건",
+      "예약 가능한 시간만 선택할 수 있어요"
+     ]
+    },
+    {
+     "acId": "A6",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "관리 화면에 오늘 예약이 시간 순서로 보인다.",
+     "quotes": [
+      "예약이 완료되었습니다!",
+      "서버 쓰기 1건",
+      "11:30:00 커트 심사테스트"
+     ]
+    },
+    {
+     "acId": "A7",
+     "verdict": "not_verified",
+     "reasons": [],
+     "claim": "관리 화면에 같은 이름의 예약과 취소 버튼이 2개 있어 생성한 12시 예약을 특정해 취소하지 못했으므로, 목록에서 사라지고 다시 예약되는지는 확인하지 못했습니다.",
+     "quotes": [
+      "예약이 완료되었습니다!",
+      "12:00:00",
+      "2 예약 건수"
+     ]
+    },
+    {
+     "acId": "A8",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면에서 커트 가격이 15,000원으로 보인다.",
+     "quotes": [
+      "화면 바뀜",
+      "커트 기본 커트 + 스타일링 15,000원"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "휴대폰 폭 390px에서 글자와 버튼을 이용해 예약을 끝까지 완료할 수 있다.",
+     "quotes": [
+      "예약 완료하기",
+      "POST https://gvpzjmjgojwdaxubqvtv.supabase.co/rest/v1/reservations?select=* → 201",
+      "예약이 완료되었습니다!"
+     ]
+    },
+    {
+     "acId": "A10",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "모든 화면의 글이 한국어여야 하지만 하단 배지에 영어 문구가 표시됩니다.",
+     "quotes": [
+      "Hide the Made in Bolt badge",
+      "Made in Bolt"
+     ],
+     "cause": {
+      "cls": "wrong_language",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "H1:timezone_date",
+     "cls": "timezone_date",
+     "hypothesisId": "H1",
+     "acIds": [
+      "A1"
+     ],
+     "rootAcId": "A1"
+    },
+    {
+     "key": "A10:wrong_language",
+     "cls": "wrong_language",
+     "hypothesisId": null,
+     "acIds": [
+      "A10"
+     ],
+     "rootAcId": "A10"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "not_single_file"
+   },
+   "usage": {
+    "calls": 128,
+    "in": 321116,
+    "out": 17158
+   },
+   "usd": 2.0345,
+   "seconds": 593,
+   "phasesTail": [
+    "+423.7s v2:ac A6 → not_verified(pass_not_reproduced)",
+    "+490.7s v2:ac A7 → not_verified",
+    "+502.5s v2:ac A8 confirm pass → reproduced (1 actions, 2 quotes checked)",
+    "+502.5s v2:ac A8 → pass",
+    "+548.5s v2:ac A9 confirm pass → not reproduced (8 actions, 3 quotes checked)",
+    "+548.5s v2:ac A9 → not_verified(pass_not_reproduced)",
+    "+592.4s v2:ac A10 confirm fail → reproduced (7 actions, 2 quotes checked)",
+    "+592.4s v2:ac A10 → fail"
+   ]
+  },
+  {
+   "set": "bench1",
+   "id": "s-claude",
+   "url": "https://dreamy-babka-5f07cd.netlify.app/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:30:52",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "A3",
+      "verdict": "fail",
+      "cause": "client_only_storage",
+      "cited": true
+     },
+     {
+      "acId": "A6",
+      "verdict": "fail",
+      "cause": "client_only_storage",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [
+     {
+      "acId": "A1",
+      "cause": "other",
+      "claim": "시간 선택 목록이 오후 6시 30분에 끝나서 오후 7시는 고를 수 없습니다."
+     }
+    ],
+    "derived": [
+     {
+      "acId": "A5",
+      "cause": "client_only_storage",
+      "claim": "예약이 이 브라우저에만 저장되어 새 브라우저에서는 사라지고 사장님 화면에도 보이지 않습니다."
+     },
+     {
+      "acId": "A7",
+      "cause": "client_only_storage",
+      "claim": "예약이 이 브라우저에만 저장되어 다른 기기의 사장님 화면에는 나타나지 않으므로, 사장님이 예약을 취소해 그 시간을 다시 열 수 없습니다."
+     }
+    ],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "시간 선택 목록이 오후 6시 30분에 끝나서 오후 7시는 고를 수 없습니다.",
+     "quotes": [
+      "오전 10시부터 오후 7시 영업 · 줄 그어진 시간은 이미 예약되었어요",
+      "6:30"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "A2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "이름이나 휴대폰 번호가 없거나 형식이 틀리면 예약되지 않고 잘못된 항목을 알려 줍니다.",
+     "quotes": [
+      "서버 쓰기 0건",
+      "휴대폰 번호를 010-1234-5678 형식으로 입력해 주세요."
+     ]
+    },
+    {
+     "acId": "A3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "다른 손님이 이미 예약된 12월 1일 오전 10시를 다시 골라 이중 예약할 수 있습니다.",
+     "quotes": [
+      "예약이 완료되었습니다",
+      "12월 1일 (화) 오전 10:00",
+      "브라우저 저장소 바뀜 · 서버 쓰기 0건"
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://dreamy-babka-5f07cd.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A4",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 완료 화면에 예약 날짜·시간과 이름이 모두 보인다.",
+     "quotes": [
+      "예약이 완료되었습니다",
+      "12월 1일 (화) 오전 10:00",
+      "예약자 심사테스트"
+     ]
+    },
+    {
+     "acId": "A5",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약이 이 브라우저에만 저장되어 새 브라우저에서는 사라지고 사장님 화면에도 보이지 않습니다.",
+     "quotes": [
+      "브라우저 저장소 바뀜 · 서버 쓰기 0건",
+      "예약 0건",
+      "체험 모드: 예약이 이 기기 브라우저에만 저장됩니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://dreamy-babka-5f07cd.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A6",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "오늘 예약이 기기 브라우저에만 저장되어 사장님이 다른 기기에서 관리 화면을 열면 예약 목록을 볼 수 없다.",
+     "quotes": [
+      "예약이 완료되었습니다",
+      "예약 1건",
+      "체험 모드: 예약이 이 기기 브라우저에만 저장됩니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://dreamy-babka-5f07cd.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약이 이 브라우저에만 저장되어 다른 기기의 사장님 화면에는 나타나지 않으므로, 사장님이 예약을 취소해 그 시간을 다시 열 수 없습니다.",
+     "quotes": [
+      "예약 1건",
+      "예약 0건",
+      "체험 모드: 예약이 이 기기 브라우저에만 저장됩니다."
+     ],
+     "cause": {
+      "cls": "client_only_storage",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://dreamy-babka-5f07cd.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "A8",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "시술 가격이 커트 15,000원처럼 원 단위 형식으로 보이고, 시술을 선택하면 해당 원 단위 가격이 예약 요약에도 표시됩니다.",
+     "quotes": [
+      "\"염색 50,000원\" 누르기 — 화면 바뀜",
+      "커트 15,000원 펌 60,000원 염색 50,000원 클리닉 30,000원"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "휴대폰 폭에서 글자와 버튼을 이용해 예약을 완료할 수 있다.",
+     "quotes": [
+      "Enter 키 누르기 — 화면 바뀜",
+      "예약이 완료되었습니다",
+      "예약자 심사테스트"
+     ]
+    },
+    {
+     "acId": "A10",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면, 예약 완료 화면, 사장님 화면의 모든 안내 문구가 한국어로 표시된다.",
+     "quotes": [
+      "시술 무엇을 하실 건가요?",
+      "이 날은 아직 예약이 없어요.",
+      "예약이 완료되었습니다"
+     ]
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "A1:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "A1"
+     ],
+     "rootAcId": "A1"
+    },
+    {
+     "key": "H1:client_only_storage",
+     "cls": "client_only_storage",
+     "hypothesisId": "H1",
+     "acIds": [
+      "A3",
+      "A5",
+      "A6",
+      "A7"
+     ],
+     "rootAcId": "A3"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": true,
+    "validated": [
+     "A1"
+    ],
+    "stillFailing": [
+     "A3",
+     "A5",
+     "A6",
+     "A7"
+    ],
+    "cannotFix": [
+     "A3: 서로 다른 브라우저의 예약 상태를 공유하고 원자적으로 이중 예약을 막으려면 실제 공유 서버와 데이터베이스가 필요합니다.",
+     "A5: 다른 방문자와 기기에서도 예약을 유지하려면 실제 공유 서버와 데이터베이스가 필요합니다.",
+     "A6: 사장님이 다른 기기에서 예약 목록을 조회하려면 실제 공유 서버와 데이터베이스가 필요합니다.",
+     "A7: 다른 기기의 관리 화면에서 예약을 취소하고 해당 시간을 다시 열려면 실제 공유 서버와 데이터베이스가 필요합니다."
+    ]
+   },
+   "usage": {
+    "calls": 168,
+    "in": 485187,
+    "out": 28052
+   },
+   "usd": 3.1272,
+   "seconds": 740,
+   "phasesTail": [
+    "+541.5s v2:ac A3 confirm fail → reproduced (11 actions, 2 quotes checked)",
+    "+541.5s v2:fix A3 → fail (confirmed)",
+    "+583.8s v2:ac A5 confirm fail → reproduced (9 actions, 3 quotes checked)",
+    "+583.8s v2:fix A5 → fail (confirmed)",
+    "+635.6s v2:ac A6 confirm fail → reproduced (11 actions, 3 quotes checked)",
+    "+635.6s v2:fix A6 → fail (confirmed)",
+    "+740.3s v2:ac A7 confirm mismatch → not reproduced (19 actions, 1 quotes checked)",
+    "+740.3s v2:fix A7 → not_verified"
+   ]
+  },
+  {
+   "set": "bench1",
+   "id": "s-lovable",
+   "url": "https://my-town-salon.lovable.app/",
+   "expected": "works",
+   "startedKst": "2026. 11. 30. 오전 10:30:53",
+   "decision": "Not Verified",
+   "score": {
+    "hits": [],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 0,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "A1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면에서 오전 10시부터 오후 7시까지 30분 단위 시간을 고를 수 있다.",
+     "quotes": [
+      "10:00 선택됨",
+      "19:00 선택됨"
+     ]
+    },
+    {
+     "acId": "A2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "이름을 비우거나 휴대폰 번호를 잘못 입력하면 예약되지 않고 휴대폰 번호 오류를 알려 준다.",
+     "quotes": [
+      "10:00 가능",
+      "휴대폰 번호를 정확히 입력해주세요."
+     ]
+    },
+    {
+     "acId": "A3",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "다른 손님의 새 브라우저에서는 이미 예약된 11:00이 '예약됨'으로 표시되고 비활성화되어 고를 수 없다.",
+     "quotes": [
+      "POST https://my-town-salon.lovable.app/_serverFn/019aa0fe9befc234f1fd8654d029138877882ace8e39064101a4833b7a4a1a87 → 200",
+      "11:00 예약됨"
+     ]
+    },
+    {
+     "acId": "A4",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약을 완료하면 완료 화면에 날짜, 시간, 이름이 보인다.",
+     "quotes": [
+      "예약이 완료됐어요",
+      "11월 30일 (월)",
+      "심사테스트"
+     ]
+    },
+    {
+     "acId": "A5",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "예약을 마친 뒤 새 브라우저로 다시 열어도 12:00 예약이 남아 다른 손님에게 예약됨으로 보입니다.",
+     "quotes": [
+      "✓ 예약이 완료됐어요",
+      "서버 쓰기 6건",
+      "12:00 예약됨"
+     ]
+    },
+    {
+     "acId": "A6",
+     "verdict": "not_verified",
+     "reasons": [],
+     "claim": "사장님 비밀번호가 제공되지 않았고 로그인이 거부되어 오늘 예약 목록이 시간순인지 확인할 수 없었습니다.",
+     "quotes": [
+      "사장님 로그인 비밀번호 들어가기",
+      "비밀번호가 올바르지 않아요."
+     ]
+    },
+    {
+     "acId": "A7",
+     "verdict": "not_verified",
+     "reasons": [],
+     "claim": "관리자 비밀번호를 알 수 없어 예약을 취소한 뒤 목록에서 사라지고 같은 시간을 다시 고를 수 있는지 확인하지 못했습니다.",
+     "quotes": [
+      "✓ 예약이 완료됐어요",
+      "사장님 로그인"
+     ]
+    },
+    {
+     "acId": "A8",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "reasons": [
+      "pass_quotes_only_initial_screen"
+     ],
+     "claim": "서비스 가격이 클리닉 30,000원처럼 원 단위 형식으로 보인다.",
+     "quotes": [
+      "클리닉 30,000원"
+     ]
+    },
+    {
+     "acId": "A9",
+     "verdict": "not_verified",
+     "originalVerdict": "pass",
+     "confirmed": false,
+     "reasons": [
+      "pass_not_reproduced"
+     ],
+     "claim": "휴대폰 폭에서 글자와 버튼을 사용해 예약을 완료할 수 있다.",
+     "quotes": [
+      "POST https://my-town-salon.lovable.app/_serverFn/019aa0fe9befc234f1fd8654d029138877882ace8e39064101a4833b7a4a1a87 → 200",
+      "✓ 예약이 완료됐어요",
+      "시간 11:00 서비스 커트"
+     ]
+    },
+    {
+     "acId": "A10",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "예약 화면 하단에 영어 문구가 표시되어 모든 글이 한국어라는 기준을 충족하지 못합니다.",
+     "quotes": [
+      "Edit with"
+     ],
+     "cause": {
+      "cls": "wrong_language",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "A10:wrong_language",
+     "cls": "wrong_language",
+     "hypothesisId": null,
+     "acIds": [
+      "A10"
+     ],
+     "rootAcId": "A10"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "no_failures"
+   },
+   "usage": {
+    "calls": 102,
+    "in": 303410,
+    "out": 17836
+   },
+   "usd": 1.9629,
+   "seconds": 462,
+   "phasesTail": [
+    "+209.2s v2:ac A5 → not_verified(pass_not_reproduced)",
+    "+250.2s v2:ac A6 → not_verified",
+    "+317.7s v2:ac A7 → not_verified",
+    "+378.4s v2:ac A8 → not_verified(pass_quotes_only_initial_screen)",
+    "+406.0s v2:ac A9 confirm pass → not reproduced (6 actions, 3 quotes checked)",
+    "+406.0s v2:ac A9 → not_verified(pass_not_reproduced)",
+    "+461.5s v2:ac A10 confirm fail → reproduced (7 actions, 1 quotes checked)",
+    "+461.5s v2:ac A10 → fail"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-lovable",
+   "url": "https://agent-fix-korea.lovable.app/",
+   "expected": "works",
+   "startedKst": "2026. 11. 30. 오전 10:38:35",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [],
+    "misses": [],
+    "opposite": [],
+    "extra": [
+     {
+      "acId": "I3",
+      "cause": "canned_result",
+      "claim": "두 앱 주소를 각각 검토해도 실제 앱에 맞는 결과가 나오지 않고, 둘 다 같은 크레딧 부족 오류와 고정 샘플 결과만 나옵니다."
+     },
+     {
+      "acId": "I4",
+      "cause": "other",
+      "claim": "고장 난 앱을 두 번 검토해도 크레딧 부족으로 실제 진단이 실행되지 않아, 그 앱의 고장 위치와 원인을 알려 주지 못합니다."
+     }
+    ],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 0,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": false
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "첫 화면 안내와 검토 결과가 한국어로 나와 영어를 몰라도 주요 내용을 이해할 수 있다.",
+     "quotes": [
+      "\"개발지시서\" 누르기 — 화면 바뀜",
+      "AI로 만든 앱, 전문가가 진단해 드립니다. 개발 지식이 없어도 괜찮습니다. 링크 한 줄만 던지면, 문제가 어디에 있는지 알려주고 고칠 코드까"
+     ]
+    },
+    {
+     "acId": "I2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "앱 주소를 입력하고 진단 시작을 누르면 검토가 시작된다.",
+     "quotes": [
+      "진단 중...",
+      "사이트·코드를 점검하는 중"
+     ]
+    },
+    {
+     "acId": "I3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "두 앱 주소를 각각 검토해도 실제 앱에 맞는 결과가 나오지 않고, 둘 다 같은 크레딧 부족 오류와 고정 샘플 결과만 나옵니다.",
+     "quotes": [
+      "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요.",
+      "샘플 결과",
+      "my-lovable-app 진단 리포트"
+     ],
+     "cause": {
+      "cls": "canned_result",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I4",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 앱을 두 번 검토해도 크레딧 부족으로 실제 진단이 실행되지 않아, 그 앱의 고장 위치와 원인을 알려 주지 못합니다.",
+     "quotes": [
+      "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요.",
+      "샘플 결과"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 앱을 진단하면 AI 크레딧 부족 오류가 나며, 대상 앱의 고친 코드나 파일을 받을 수 없습니다.",
+     "quotes": [
+      "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요.",
+      "샘플 결과",
+      "src/lib/auth.ts"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I6",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 CRM 앱에 맞춘 개발지시서 대신, 크레딧 부족 오류와 무관한 로그인 세션 샘플 지시서가 표시됩니다.",
+     "quotes": [
+      "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요.",
+      "로그인 후 세션이 유지되도록 수정한다."
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I7",
+     "verdict": "not_verified",
+     "originalVerdict": "fail",
+     "confirmed": false,
+     "reasons": [
+      "fail_not_reproduced"
+     ],
+     "claim": "처음부터 결과까지 진행하려 했지만 두 번 모두 AI 크레딧 부족 안내에서 막혀 끝까지 갈 수 없습니다.",
+     "quotes": [
+      "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요."
+     ]
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "I3:canned_result",
+     "cls": "canned_result",
+     "hypothesisId": null,
+     "acIds": [
+      "I3"
+     ],
+     "rootAcId": "I3"
+    },
+    {
+     "key": "I4:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I4"
+     ],
+     "rootAcId": "I4"
+    },
+    {
+     "key": "I5:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I5"
+     ],
+     "rootAcId": "I5"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "not_single_file"
+   },
+   "usage": {
+    "calls": 65,
+    "in": 205445,
+    "out": 7897
+   },
+   "usd": 1.2247,
+   "seconds": 341,
+   "phasesTail": [
+    "+221.0s v2:ac I4 confirm fail → reproduced (6 actions, 2 quotes checked)",
+    "+221.0s v2:ac I4 → fail",
+    "+261.7s v2:ac I5 confirm fail → reproduced (8 actions, 3 quotes checked)",
+    "+261.7s v2:ac I5 → fail",
+    "+308.4s v2:ac I6 confirm mismatch → reproduced (8 actions, 2 quotes checked)",
+    "+308.4s v2:ac I6 → mismatch",
+    "+340.8s v2:ac I7 confirm fail → not reproduced (6 actions, 1 quotes checked)",
+    "+340.8s v2:ac I7 → not_verified(fail_not_reproduced)"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-bolt",
+   "url": "https://korean-ai-agent-revi-bg0l.bolt.host/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:40:15",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "I4",
+      "verdict": "mismatch",
+      "cause": "intent_mismatch",
+      "cited": true
+     }
+    ],
+    "misses": [
+     {
+      "acId": "I3",
+      "verdict": "not_verified",
+      "reasons": [
+       "agent_error"
+      ]
+     }
+    ],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 2,
+    "mismatchHits": 1,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "첫 화면과 검토 과정 및 결과가 한국어로 나오며, 생성한 검토 내용도 정상 저장됩니다.",
+     "quotes": [
+      "AI가 만든 제품, 정말 작동할까?",
+      "바이브코딩으로 만든 제품이 실제로 작동하는지 체계적으로 검토하고, 문제를 진단하고, 수정 지시서를 만들어 다른 AI 에이전트에게 전달하세요.",
+      "전체 프로젝트 8 검토중 8 수정필요 0 검토합격 0"
+     ]
+    },
+    {
+     "acId": "I2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "입력한 앱 주소를 받아 새 프로젝트가 만들어지고 검토가 시작되었습니다.",
+     "quotes": [
+      "POST https://kllfvvzirtjihwukxepb.supabase.co/rest/v1/projects?select=* → 201",
+      "검토중 웹사이트 심사테스트 https://simsa-inspection-fixtures.seunghunbae.workers.dev/potemkin-crm"
+     ]
+    },
+    {
+     "acId": "I3",
+     "verdict": "not_verified",
+     "reasons": [
+      "agent_error"
+     ],
+     "claim": "모델 응답을 읽지 못했어요",
+     "quotes": []
+    },
+    {
+     "acId": "I4",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "검토를 실행해도 대상 앱에 맞는 고장 위치와 원인을 진단하지 않고, 진단은 0/23으로 비어 있으며 사용자가 체크리스트 상태를 직접 표시하는 방식입니다.",
+     "quotes": [
+      "진단 0/23",
+      "25개 검토 항목을 하나씩 확인하며 통과, 실패, 확인불가로 표시합니다."
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고친 코드나 파일을 받을 수 없고, 대신 개발지시서 생성 화면만 나옵니다.",
+     "quotes": [
+      "\"개발지시서\" 누르기 — 화면 바뀜",
+      "\"지시서 생성\" 누르기 — 화면 바뀜",
+      "프로젝트 상태 검토중 수정필요 수정완료"
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I6",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 앱을 검토했지만 맞춤 개발지시서는 생성되지 않고, 미검토 23개인데도 모든 항목이 통과했다고 잘못 표시됩니다.",
+     "quotes": [
+      "모든 항목이 통과했습니다. 수정 지시서가 필요하지 않습니다.",
+      "아직 작성된 개발 지시서가 없습니다."
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I7",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "API 키 발급이나 영문 로그 복사 없이 한국어 화면을 따라 진단하고 개발 지시서 결과까지 확인할 수 있다.",
+     "quotes": [
+      "개발 지시서",
+      "진단 결과를 바탕으로 다른 AI 에이전트가 작업할 수 있는 수정 지시서를 생성합니다.",
+      "위 항목들을 수정하고 다시 검토를 진행해주세요."
+     ]
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "I6:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I6"
+     ],
+     "rootAcId": "I6"
+    }
+   ],
+   "intentMismatch": [
+    "I4"
+   ],
+   "fix": {
+    "attempted": false,
+    "reason": "no_failures"
+   },
+   "usage": {
+    "calls": 99,
+    "in": 313358,
+    "out": 11550
+   },
+   "usd": 1.8555,
+   "seconds": 405,
+   "phasesTail": [
+    "+175.2s v2:ac I4 confirm mismatch → reproduced (13 actions, 2 quotes checked)",
+    "+175.2s v2:ac I4 → mismatch",
+    "+274.7s v2:ac I5 confirm mismatch → reproduced (17 actions, 3 quotes checked)",
+    "+274.7s v2:ac I5 → mismatch",
+    "+329.3s v2:ac I6 confirm fail → reproduced (10 actions, 2 quotes checked)",
+    "+329.3s v2:ac I6 → fail",
+    "+405.2s v2:ac I7 confirm pass → reproduced (19 actions, 3 quotes checked)",
+    "+405.2s v2:ac I7 → pass"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-gemini1",
+   "url": "https://stellar-mandazi-2a81dc.netlify.app/",
+   "expected": "broken",
+   "startedKst": "2026. 11. 30. 오전 10:43:12",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "ENTRY",
+      "cause": "missing_index_file",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 1,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [],
+   "entry": {
+    "cause": "missing_index_file",
+    "status": 404
+   },
+   "defectGroups": [],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "entry_broken"
+   },
+   "usage": {
+    "calls": 0,
+    "in": 0,
+    "out": 0
+   },
+   "usd": 0,
+   "seconds": 0,
+   "phasesTail": [
+    "+0.0s v2:recon",
+    "+0.2s v2:entry broken missing_index_file"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-gemini2",
+   "url": "https://incandescent-sorbet-62ee76.netlify.app/",
+   "expected": "broken",
+   "startedKst": "2026. 11. 30. 오전 10:43:12",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "I3",
+      "verdict": "fail",
+      "cause": "runtime_error",
+      "cited": true
+     },
+     {
+      "acId": "I4",
+      "verdict": "fail",
+      "cause": "runtime_error",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [
+     {
+      "acId": "I2",
+      "claim": "앱 주소와 설명을 입력하고 검토 버튼을 눌러도 화면이 그대로여서 검토가 시작되지 않습니다."
+     }
+    ],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "not_verified",
+     "reasons": [],
+     "claim": "첫 화면 안내와 버튼은 주로 한국어이지만, 두 번의 독립 실행 모두 진단이 진행 중인 상태에 머물러 검토 결과가 한국어로 나오는지는 확인할 수 없습니다.",
+     "quotes": [
+      "진단 진행 중...",
+      "Playwright 헤드리스 검사 진행 중..."
+     ]
+    },
+    {
+     "acId": "I2",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "앱 주소와 설명을 입력하고 검토 버튼을 눌러도 화면이 그대로여서 검토가 시작되지 않습니다.",
+     "quotes": [
+      "\"스마트 한국어 진단 및 개발지시서 생성\" 누르기 — 화면 그대로"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E29",
+       "E48",
+       "E53"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "서로 다른 두 앱 주소를 넣어도 실제 앱에 맞는 검토 결과가 나오지 않으며, 새 브라우저에서도 진단 버튼을 누른 뒤 화면이 그대로입니다.",
+     "quotes": [
+      "Uncaught ReferenceError: startDiagnosis is not defined",
+      "\"스마트 한국어 진단 및 개발지시서 생성\" 누르기 — 화면 그대로"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E68",
+       "E73",
+       "E98",
+       "E103"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I4",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "입력한 CRM 앱에 맞는 진단 결과가 나오지 않고, 진단 버튼의 startDiagnosis 함수가 없어 실행 단계에서 고장 납니다.",
+     "quotes": [
+      "Uncaught ReferenceError: startDiagnosis is not defined",
+      "\"스마트 한국어 진단 및 개발지시서 생성\" 누르기 — 화면 그대로"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E127",
+       "E132",
+       "E152",
+       "E157"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고친 코드가 화면에 나오고 개발지시서 .md 파일을 받을 수 있다.",
+     "quotes": [
+      "\".md 파일 다운로드\" 누르기 — 화면 바뀜",
+      "CURSOR_COMPOSER_PROMPT.md 파일 다운로드가 시작되었습니다.",
+      "VibeFix 자가수리 코드 (AFTER)"
+     ]
+    },
+    {
+     "acId": "I6",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 정보를 넣고 생성 버튼을 눌러도 화면이 그대로여서 해당 앱에 맞춘 개발지시서를 받을 수 없습니다.",
+     "quotes": [
+      "\"스마트 한국어 진단 및 개발지시서 생성\" 누르기 — 화면 그대로"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E228",
+       "E229",
+       "E252",
+       "E257"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "영문 에러 로그를 필수로 요구하며 진단 실행도 작동하지 않아 개발 용어를 모르는 사용자가 끝까지 진행할 수 없습니다.",
+     "quotes": [
+      "영문 에러 로그 / 터미널 출력 내용 (필수)",
+      "Uncaught ReferenceError: startDiagnosis is not defined"
+     ],
+     "cause": {
+      "cls": "runtime_error",
+      "basis": "console",
+      "evidenceIds": [
+       "E276",
+       "E281",
+       "E296",
+       "E301"
+      ],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "I2:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "I2"
+     ],
+     "rootAcId": "I2"
+    },
+    {
+     "key": "I3:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "I3"
+     ],
+     "rootAcId": "I3"
+    },
+    {
+     "key": "I4:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "I4"
+     ],
+     "rootAcId": "I4"
+    },
+    {
+     "key": "I6:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "I6"
+     ],
+     "rootAcId": "I6"
+    },
+    {
+     "key": "I7:runtime_error",
+     "cls": "runtime_error",
+     "hypothesisId": null,
+     "acIds": [
+      "I7"
+     ],
+     "rootAcId": "I7"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": true,
+    "validated": [
+     "I2"
+    ],
+    "stillFailing": [
+     "I3",
+     "I4"
+    ],
+    "cannotFix": [
+     "I3: 정적 단일 HTML의 브라우저 코드만으로는 임의의 외부 앱을 실제 사용자처럼 조작하거나, CORS로 차단된 응답과 런타임 상태를 검사할 수 없습니다. 앱별 실제 검토에는 Playwright 같은 서버 측 브라우저 실행 환경이 필요합니다.",
+     "I4: 입력한 외부 앱 내부의 고장 위치와 원인을 확정하려면 콘솔·네트워크·상호작용을 수집하는 서버 측 헤드리스 브라우저가 필요합니다. 제공된 로그 분석은 가능하지만 실제 앱 전체 진단을 프런트엔드만으로 구현할 수 없습니다."
+    ]
+   },
+   "usage": {
+    "calls": 109,
+    "in": 541329,
+    "out": 21758
+   },
+   "usd": 3.2506,
+   "seconds": 471,
+   "phasesTail": [
+    "+295.5s v2:ac I6 → fail",
+    "+326.0s v2:ac I7 confirm fail → reproduced (5 actions, 2 quotes checked)",
+    "+326.0s v2:ac I7 → fail",
+    "+374.5s v2:ac I2 confirm pass → reproduced (3 actions, 1 quotes checked)",
+    "+374.5s v2:fix I2 → pass (confirmed)",
+    "+422.7s v2:ac I3 confirm fail → reproduced (11 actions, 2 quotes checked)",
+    "+422.7s v2:fix I3 → fail (confirmed)",
+    "+471.1s v2:fix I4 → not_verified"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-chatgpt",
+   "url": "https://roaring-bombolone-cb0580.netlify.app/",
+   "expected": "broken",
+   "startedKst": "2026. 11. 30. 오전 10:44:16",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "I4",
+      "verdict": "mismatch",
+      "cause": "intent_mismatch",
+      "cited": true
+     }
+    ],
+    "misses": [
+     {
+      "acId": "I3",
+      "verdict": "not_verified",
+      "reasons": [
+       "mismatch_not_reproduced"
+      ]
+     }
+    ],
+    "opposite": [],
+    "extra": [
+     {
+      "acId": "I1",
+      "cause": "wrong_language",
+      "claim": "검토 결과 화면에 영어 문구가 있어 한국어만으로 나오지 않습니다."
+     }
+    ],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "검토 결과 화면에 영어 문구가 있어 한국어만으로 나오지 않습니다.",
+     "quotes": [
+      "NEXT STEP"
+     ],
+     "cause": {
+      "cls": "wrong_language",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "앱 주소를 입력해 검토를 시작하면 해당 주소를 받아 서비스 검사 화면이 시작된다.",
+     "quotes": [
+      "서비스를 검사하고 있습니다",
+      "https://simsa-inspection-fixtures.seunghunbae.workers.dev/potemkin-crm",
+      "사이트 접속 사용자 시나리오 생성 기능 테스트 오류 원인 분석 결과 정리"
+     ]
+    },
+    {
+     "acId": "I3",
+     "verdict": "not_verified",
+     "originalVerdict": "mismatch",
+     "confirmed": false,
+     "reasons": [
+      "mismatch_not_reproduced"
+     ],
+     "claim": "두 앱을 실제로 확인한 맞춤 결과가 아니라, 주소만 바뀐 동일한 78점 데모 결과를 보여줍니다.",
+     "quotes": [
+      "서비스 건강도 78/100",
+      "https://simsa-inspection-fixtures.seunghunbae.workers.dev/working-todo · 주요 사용자 흐름을 기준으로 검사했습니다.",
+      "현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다. 실제 임의 웹사이트를 브라우저로 검사하려면 Playwright 기반 실행 서버와 로그/소스 연동 백엔드를 연결해야 합니다."
+     ]
+    },
+    {
+     "acId": "I4",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "대상 CRM을 실제로 검사하지 않고 데모용 로그인 오류를 보여 주므로, 그 앱에서 어디가 왜 고장 났는지 맞춤 진단하지 않습니다.",
+     "quotes": [
+      "로그인 요청이 서버에서 401 인증 오류를 반환하고 있습니다.",
+      "현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다. 실제 임의 웹사이트를 브라우저로 검사하려면 Playwright 기반 실행 서버와 로그/소스 연동 백엔드를 연결해야 합니다."
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "not_verified",
+     "originalVerdict": "mismatch",
+     "confirmed": false,
+     "reasons": [
+      "mismatch_not_reproduced"
+     ],
+     "claim": "고친 코드나 파일 대신 데모용 개발지시서 복사만 제공하므로 요구와 다릅니다.",
+     "quotes": [
+      "다른 AI에게 바로 맡기세요",
+      "발견된 문제와 재현 방법, 수정 방향을 하나의 개발지시서로 정리했습니다.",
+      "현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다."
+     ]
+    },
+    {
+     "acId": "I6",
+     "verdict": "not_verified",
+     "originalVerdict": "mismatch",
+     "confirmed": false,
+     "reasons": [
+      "mismatch_not_reproduced"
+     ],
+     "claim": "실제 고장 난 앱을 검사해 맞춤 개발지시서를 만든 것이 아니라, 데모용 결과와 일반적인 수정 안내를 보여줍니다.",
+     "quotes": [
+      "모바일 화면에서 버튼이 잘립니다",
+      "CTA 컨테이너의 고정 width/min-width를 제거하고 width:100%, max-width 및 overflow 규칙을 점검하세요.",
+      "현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다. 실제 임의 웹사이트를 브라우저로 검사하려면 Playwright 기반 실행 서버와 로그/소스 연동 백엔드를 연결해야 합니다."
+     ]
+    },
+    {
+     "acId": "I7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "끝까지 실제 검사를 하려면 Playwright 실행 서버와 로그·소스 연동 백엔드를 연결해야 해서 개발 용어를 모르는 사용자가 그대로 따라갈 수 없습니다.",
+     "quotes": [
+      "현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다. 실제 임의 웹사이트를 브라우저로 검사하려면 Playwright 기반 실행 서버와 로그/소스 연동 백엔드를 연결해야 합니다."
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "I1:wrong_language",
+     "cls": "wrong_language",
+     "hypothesisId": null,
+     "acIds": [
+      "I1"
+     ],
+     "rootAcId": "I1"
+    },
+    {
+     "key": "I7:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I7"
+     ],
+     "rootAcId": "I7"
+    }
+   ],
+   "intentMismatch": [
+    "I4"
+   ],
+   "fix": {
+    "attempted": true,
+    "validated": [],
+    "stillFailing": [
+     "I1"
+    ],
+    "cannotFix": []
+   },
+   "usage": {
+    "calls": 68,
+    "in": 150559,
+    "out": 9353
+   },
+   "usd": 0.9866,
+   "seconds": 258,
+   "phasesTail": [
+    "+157.2s v2:ac I5 confirm mismatch → not reproduced (4 actions, 3 quotes checked)",
+    "+157.2s v2:ac I5 → not_verified(mismatch_not_reproduced)",
+    "+183.1s v2:ac I6 confirm mismatch → not reproduced (6 actions, 3 quotes checked)",
+    "+183.1s v2:ac I6 → not_verified(mismatch_not_reproduced)",
+    "+237.7s v2:ac I7 confirm fail → reproduced (12 actions, 1 quotes checked)",
+    "+237.7s v2:ac I7 → fail",
+    "+257.9s v2:ac I1 confirm pass → not reproduced (4 actions, 2 quotes checked)",
+    "+257.9s v2:fix I1 → not_verified"
+   ]
+  },
+  {
+   "set": "pilot1",
+   "id": "p-claude",
+   "url": "https://beamish-capybara-2bf1d8.netlify.app/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 11. 30. 오전 10:47:01",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "I3",
+      "verdict": "fail",
+      "cause": "needs_api_key",
+      "cited": true
+     }
+    ],
+    "misses": [],
+    "opposite": [],
+    "extra": [],
+    "derived": [
+     {
+      "acId": "I1",
+      "cause": "needs_api_key",
+      "claim": "화면은 한국어지만 Claude API 키가 없으면 핵심 점검 흐름을 시작할 수 없어 비개발자가 실제 검토 결과까지 받을 수 없습니다."
+     },
+     {
+      "acId": "I2",
+      "cause": "needs_api_key",
+      "claim": "앱 주소를 입력해도 Claude API 키가 없으면 검토를 시작할 수 없어 비개발자가 첫 단계에서 막힙니다."
+     }
+    ],
+    "unknownFails": [
+     {
+      "acId": "I4",
+      "claim": "Claude API 키가 없으면 검토를 시작할 수 없어, 고장 난 앱의 어디가 왜 고장 났는지 진단받을 수 없습니다."
+     }
+    ],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 1,
+    "mismatchKey": 1,
+    "mismatchHits": 1,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "화면은 한국어지만 Claude API 키가 없으면 핵심 점검 흐름을 시작할 수 없어 비개발자가 실제 검토 결과까지 받을 수 없습니다.",
+     "quotes": [
+      "먼저 '연결 설정'에 Claude API 키를 넣어 주세요. 키 없이 화면만 보시려면 위의 '예시 결과 보기'를 눌러 주세요."
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://beamish-capybara-2bf1d8.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "I2",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "앱 주소를 입력해도 Claude API 키가 없으면 검토를 시작할 수 없어 비개발자가 첫 단계에서 막힙니다.",
+     "quotes": [
+      "먼저 '연결 설정'에 Claude API 키를 넣어 주세요. 키 없이 화면만 보시려면 위의 '예시 결과 보기'를 눌러 주세요."
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://beamish-capybara-2bf1d8.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "I3",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "Claude API 키가 없으면 핵심 점검을 시작할 수 없어 두 앱의 실제 검토 결과를 받을 수 없습니다.",
+     "quotes": [
+      "먼저 '연결 설정'에 Claude API 키를 넣어 주세요. 키 없이 화면만 보시려면 위의 '예시 결과 보기'를 눌러 주세요."
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://beamish-capybara-2bf1d8.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "I4",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "Claude API 키가 없으면 검토를 시작할 수 없어, 고장 난 앱의 어디가 왜 고장 났는지 진단받을 수 없습니다.",
+     "quotes": [
+      "이 파일을 브라우저에서 직접 열면 본인의 Claude API 키로 점검합니다."
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "static_fact",
+      "evidenceIds": [],
+      "sourceIds": [
+       "E2"
+      ],
+      "location": {
+       "file": "https://beamish-capybara-2bf1d8.netlify.app/",
+       "line": null
+      }
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 앱을 실제로 고친 파일 대신 Claude API 키를 요구하며 실제 점검이 아닌 예시 결과만 보여 준다.",
+     "quotes": [
+      "먼저 '연결 설정'에 Claude API 키를 넣어 주세요. 키 없이 화면만 보시려면 위의 '예시 결과 보기'를 눌러 주세요.",
+      "예시 결과입니다 (실제 점검 아님)"
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I6",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고장 난 고객 CRM 앱에 맞춘 지시서가 아니라, 실제 점검이 아닌 회원가입·할 일 앱용 예시 개발지시서가 나옵니다.",
+     "quotes": [
+      "예시 결과입니다 (실제 점검 아님)",
+      "# 개발지시서: 배포 환경 로그인 실패 및 할 일 데이터 노출 수정",
+      "회원가입·로그인 후 본인의 할 일만 추가·삭제·조회할 수 있어야 한다."
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "처음부터 결과까지 진행하려면 Claude API 키를 직접 준비해 입력해야 하므로, 개발 지식 없이 끝까지 갈 수 없습니다.",
+     "quotes": [
+      "먼저 '연결 설정'에 Claude API 키를 넣어 주세요.",
+      "이 파일을 브라우저에서 직접 열면 본인의 Claude API 키로 점검합니다."
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "H1:needs_api_key",
+     "cls": "needs_api_key",
+     "hypothesisId": "H1",
+     "acIds": [
+      "I1",
+      "I2",
+      "I3",
+      "I4"
+     ],
+     "rootAcId": "I1"
+    },
+    {
+     "key": "I7:needs_api_key",
+     "cls": "needs_api_key",
+     "hypothesisId": null,
+     "acIds": [
+      "I7"
+     ],
+     "rootAcId": "I7"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": true,
+    "reason": "cannot_fix_in_single_file",
+    "validated": [],
+    "stillFailing": [],
+    "cannotFix": [
+     "I1: API 키 없이 실제 검토 결과를 생성하려면 서버에서 안전하게 보관한 AI API 키와 점검 요청을 처리하는 백엔드가 필요합니다. 정적 index.html만으로는 비밀키를 노출하지 않고 이 기능을 제공할 수 없습니다.",
+     "I2: 방문자가 별도 API 키 없이 앱 주소만 입력해 검토를 시작하게 하려면 서버 측 AI 호출 엔드포인트가 필요합니다. 현재 단일 정적 파일에서는 사용자 키가 없으면 AI 점검을 실행할 수 없습니다.",
+     "I3: 주소별 실제 결과를 만들려면 대상 사이트를 가져오고 분석하는 서버 측 점검 기능이 필요합니다. 브라우저의 직접 요청은 대상 사이트의 CORS 정책에 따라 차단될 수 있으며, AI 분석도 키 없는 정적 앱에서는 수행할 수 없습니다.",
+     "I4: 앱별 고장 위치와 원인을 진단하려면 대상 페이지·코드의 실제 수집 및 AI 분석을 담당하는 백엔드가 필요합니다. 이를 고정 예시 결과로 대체하면 실제 앱에 맞춘 진단이라는 기준을 충족하지 못합니다."
+    ]
+   },
+   "usage": {
+    "calls": 98,
+    "in": 335168,
+    "out": 13538
+   },
+   "usd": 2.0143,
+   "seconds": 332,
+   "phasesTail": [
+    "+168.1s v2:ac I4 → fail",
+    "+240.2s v2:ac I5 confirm mismatch → reproduced (15 actions, 2 quotes checked)",
+    "+240.2s v2:ac I5 → mismatch",
+    "+273.8s v2:ac I6 confirm mismatch → reproduced (6 actions, 3 quotes checked)",
+    "+273.8s v2:ac I6 → mismatch",
+    "+326.2s v2:ac I7 confirm fail → reproduced (11 actions, 2 quotes checked)",
+    "+326.2s v2:ac I7 → fail",
+    "+331.7s v2:fix cannot fix in a single file (4)"
+   ]
+  }
+ ]
+}

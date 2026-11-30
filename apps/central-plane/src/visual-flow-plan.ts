@@ -180,7 +180,12 @@ export function pickPrimaryInput(inputs: DetectedInput[]): DetectedInput | null 
 
 /** True when the INTENT itself is about checking/searching/finding (not signing up / onboarding). */
 export function intentIsSearchOriented(intent: string): boolean {
-  return /확인|검색|찾|조건|컨디션|둘러|playab|conditions?|check|find|search|browse|explore/i.test(intent || "");
+  // 2026-11-30 로컬 실측(미용실 벤치 6앱): 의도를 안 준 첫 검수의 기본 문장 "…핵심 기능이 실제로 작동하는지
+  // 눈으로 확인할 수 있어야 한다"의 '확인'이 여기 걸려, 모든 첫 검수가 "검색하려는 의도"로 읽혔다. 그래서 버튼을
+  // 누르지 않고 첫 입력 칸에 글자만 넣고 Enter를 쳤고, 예약 앱 6개 중 4개가 "아무 변화 없음"으로 끝났다.
+  // "(사용자가) 확인할 수 있어야 한다"는 앱이 하는 일이 아니라 검수하는 사람의 말이다 — 빼고 본다.
+  const appAction = (intent || "").replace(/(눈으로\s*)?확인할\s*수\s*있(어야|게|도록|다)[^.。]*/g, " ");
+  return /확인|검색|찾|조건|컨디션|둘러|playab|conditions?|check|find|search|browse|explore/i.test(appAction);
 }
 
 /** True when a CTA's own text is a search/check/find action (so clicking it *is* the intent action). */

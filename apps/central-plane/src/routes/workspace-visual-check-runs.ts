@@ -329,6 +329,8 @@ export async function dispatchInspection(
     withSignup?: boolean;
     /** SI 티어 A5: 지시서의 수용 기준 시나리오(없으면 종전 — 핵심 흐름 하나). */
     acceptancePlan?: AcceptanceScenario[];
+    /** 기본 엔진의 보기 전용 런(시험 데이터 동의 없음) — 입력 칸에 아무것도 넣지 않는다. */
+    readOnly?: boolean;
     /**
      * 2026-10-05 agent 엔진(수용 기준 실행기). 있으면 컨테이너가 결정론 플래너 대신 AC를 하나씩 실제로 해 본다.
      * acs가 비면 컨테이너가 첫 화면을 보고 추정한다(confirmed:false — "문제를 찾지 못했어요" 이상은 못 말한다).
@@ -402,6 +404,7 @@ export async function dispatchInspection(
     callbackToken: env.INTERNAL_CALLBACK_TOKEN,
     // SI 티어 A5: 수용 기준 시나리오 — 컨테이너가 핵심 흐름 뒤에 예산 안에서 돌린다.
     ...(args.acceptancePlan && args.acceptancePlan.length > 0 ? { acceptancePlan: args.acceptancePlan } : {}),
+    ...(args.readOnly ? { readOnly: true } : {}),
     // ★로그인 뒤 검수 (2026-08-26) — **동의가 있고 메일 수신이 준비됐을 때만.**
     //
     //  남의 앱에 일회용 계정을 만드는 일이라 자동으로 켜지지 않는다. 그리고 메일
@@ -719,6 +722,10 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
     }
     // S2-min: 스태프가 아니면 시험 데이터 동의가 있어야 쓰기 행동(입력·제출)을 한다. 없으면 읽기 전용 런.
     const readOnly = useAgent && !isStaff && bodyRec["writeConsent"] !== true;
+    // 2026-11-30 라이브 실측: 시작 화면은 "체크하지 않으면 보기만 하고 입력·제출은 하지 않아요"라고 말하는데,
+    // 이 약속은 agent 엔진에만 걸려 있었다 — 공개 사용자가 받는 기본 엔진은 동의 없이도 입력 칸에 값을 넣고 냈다.
+    // 기본 엔진에도 같은 규칙을 건다(스태프 제외, 서버 집행).
+    const classicReadOnly = !useAgent && !isStaff && bodyRec["writeConsent"] !== true;
     // 로그인 세 갈래. 기본은 없음 — 남의 앱에 들어가는 일이라 명시 동의 없이는 켜지지 않는다.
     const rawLoginMode = bodyRec["loginMode"];
     if (rawLoginMode !== undefined && !(AGENT_LOGIN_MODES as readonly unknown[]).includes(rawLoginMode)) {
@@ -855,6 +862,7 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
       targetUrl,
       intent,
       acceptancePlan,
+      ...(classicReadOnly ? { readOnly: true } : {}),
       locale,
       publicBaseUrl,
       ...(withSignup ? { withSignup: true } : {}),
@@ -898,7 +906,7 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
         dispatched: dispatch.dispatched,
         engine: agentDispatch ? "agent" : "classic",
         ...(fallbackNote ? { engineFallback: "daily_budget", engineFallbackNote: fallbackNote } : {}),
-        ...(agentDispatch?.readOnly ? { readOnly: true } : {}),
+        ...(agentDispatch?.readOnly || classicReadOnly ? { readOnly: true } : {}),
         ...(agentDispatch ? { acSource: agentDispatch.acSource, acCount: agentDispatch.acs.length, loginMode: agentDispatch.loginMode } : {}),
         ...(liveToken ? { liveToken } : {}),
         ...(dispatch.note ? { note: dispatch.note } : {}),

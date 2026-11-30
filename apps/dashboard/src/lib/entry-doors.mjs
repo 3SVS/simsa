@@ -140,9 +140,15 @@ export function intentCardCanConfirm(input) {
  * card stays and offers to check again with what the user meant (a button, never
  * an automatic run: every run counts against the daily cap). Other doors: the
  * card goes away as before.
+ *
+ * 2026-11-29 (라이브 실측): 다른 문에서도 사용자가 '꼭 되어야 하는 것'을 하나라도 확정했으면
+ * 같은 안내를 한다. 첫 자동 검수는 기준 없이 돌았기 때문에, 확정만 하고 끝나면 화면에는
+ * 기준을 보지 않은 옛 결과("문제 없음")가 그대로 남았다. 확정한 것이 없으면 종전처럼 사라진다.
  * @param {unknown} entryDoor
+ * @param {number} [confirmedCount] how many must-items the user confirmed (checked + written)
  * @returns {"recheck" | "hide"}
  */
-export function intentCardAfterConfirm(entryDoor) {
-  return entryDoor === "differs" ? "recheck" : "hide";
+export function intentCardAfterConfirm(entryDoor, confirmedCount = 0) {
+  if (entryDoor === "differs") return "recheck";
+  return Number.isFinite(confirmedCount) && confirmedCount > 0 ? "recheck" : "hide";
 }

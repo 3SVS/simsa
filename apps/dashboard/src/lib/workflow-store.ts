@@ -284,6 +284,12 @@ export type ExtendedProjectData = {
   /** AF-4: 사용자가 추론된 의도를 확인한 시각. 카드가 다시 뜨지 않게 하고,
    *  "누가 이 기준을 정했나"의 답이 된다. */
   intentConfirmedAt?: string;
+  /**
+   * 2026-11-29: 앱에서 읽어 낸 초안(확정 전). 저장해 두지 않으면 프로젝트를 열 때마다 다시 읽어서
+   * '작동해야 하는 것들' 목록이 방문마다 달라졌고(라이브 실측 — 세 번 열어 세 번 다른 9개), 그때마다 LLM을 썼다.
+   * 언어가 같을 때만 다시 쓴다. 확정하면 더 읽지 않는다(카드가 뜨지 않는다).
+   */
+  intentDraft?: { locale: "ko" | "en"; savedAt: string; data: unknown };
   /** C-A7 검증 P2-5: 인터뷰("내 AI에게 물어보기")로 확정 의도 문장(productSpec.oneLine)이 바뀐 시각.
    *  intentConfirmedAt은 첫 확정 시각이라 그대로 둔다. 원 런보다 이 시각이 뒤면 그 런의 '다시 확인'은
    *  원 런 intent 대신 확정 의도를 쓴다(visual-check-recheck.mjs confirmedIntentAtOf·buildRecheckBody). */

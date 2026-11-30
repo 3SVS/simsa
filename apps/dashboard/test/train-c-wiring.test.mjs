@@ -48,7 +48,7 @@ test("C0-a: IntentConfirmCard.confirm()이 로컬 저장 뒤 D1 미러를 부른
   assert.ok(mirror >= 0, "confirm() mirrors to D1");
   assert.ok(mirror > save, "mirror runs AFTER the local save — local is the source of truth");
   // 실패는 조용히: 로컬이 정본이므로 미러 실패가 확정을 막지 않는다.
-  assert.match(body, /void mirrorThenBuildIntentRuler\(projectId, [^;]+\)\.catch\(\(\) => undefined\)/);
+  assert.match(body, /rulerRef\.current = mirrorThenBuildIntentRuler\(projectId, [^;]+\)\.catch\(\(\) => undefined\)/);
   // 헬퍼는 미러를 **먼저** 끝낸다(서버는 D1 items를 읽는다).
   const helper = readFileSync(path.join(SRC, "lib/intent-ruler.ts"), "utf8");
   assert.ok(helper.indexOf("await mirrorLocalProjectToDb(projectId)") >= 0);

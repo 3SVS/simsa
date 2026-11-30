@@ -5825,7 +5825,7 @@ const KO = {
       "배포된 앱을 실제 브라우저로 열어 핵심 흐름을 따라가 보고, 스크린샷과 함께 쉬운 말로 리포트를 만들어요. 확인이 끝나면 결과가 여기에 표시돼요.",
     worksYes: "작동해요",
     worksNo: "작동 안 해요",
-    worksNoProblems: "문제 없음",
+    worksNoProblems: "문제 못 찾음",
     worksUnknown: "확인 필요",
     severityHigh: "심각",
     severityMedium: "확인 필요",

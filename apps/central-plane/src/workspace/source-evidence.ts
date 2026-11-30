@@ -427,6 +427,28 @@ export async function evidenceFromWebsite(url: string, fetchImpl: FetchLike): Pr
   };
 }
 
+/** 역추론 항목을 "해 보고 확인할 수 있는 동작"으로 적게 하는 안내(증거 앞에 싣는다). */
+export const ITEM_GUIDE: Record<"ko" | "en", string> = {
+  ko: [
+    "",
+    "[확인 항목 쓰는 법]",
+    "- 항목은 사용자가 이 앱에서 직접 해 보고 결과로 확인할 수 있는 동작으로 적으세요: 무엇을 넣거나 누르면 → 무엇이 되어야 한다.",
+    "- 첫 항목은 이 앱이 하겠다고 말하는 핵심 동작입니다.",
+    "- 입력을 받아 결과를 주는 앱이면 '입력을 다르게 넣으면 결과도 그 입력에 맞게 달라진다'를 넣으세요.",
+    "- 무언가를 저장·예약·등록하는 앱이면 '새로 고치거나 다른 사람이 열어도 그 내용이 남아 있다'를 넣으세요.",
+    "- 겉모습·분위기·문구 품질('단순하다', '읽기 쉽다', '신뢰감 있다', '첫 화면에 보인다')만 말하는 항목은 넣지 마세요.",
+  ].join("\n"),
+  en: [
+    "",
+    "[How to write the items]",
+    "- Write each item as something a user can do in this app and check by its result: enter or press X → Y must happen.",
+    "- The first item is the core action the app says it performs.",
+    "- If the app takes input and returns a result, include 'a different input gives a result that matches that input'.",
+    "- If the app saves, books or registers something, include 'it is still there after a refresh or when someone else opens the app'.",
+    "- Do not include items that only describe appearance, tone or copy quality ('simple', 'easy to read', 'trustworthy', 'visible on the first screen').",
+  ].join("\n"),
+};
+
 /**
  * 증거를 기존 아이디어→스펙 생성기가 먹을 수 있는 한 문단으로 만든다.
  *
@@ -449,6 +471,10 @@ export function composeIdeaFromEvidence(ev: SourceEvidence, locale: "ko" | "en" 
       ? "Describe this existing app from the evidence below. Do not invent features that are not mentioned."
       : "아래 증거만으로 이미 만들어진 이 앱을 설명하세요. 증거에 없는 기능을 지어내지 마세요.",
   );
+  // 2026-11-29 라이브 실측: 고장 난 파일럿 앱에서 읽어 낸 항목 9개가 전부 겉모습이었다("화면이 단순하다",
+  // "점수가 보인다") — 그 앱의 핵심 동작(넣은 주소를 실제로 검사한다)은 없었다. 이 항목이 검수의 기준이 되므로
+  // **해 보고 결과로 확인할 수 있는 동작**으로 적게 한다(방향 수정안 D13: 저장·입력 무관 고정 결과가 기본 축).
+  lines.push(ITEM_GUIDE[locale === "en" ? "en" : "ko"]);
   if (ev.title) lines.push(`\n[Name] ${ev.title}`);
   lines.push(`\n[Source] ${ev.kind === "github_repo" ? `GitHub ${ev.reference}` : ev.reference}`);
   if (ev.stack.tools.length > 0) lines.push(`[Built with] ${ev.stack.tools.join(", ")}`);

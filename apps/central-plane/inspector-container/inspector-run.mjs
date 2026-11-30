@@ -50,7 +50,7 @@ import { clickControlByText } from "./click-target.mjs";
  * whether the container rollout actually picked up the new image (the #412~
  * #418 train could never rule out "old image still serving").
  */
-export const RUNNER_REV = "pilot-accuracy-1";
+export const RUNNER_REV = "pilot-accuracy-2";
 
 /** Forbidden action words handed to the planner (mirrors visual-run.mjs). */
 export const FORBIDDEN_ACTIONS = [
@@ -124,7 +124,7 @@ const STEP_NOTES = {
  * sampleQuery has NO default here on purpose: planVisualFlow picks one from the
  * locale, and a default at this seam would silently win over it.
  */
-export async function runInspection({ targetUrl, intent, outDir, sampleQuery, locale = "ko", budgetMs, runId, onPhase, signup, acceptancePlan }) {
+export async function runInspection({ targetUrl, intent, outDir, sampleQuery, locale = "ko", budgetMs, runId, onPhase, signup, acceptancePlan, readOnly = false }) {
   const N = STEP_NOTES[locale === "en" ? "en" : "ko"];
   // E-corpus-1 phase log: one line per runner phase, elapsed-stamped, so the
   // LAST entry before silence names the exact operation that hangs.
@@ -230,6 +230,8 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     cannedResult: null,
     outputLanguageMismatch: null,
     needsUserCredential: null,
+    formHalfDriven: null,
+    readOnlySkippedInput: null,
   };
   /** 리포트용 상세(판정용 boolean과 분리). */
   const pilotSignals = { cannedResult: null, outputLanguageMismatch: null, needsUserCredential: null };
@@ -336,10 +338,15 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     const inputs = await collectInputs(page);
     plog(`collect:inputs done n=${inputs.length}`);
 
+    // 보기 전용 런: 입력 칸을 계획에서 뺀다 — 값을 넣지도, Enter로 내지도 않는다(버튼 누르기는 한다, agent 엔진과 같은 선).
+    if (readOnly && inputs.length > 0) {
+      evidence.readOnlySkippedInput = true;
+      plog(`readonly:skipped inputs=${inputs.length}`);
+    }
     const plan = planVisualFlow({
       intentAnchor: intent,
       ctas: ctas.map((c) => ({ text: c.text, selector: c.selector })),
-      inputs,
+      inputs: readOnly ? [] : inputs,
       forbidden: FORBIDDEN_ACTIONS,
       sampleQuery,
       locale,
@@ -379,6 +386,11 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     // double-submit (or submit an incomplete form) — press Enter only when
     // typing is the plan's only driver.
     const planHasClick = plan.some((s) => s.action === "click");
+    // H6: 입력 칸이 둘 이상인 양식인데 누를 버튼을 못 골라 한 칸 + Enter만 하게 된다 — 제출까지 해 본 것이 아니다.
+    if (!planHasClick && inputs.length >= 2 && plan.some((s) => s.action === "type")) {
+      evidence.formHalfDriven = true;
+      plog(`form:half-driven inputs=${inputs.length}`);
+    }
     const requestsAtDriveStart = processingRequests;
 
     let stepIdx = 0;
@@ -512,7 +524,9 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
           plog(`signals:language-mismatch ${lang.found}`);
         }
         // H2: 입력을 바꿔 한 번 더 — 같은 결과 + 처리 요청 0이면 껍데기. 자격 증명 막힘·네트워크 실패면 건너뛴다.
-        if (typedStep && planHasClick && !gate && networkFailures.length === 0 && !overBudget()) {
+        // 2026-11-29 라이브 실측: 버튼 없이 Enter로 내는 흐름(입력 → 관찰)은 여기서 빠져 있었고, 이 신호를 만든
+        // 바로 그 파일럿 ChatGPT 앱이 프로덕션에서 "문제를 찾지 못했어요"로 나왔다. 클릭이 없는 계획도 본다.
+        if (typedStep && !gate && networkFailures.length === 0 && !overBudget()) {
           const value2 = variantTypedValue(typed);
           await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
           await page.waitForTimeout(1500);
@@ -522,6 +536,8 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
             if (step.action === "type") {
               const field = step.placeholder ? page.getByPlaceholder(step.placeholder).first() : page.locator("input").first();
               await field.fill(value2, { timeout: 8000 });
+              // 첫 실행과 같은 방식으로 낸다(D6): 클릭 단계가 없을 때만 Enter.
+              if (!planHasClick) await field.press("Enter").catch(() => {});
             } else if (step.action === "click") {
               if (!classifyActionSafety(step.targetText).safe) continue;
               await clickControlByText(page, step.targetText, { timeout: 8000 });
@@ -559,7 +575,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
           acceptanceResults.push({ acceptanceId: sc.acceptanceId, featureTitle: sc.featureTitle, then: sc.then, status: "not_run", note: "budget" });
           continue;
         }
-        const r = await runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles });
+        const r = await runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles, readOnly });
         acceptanceResults.push(r);
         if (r.status === "broken" || r.status === "not_confirmed") {
           acceptanceStepFailures.push({ label: `${sc.acceptanceId} ${sc.featureTitle}`, ok: false, note: r.note });
@@ -654,6 +670,8 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     ...(evidence.pageNotFound ? { pageNotFound: true } : {}),
     ...(missingIndexFile ? { missingIndexFile: true } : {}),
     ...(pilotSignals.cannedResult ? { cannedResult: pilotSignals.cannedResult } : {}),
+    ...(evidence.formHalfDriven ? { formHalfDriven: true } : {}),
+    ...(evidence.readOnlySkippedInput ? { readOnlySkippedInput: true } : {}),
     ...(pilotSignals.outputLanguageMismatch ? { outputLanguageMismatch: pilotSignals.outputLanguageMismatch } : {}),
     ...(pilotSignals.needsUserCredential ? { needsUserCredential: pilotSignals.needsUserCredential } : {}),
   };
@@ -668,15 +686,20 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
  * 진행 문구가 없으면 멈춘다(최대 12초, 남은 예산 안). 껍데기 검사기는 1~9초 뒤에 결과를 그린다 — 진행 중 화면끼리
  * 비교하면 진짜 점검기도 "같은 결과"로 보인다.
  */
-const IN_PROGRESS_RE = /검사\s*중|분석\s*중|진단\s*중|점검\s*중|확인\s*중|불러오는\s*중|로딩|loading|analyzing|checking|processing/i;
+// 2026-11-29: "…하고 있습니다"·"…하는 중"·"잠시만" 형태도 진행 중이다 — 파일럿 ChatGPT 앱의 "검사하고 있습니다" 화면을
+// 결과로 읽어 두 번째 시도가 첫 결과와 달라 보였고, 껍데기(H2)를 놓쳤다.
+export const IN_PROGRESS_RE = /검사\s*중|분석\s*중|진단\s*중|점검\s*중|확인\s*중|불러오는\s*중|로딩|(검사|분석|진단|점검|확인|처리|생성|준비|계산|작성)하고\s*있|하는\s*중|잠시만|loading|analyzing|checking|processing|please wait/i;
 async function settleBody(page, deadline) {
   const read = async () => (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
   const until = Math.min(Date.now() + 12000, deadline === Infinity ? Infinity : deadline - 3000);
   let prev = await read();
+  // 연속 두 번 같아야 멈춘 것으로 본다 — 한 번만 같으면 진행 표시가 뜨기 직전의 화면일 수 있다.
+  let same = 0;
   while (Date.now() < until) {
     await page.waitForTimeout(1000);
     const now = await read();
-    if (now === prev && !IN_PROGRESS_RE.test(now)) return now;
+    same = now === prev ? same + 1 : 0;
+    if (same >= 2 && !IN_PROGRESS_RE.test(now)) return now;
     prev = now;
   }
   return prev;
@@ -714,7 +737,7 @@ function safeLogHost(url) {
  * 안전 레일은 핵심 흐름과 동일(forbidden 리스트로 계획, 클릭 시 classifyActionSafety 재확인).
  * 절대 throw하지 않는다 — 실패는 결과의 status로만 돌아간다.
  */
-async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles }) {
+async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline, plog, shotsDir, evidenceFiles, readOnly = false }) {
   const N = STEP_NOTES[locale === "en" ? "en" : "ko"];
   const base = { acceptanceId: sc.acceptanceId, featureTitle: sc.featureTitle, then: sc.then };
   // 시나리오당 예산: 남은 시간을 넘기지 않고 최대 40초.
@@ -738,7 +761,7 @@ async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline,
     await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: Math.max(5000, Math.min(20000, budget - 3000)) });
     await page.waitForTimeout(1200);
     const ctas = await collectCtas(page);
-    const inputs = await collectInputs(page);
+    const inputs = readOnly ? [] : await collectInputs(page);
     const plan = planVisualFlow({
       intentAnchor: sc.anchor,
       ctas: ctas.map((c) => ({ text: c.text, selector: c.selector })),

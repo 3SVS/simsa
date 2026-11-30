@@ -28,10 +28,11 @@
  * 권한다 — 첫 확인은 질문 전에 일반 기준으로 돌았기 때문이다. 자동으로 다시 돌리지는
  * 않는다(모든 확인은 하루 상한에 들어간다).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/I18nProvider";
+import { detectInitialLocale } from "@/i18n/dictionary.mjs";
 import type { Dictionary } from "@/i18n/dictionary.mjs";
 import {
   getUserKey,
@@ -100,10 +101,23 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
   const [rechecking, setRechecking] = useState(false);
   const [recheckNotice, setRecheckNotice] = useState<RecheckNotice | null>(null);
 
+  // 읽기 요청 순번 — 늦게 도착한 옛 응답이 화면을 덮지 못하게 한다(2026-11-29 라이브 실측:
+  // 첫 방문 때 en→ko로 언어가 정해지며 읽기가 두 번 나갔고, 두 번째 응답이 방금 누른 "네, 맞아요"를
+  // 되돌려 카드가 다른 항목으로 다시 떴다).
+  const inferSeq = useRef(0);
+  // 확정한 기준을 서버에 옮기고 지시서(판정의 자)를 만드는 일 — 재확인은 이것이 끝난 뒤에 나간다.
+  // 끝나기 전에 나가면 기준 없이 돌아, 방금 확정한 것이 결과에 반영되지 않는다.
+  const rulerRef = useRef<Promise<unknown> | null>(null);
+
   const infer = useCallback(async () => {
+    const seq = ++inferSeq.current;
+    const stale = () => seq !== inferSeq.current;
     setPhase("loading");
     try {
-      const resp = await fetch(
+      // 이미 읽어 둔 초안이 있으면(같은 언어) 그것을 쓴다 — 방문마다 목록이 바뀌지 않고, LLM도 다시 쓰지 않는다.
+      const saved = loadExtendedProjectData(projectId)?.intentDraft;
+      const savedData = saved && saved.locale === locale ? (saved.data as InferResponse | null) : null;
+      const resp = savedData?.ok && savedData.inferred ? null : await fetch(
         `${CENTRAL_PLANE_URL}/workspace/projects/${encodeURIComponent(projectId)}/infer-intent`,
         {
           method: "POST",
@@ -112,7 +126,13 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
           signal: AbortSignal.timeout(60000),
         },
       );
-      const data = (await resp.json().catch(() => null)) as InferResponse | null;
+      const data = resp ? ((await resp.json().catch(() => null)) as InferResponse | null) : savedData;
+      if (stale()) return;
+      if (resp && data?.ok && data.inferred) {
+        saveExtendedProjectData(projectId, {
+          intentDraft: { locale: locale === "en" ? "en" : "ko", savedAt: new Date().toISOString(), data },
+        } as Parameters<typeof saveExtendedProjectData>[1]);
+      }
       if (!data?.ok) {
         setPhase("error");
         return;
@@ -138,6 +158,7 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
       setDropped(new Set(loaded.map((i) => i.id)));
       setPhase("ready");
     } catch {
+      if (stale()) return;
       setPhase("error");
     }
   }, [projectId, locale]);
@@ -150,10 +171,25 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
       setPhase("done");
       return;
     }
-    void infer();
-  }, [projectId, infer]);
+    // 화면 언어는 첫 그리기 때 기본값(en)이었다가 저장·브라우저 언어로 바뀐다(I18nProvider).
+    // 아직 안 정해졌으면 읽지 않는다 — 곧 버려질 언어로 LLM 읽기를 한 번 더 쓰지 않는다.
+    // 언어가 바뀌면 이 effect가 다시 돈다. 저장소가 막힌 브라우저를 위해 잠깐 뒤에는 그냥 읽는다.
+    const settled =
+      detectInitialLocale(
+        typeof window !== "undefined" ? window.localStorage : null,
+        typeof navigator !== "undefined" ? navigator.language : null,
+      ) === locale;
+    if (settled) {
+      void infer();
+      return;
+    }
+    const timer = setTimeout(() => void infer(), 1500);
+    return () => clearTimeout(timer);
+  }, [projectId, infer, locale]);
 
   function confirm() {
+    // 아직 오고 있는 읽기 응답이 확정을 되돌리지 못하게 한다.
+    inferSeq.current++;
     // 2026-10-05: 사용자가 적은 "빠진 것"도 확인된 항목이다 — 앱에서 읽지 못한 원래 의도가 기준이 된다.
     const added = missingItemsFromText(missing, items.map((i) => i.id));
     const kept = [...items.filter((i) => !dropped.has(i.id)), ...added];
@@ -198,9 +234,10 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
     // "맞나요?"에 답해도 검수 기준은 바뀌지 않았다. 로컬이 정본이므로 미러는
     // 뒤에, 그리고 실패해도 조용히(확정 자체를 막지 않는다).
     // C-A7: 미러가 끝난 **뒤** kept id를 동봉해 역추론 지시서를 만든다 → 다음 검수에 must AC가 들어간다.
-    void mirrorThenBuildIntentRuler(projectId, locale === "en" ? "en" : "ko", kept.map((i) => i.id)).catch(() => undefined);
+    rulerRef.current = mirrorThenBuildIntentRuler(projectId, locale === "en" ? "en" : "ko", kept.map((i) => i.id)).catch(() => undefined);
     // PR #571 검증 결함 3: 문 (c)는 카드를 조용히 없애지 않고 "이 기준으로 다시 확인"을 권한다.
-    setPhase(intentCardAfterConfirm(entryDoor) === "recheck" ? "confirmed" : "done");
+    // 2026-11-29: 다른 문도 확정한 항목이 있으면 같은 안내 — 기준 없이 돈 첫 결과가 그대로 남지 않게.
+    setPhase(intentCardAfterConfirm(entryDoor, kept.length) === "recheck" ? "confirmed" : "done");
   }
 
   // 사용자가 누를 때만 돈다 — 자동 재실행 없음(하루 상한). 확정한 문장을 명시 의도로
@@ -209,6 +246,8 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
     if (rechecking) return;
     setRechecking(true);
     setRecheckNotice(null);
+    // 기준 정리가 끝난 뒤에 보낸다(실패해도 막지 않는다 — 확정한 문장은 아래 의도로 함께 간다).
+    if (rulerRef.current) await rulerRef.current;
     const res = await runVisualCheck(projectId, intentRecheckBody(oneLine, getUserKey(), locale));
     if (res.ok && res.dispatched) {
       // 버튼은 이동하는 동안 꺼진 채로 둔다.
