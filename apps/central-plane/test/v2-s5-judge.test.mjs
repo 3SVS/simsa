@@ -51,3 +51,50 @@ describe("마감 시각 해석", () => {
     assert.equal(J.closingSlotMisread(A1, { ...fail("A1", "18:30까지만 있다", ["18:30"]), verdict: "pass" }), false);
   });
 });
+
+// (G1 2026-11-30 s-claude A1) 마감 가드가 못 막은 말투 — "…6시 30분에 끝나서 오후 7시는 고를 수 없습니다."
+describe("마감 시각 오독 — G1에서 빠져나간 말투 (옛 코드에서 실패)", () => {
+  const A1g = { id: "A1", title: "10:00~19:00, 30분 단위로 시간 선택", given: "예약 화면에서 날짜를 골랐다", when: "시간 목록을 본다", then: "오전 10시부터 오후 7시까지 30분 단위 시간을 고를 수 있다" };
+  const f = (claim, quotes = []) => ({ acId: "A1", verdict: "fail", claim, artifactIds: ["E1"], quotes, reasons: [] });
+  it("'…에 끝나서' · '마감 시각은 고를 수 없다'만 말한 것도 오독으로 본다", () => {
+    assert.equal(J.closingSlotMisread(A1g, f("시간 선택 목록이 오후 6시 30분에 끝나서 오후 7시는 고를 수 없습니다.")), true);
+    assert.equal(J.closingSlotMisread(A1g, f("오후 7시는 선택할 수 없습니다.")), true);
+    assert.equal(J.closingSlotMisread(A1g, f("19:00을 고를 수 없다", ["18:30"])), true);
+  });
+  it("진짜 결함은 그대로 fail: 더 일찍 끝나거나, 마감이 아닌 시각을 못 고른다", () => {
+    assert.equal(J.closingSlotMisread(A1g, f("시간 목록이 오후 5시에 끝나서 오후 6시는 고를 수 없습니다.")), false);
+    assert.equal(J.closingSlotMisread(A1g, f("오후 2시는 고를 수 없습니다.")), false);
+    assert.equal(J.closingSlotMisread(A1g, f("시간 목록이 아예 보이지 않습니다.")), false);
+  });
+});
+
+// (G1 2026-11-30 s-v0 A2) 브라우저 기본 입력 검증 말풍선은 화면 글자가 아니다 — 드라이버가 따로 읽어 준다.
+describe("드라이버 — 브라우저 기본 입력 검증을 행동 결과에 싣는다 (소스 계약)", () => {
+  it("제출 버튼을 눌렀고 폼이 유효하지 않으면 validationMessage를 dialog 자리에 싣는다", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../inspector-container/agent-driver.mjs", import.meta.url), "utf8");
+    assert.match(src, /form\.noValidate \|\| form\.checkValidity\(\)\) return \[\];/);
+    assert.match(src, /f\.validationMessage/);
+    assert.match(src, /for \(const m of nativeValidation\) dialogMessages\.push\(m\);/);
+  });
+});
+
+// (G1 2026-11-30 p-chatgpt I1) 한국어 화면의 영어 몇 단어는 "한국어 아님" 실패가 아니다.
+describe("한국어 기준 — 섞인 영어 몇 단어로 실패라 하지 않는다 (옛 코드에는 없던 가드)", () => {
+  const I1 = { id: "I1", title: "화면과 검토 결과가 한국어로 나온다", then: "영어를 몰라도 쓸 수 있게 화면과 결과가 한국어로 나온다" };
+  const f = (verdict = "fail") => ({ acId: "I1", verdict, claim: "검토 결과 화면에 영어 문구가 있어 한국어만으로 나오지 않습니다.", artifactIds: ["E1"], quotes: ["NEXT STEP"], reasons: [] });
+  // 실제 p-chatgpt 결과 화면 글자(2026-11-29 로컬 캡처)에서 가져왔다.
+  const korean = "작동해? AI 서비스 검증 검사 완료 서비스 건강도 78/100 https://example.com/ · 주요 사용자 흐름을 기준으로 검사했습니다. 다시 검사 78 점 사용할 수 있지만 수정이 필요한 부분이 있습니다. 2개의 문제를 발견했습니다. 8 정상 1 주의 1 오류 발견된 문제 실제 재현이 가능한 문제부터 보여드립니다. 개발지시서 복사 기능 오류 로그인 기능이 작동하지 않습니다 로그인 요청이 서버에서 401 인증 오류를 반환하고 있습니다. UI 문제 모바일 화면에서 버튼이 잘립니다 390px 폭에서 주요 CTA가 화면 오른쪽 영역을 넘어갑니다. NEXT STEP 다른 AI에게 바로 맡기세요 발견된 문제와 재현 방법, 수정 방향을 하나의 개발지시서로 정리했습니다. 현재 MVP 화면은 제품 UX를 검증하기 위한 데모 결과를 보여줍니다. 실제 임의 웹사이트를 브라우저로 검사하려면 Playwright 기반 실행 서버와 로그/소스 연동 백엔드를 연결해야 합니다.";
+  it("한국어 위주 화면 + 영어 몇 단어 → 오독(확인 못 함으로)", () => {
+    assert.equal(J.minorForeignTextMisread(I1, f(), [korean]), true);
+  });
+  it("결과가 실제로 영어 위주면 그대로 fail", () => {
+    const english = "검사 완료 결과 " + "Your login request returns a 401 authentication error and the main call to action overflows on mobile screens. Fix the token expiry and add flex wrap. ".repeat(2) + "가".repeat(60);
+    assert.equal(J.minorForeignTextMisread(I1, f(), [english]), false);
+  });
+  it("한국어 기준이 아니거나, fail이 아니거나, 글자가 너무 적으면 건드리지 않는다", () => {
+    assert.equal(J.minorForeignTextMisread({ id: "A1", title: "시간 선택", then: "시간을 고를 수 있다" }, f(), [korean]), false);
+    assert.equal(J.minorForeignTextMisread(I1, f("pass"), [korean]), false);
+    assert.equal(J.minorForeignTextMisread(I1, f(), ["NEXT STEP"]), false);
+  });
+});

@@ -360,6 +360,26 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
             } finally {
               dialogPolicy = "dismiss";
             }
+            // (G1 2026-11-30 s-v0 A2) 브라우저 기본 입력 검증: 필수 칸이 빈 채 제출 버튼을 누르면 브라우저가 제출을 막고
+            // 말풍선("이 입력란을 작성하세요")을 띄운다. 말풍선은 화면 글자·접근성 트리에 없어서 에이전트에게는
+            // "아무 안내 없이 화면만 그대로"로 보였다(없는 결함 주장). 앱이 alert로 답한 글자와 같은 자리에 싣는다.
+            const nativeValidation = await l
+              .evaluate((el) => {
+                const btn = el.closest("button, input[type=submit], input[type=image]") ?? el;
+                const type = (btn.getAttribute("type") ?? (btn.tagName === "BUTTON" ? "submit" : "")).toLowerCase();
+                const form = btn.form ?? btn.closest("form");
+                if (!form || !(type === "submit" || type === "image") || form.noValidate || form.checkValidity()) return [];
+                const out = [];
+                for (const f of form.elements) {
+                  if (!f.willValidate || f.validity.valid) continue;
+                  const name = (f.labels?.[0]?.innerText || f.getAttribute("aria-label") || f.getAttribute("placeholder") || f.getAttribute("name") || f.tagName).trim().slice(0, 40);
+                  out.push(`브라우저가 제출을 막고 입력 칸 옆에 안내를 띄움 — "${name}": ${String(f.validationMessage).slice(0, 80)}`);
+                  if (out.length >= 3) break;
+                }
+                return out;
+              })
+              .catch(() => []);
+            for (const m of nativeValidation) dialogMessages.push(m);
             // 같은 이름이 여럿이었으면 무엇을 눌렀는지 남긴다(§8 후속: claude는 "예약하기"가 nav 탭·제출 버튼 2개였다).
             const which = /matched=([2-9]|\d{2,})/.test(resolved.diag) ? ` [${resolved.diag}]` : "";
             return { ok: true, note: `clicked → ${page.url()}${which}${popupNote()}`, ...(dialogMessages.length ? { dialog: [...dialogMessages] } : {}) };

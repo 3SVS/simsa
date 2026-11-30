@@ -94,7 +94,8 @@ function closingOf(ac: { title?: string; given?: string; when?: string; then?: s
   return close === null ? null : { close, step: Number(step[1]) };
 }
 
-const LAST_AVAILABLE_RE = /까지만|까지 밖에|까지밖에|에서 끝|으로 끝|로 끝|마지막|only (?:up )?(?:to|until)|last (?:slot|time)|ends? at/;
+// (G1 2026-11-30 s-claude A1) "…6시 30분에 끝나서" 형태가 빠져 있었다 — 조사 변형을 함께 받는다.
+const LAST_AVAILABLE_RE = /까지만|까지 밖에|까지밖에|에서\s*끝|에\s*끝|으로\s*끝|로\s*끝|마지막|only (?:up )?(?:to|until)|last (?:slot|time)|ends? at/;
 
 /**
  * fail 판정이 "마감 시각까지 시작 칸이 있어야 한다"로 잘못 읽은 것인가: 기준에 마감·단위가 있고, 판정이 "X까지만"이라 말한 X가
@@ -113,7 +114,37 @@ export function closingSlotMisread(ac: { title?: string; given?: string; when?: 
     const said = before.at(-1) ?? after[0];
     if (said) return said.minutes === lastStart;
   }
+  // 같은 오독의 다른 말투: "오후 7시는 고를 수 없다" — 마감 시각 자체를 시작 칸으로 요구한 것(G1 2026-11-30 s-claude A1).
+  for (const text of [v.claim, ...v.quotes]) {
+    for (const t of timesIn(text)) {
+      if (t.minutes === c.close && /^\s*(?:은|는|을|를|이|가|도)?\s*(?:고를|선택할|예약할|누를)\s*수\s*(?:가\s*)?없/.test(text.slice(t.end))) return true;
+    }
+  }
   return false;
+}
+
+/** "한국어로 나온다" 기준의 실패로 보기에 영어가 너무 적다고 보는 상한(인용한 화면 글자 중 로마자 비율)과 최소 한글 수. 파라미터. */
+export const MINOR_FOREIGN_MAX_LATIN_SHARE = 0.2;
+export const MINOR_FOREIGN_MIN_HANGUL = 50;
+
+/**
+ * (G1 2026-11-30 p-chatgpt I1 · s-lovable A10) "화면과 결과가 한국어로 나온다(영어를 몰라도 쓸 수 있다)" 기준을, 한국어 화면에
+ * 섞인 영어 몇 단어("NEXT STEP"·"MVP"·도구 배지)만으로 실패라 한 판정인가. 기준이 한국어를 말하고, 판정이 fail이고, 인용한
+ * 화면 글자에서 주소를 뺀 로마자 비율이 상한보다 낮으면 true — 그때는 실패가 아니라 "확인 못 함"으로 둔다(뒤집지 않는다).
+ * 화면이 실제로 영어 위주면(비율이 상한 이상) false — 그대로 fail.
+ */
+export function minorForeignTextMisread(
+  ac: { title?: string; given?: string; when?: string; then?: string },
+  v: JudgedVerdict,
+  citedTexts: readonly string[],
+): boolean {
+  if (v.verdict !== "fail") return false;
+  if (!/한국어|korean/i.test([ac.title, ac.then].filter(Boolean).join(" "))) return false;
+  const text = citedTexts.join("\n").replace(/https?:\/\/\S+|[\w.-]+@[\w.-]+|\b[\w-]+(?:\.[a-z]{2,})+\b/gi, " ");
+  const hangul = (text.match(/[가-힣]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (hangul < MINOR_FOREIGN_MIN_HANGUL) return false;
+  return latin / (hangul + latin) < MINOR_FOREIGN_MAX_LATIN_SHARE;
 }
 
 /** 정적 사실 기록(recon.recordStaticFacts 결과와 같은 모양). */

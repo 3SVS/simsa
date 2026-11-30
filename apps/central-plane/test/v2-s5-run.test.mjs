@@ -255,3 +255,37 @@ describe("판정", () => {
     assert.equal(closed, 1);
   });
 });
+
+// (G1 2026-11-30 p-chatgpt I3 · s-lovable A3~A5·A9) 재실행이 원래 실행보다 빨라 "검사 중…" 화면만 보고 "재현 안 됨"으로 강등했다.
+describe("확인 — 재실행도 원래 실행이 기다린 만큼 기다린다 (옛 코드에서 실패)", () => {
+  it("버튼을 누른 뒤 몇 초 '검사 중'을 보여 주는 앱: 원래 실행이 본 결과 글자를 재실행도 같은 단계에서 본다 → 판정 확정(강등 없음)", async () => {
+    let clickedAt = 0;
+    const site = {
+      "/": () => ({ status: 200, text: clickedAt && Date.now() - clickedAt >= 2700 ? "점검 도구 검사 완료 — 건강도 78점" : clickedAt ? "점검 도구 검사하고 있습니다" : "점검 도구 주소를 넣고 시작하세요", buttons: ["점검 시작"] }),
+    };
+    const onAct = (action) => {
+      if (action.type === "click" && action.target.name === "점검 시작") clickedAt = Date.now();
+      return null;
+    };
+    const ac = { id: "CORE-1", title: "점검 결과", given: "앱 첫 화면", when: "점검을 시작한다", then: "점검 결과가 보인다", priority: "must", confirmed: true };
+    let turn = 0;
+    const out = await runAgentV2Inspection({
+      targetUrl: `${ORIGIN}/`, intent: "점검", acs: [ac], fetchImpl: fakeFetch(RECON), testDataSeed: 1,
+      driver: makeFakeDriver(site, { origin: ORIGIN, onAct }),
+      llm: async ({ user }) => {
+        turn += 1;
+        if (turn === 1) return reply({ type: "click", target: { role: "button", name: "점검 시작" } });
+        if (turn === 2) {
+          // 모델 응답에 걸리는 시간 — 그동안 앱이 검사를 끝낸다.
+          await new Promise((r) => setTimeout(r, 3000));
+          return reply({ type: "wait", ms: 100 });
+        }
+        const after = lastId(user, /screen.*검사 완료/);
+        return reply({ type: "judge", verdict: "fail", claim: "무엇을 넣어도 같은 78점만 나온다", artifactIds: [after], quotes: ["검사 완료 — 건강도 78점"] });
+      },
+    });
+    const v = out.verdicts[0];
+    assert.equal(v.verdict, "fail", JSON.stringify(v));
+    assert.equal(v.confirmed, true);
+  });
+});
