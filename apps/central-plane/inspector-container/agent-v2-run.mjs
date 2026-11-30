@@ -29,6 +29,11 @@ export const AGENT_V2_RUNNER_REV = "agent-v2-1";
 const DEFAULT_MAX_STEPS = 20;
 const MAX_VERIFIER_NUDGES = 2;
 const MAX_INVALID_STREAK = 3;
+/**
+ * (G1-R 2026-11-30 p-bolt I3·I4) 대상 없는 click/fill을 3번 연속 내서 두 기준이 통째로 "응답을 못 읽음"이 됐다.
+ * 형식 실수(무엇을 누를지는 정했는데 대상 칸을 빠뜨림)는 고쳐 낼 기회를 두 번 더 준다 — 판정 형식 오류 등 다른 거절은 종전 한도.
+ */
+const MAX_NEEDS_TARGET_STREAK = 5;
 /** 재실행(확인)에서 행동 뒤 화면이 자리 잡기를 기다리는 시간: 원래 실행의 간격을 따르되 이 범위 안에서만. */
 const REPLAY_SETTLE_MIN_MS = 2500;
 const REPLAY_SETTLE_MAX_MS = 8000;
@@ -226,7 +231,7 @@ export async function runAgentV2Inspection(o) {
         history.push(`(rejected: ${t.error}${rejectHint(t.error)})`);
         // (G1 2026-11-30 p-bolt I3) 무엇 때문에 응답을 못 읽었는지 남긴다 — 종전엔 "agent_error"만 남아 원인을 알 수 없었다.
         plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)}`);
-        if (invalid >= MAX_INVALID_STREAK) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
+        if (invalid >= (/_needs_target(_and_value)?$/.test(String(t.error)) ? MAX_NEEDS_TARGET_STREAK : MAX_INVALID_STREAK)) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
         continue;
       }
       invalid = 0;
@@ -533,7 +538,7 @@ function nudgeFor(reasons) {
 
 /** 거절된 답에 고칠 방법을 붙인다 — 이유 코드만 주면 모델이 같은 실수를 반복한다(실측 F2·F4 2026-10-22: 역할만 있는 대상 3연속). */
 function rejectHint(error) {
-  if (/_needs_target_and_value$|_needs_target$/.test(error)) return " — role alone is not enough: add the field's visible label, placeholder, name or text exactly as shown on screen";
+  if (/_needs_target_and_value$|_needs_target$/.test(error)) return ' — the action had no usable "target". Role alone is not enough: add the control\'s visible label, placeholder, name or text exactly as shown on screen, e.g. {"type":"click","target":{"role":"button","name":"<text on the button>"}}';
   if (error === "no_json_object") return " — reply with exactly one JSON object";
   if (error === "set_clock_runner_only") return " — the runner checks other times itself; do not change the clock";
   if (error.startsWith("judge_")) return " — follow the judge format: verdict, claim, artifactIds, quotes";

@@ -102,7 +102,8 @@ const LAST_AVAILABLE_RE = /까지만|까지 밖에|까지밖에|에서\s*끝|에
  * 정확히 마감 − 단위(마지막 시작 칸)면 true.
  */
 export function closingSlotMisread(ac: { title?: string; given?: string; when?: string; then?: string }, v: JudgedVerdict): boolean {
-  if (v.verdict !== "fail") return false;
+  // (G1-R 2026-11-30 s-gemini A1) 같은 오독을 fail이 아니라 mismatch("생각과 달라요")로 내면 이 가드를 그냥 지나갔다.
+  if (v.verdict !== "fail" && v.verdict !== "mismatch") return false;
   const c = closingOf(ac);
   if (!c) return false;
   const lastStart = c.close - c.step;

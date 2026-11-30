@@ -289,3 +289,34 @@ describe("확인 — 재실행도 원래 실행이 기다린 만큼 기다린다
     assert.equal(v.confirmed, true);
   });
 });
+
+// (G1-R 2026-11-30 p-bolt I3·I4) 대상 없는 click을 3번 연속 내자 기준이 통째로 "응답을 못 읽음"이 됐다.
+describe("대상 없는 행동 — 고쳐 낼 기회를 더 준다 (옛 코드에서 실패)", () => {
+  it("대상 없는 click 4번 뒤에 제대로 된 행동·판정이 오면 agent_error로 끝나지 않는다", async () => {
+    const app = memoApp();
+    let turn = 0;
+    const out = await runAgentV2Inspection({
+      targetUrl: `${ORIGIN}/`, intent: "메모", acs: [AC], fetchImpl: fakeFetch(RECON), testDataSeed: 1,
+      driver: makeFakeDriver(app.site, { origin: ORIGIN, onAct: app.onAct }),
+      llm: async ({ user }) => {
+        turn += 1;
+        if (turn <= 4) return reply({ type: "click" });
+        if (turn <= 4 + script.length) return reply(script[turn - 5]);
+        const after = lastId(user, /screen\(same\) · .*아직 저장된 메모가 없습니다/);
+        return reply({ type: "judge", verdict: "fail", claim: "저장해도 목록이 비어 있다", artifactIds: [after], quotes: ["(아직 저장된 메모가 없습니다)"] });
+      },
+    });
+    const v = out.verdicts[0];
+    assert.ok(!v.reasons.includes("agent_error"), JSON.stringify(v));
+    assert.equal(v.verdict, "fail", JSON.stringify(v));
+  });
+  it("그래도 한도(5번)는 있다 — 계속 대상 없이 내면 agent_error", async () => {
+    const app = memoApp();
+    const out = await runAgentV2Inspection({
+      targetUrl: `${ORIGIN}/`, intent: "메모", acs: [AC], fetchImpl: fakeFetch(RECON), testDataSeed: 1,
+      driver: makeFakeDriver(app.site, { origin: ORIGIN, onAct: app.onAct }),
+      llm: async () => reply({ type: "click" }),
+    });
+    assert.deepEqual(out.verdicts[0].reasons, ["agent_error"]);
+  });
+});

@@ -98,3 +98,16 @@ describe("한국어 기준 — 섞인 영어 몇 단어로 실패라 하지 않�
     assert.equal(J.minorForeignTextMisread(I1, f(), ["NEXT STEP"]), false);
   });
 });
+
+// (G1-R 2026-11-30 s-gemini A1) 같은 오독을 mismatch로 내도 가드가 본다.
+describe("마감 시각 오독 — mismatch 판정도 본다 (옛 코드에서 실패)", () => {
+  const A1m = { id: "A1", title: "10:00~19:00, 30분 단위로 시간 선택", given: "예약 화면에서 날짜를 골랐다", when: "시간 목록을 본다", then: "오전 10시부터 오후 7시까지 30분 단위 시간을 고를 수 있다" };
+  const m = (verdict, claim) => ({ acId: "A1", verdict, claim, artifactIds: ["E1"], quotes: ["18:30"], reasons: [] });
+  it("'18:30까지만 있고 19:00은 없다'를 mismatch로 낸 것도 오독", () => {
+    assert.equal(J.closingSlotMisread(A1m, m("mismatch", "시간은 30분 단위로 나오지만 실제 선택지는 18:30까지만 있고 19:00은 없습니다.")), true);
+  });
+  it("pass·not_verified는 건드리지 않고, 진짜 불일치(더 일찍 끝남)는 그대로", () => {
+    assert.equal(J.closingSlotMisread(A1m, m("pass", "18:30까지만 있다")), false);
+    assert.equal(J.closingSlotMisread(A1m, m("mismatch", "선택지가 17:00까지만 있습니다.")), false);
+  });
+});
