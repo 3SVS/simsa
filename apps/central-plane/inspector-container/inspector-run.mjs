@@ -230,6 +230,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     cannedResult: null,
     outputLanguageMismatch: null,
     needsUserCredential: null,
+    formHalfDriven: null,
   };
   /** 리포트용 상세(판정용 boolean과 분리). */
   const pilotSignals = { cannedResult: null, outputLanguageMismatch: null, needsUserCredential: null };
@@ -379,6 +380,11 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     // double-submit (or submit an incomplete form) — press Enter only when
     // typing is the plan's only driver.
     const planHasClick = plan.some((s) => s.action === "click");
+    // H6: 입력 칸이 둘 이상인 양식인데 누를 버튼을 못 골라 한 칸 + Enter만 하게 된다 — 제출까지 해 본 것이 아니다.
+    if (!planHasClick && inputs.length >= 2 && plan.some((s) => s.action === "type")) {
+      evidence.formHalfDriven = true;
+      plog(`form:half-driven inputs=${inputs.length}`);
+    }
     const requestsAtDriveStart = processingRequests;
 
     let stepIdx = 0;
@@ -658,6 +664,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     ...(evidence.pageNotFound ? { pageNotFound: true } : {}),
     ...(missingIndexFile ? { missingIndexFile: true } : {}),
     ...(pilotSignals.cannedResult ? { cannedResult: pilotSignals.cannedResult } : {}),
+    ...(evidence.formHalfDriven ? { formHalfDriven: true } : {}),
     ...(pilotSignals.outputLanguageMismatch ? { outputLanguageMismatch: pilotSignals.outputLanguageMismatch } : {}),
     ...(pilotSignals.needsUserCredential ? { needsUserCredential: pilotSignals.needsUserCredential } : {}),
   };

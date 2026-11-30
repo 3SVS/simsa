@@ -266,3 +266,54 @@ describe("확인한 기준이 없는 '문제 못 찾음'은 범위를 말한다 
     assert.match(ko.nextSteps.at(-1), /지금 고칠 것은 없어요/);
   });
 });
+
+// ── 2026-11-30 로컬 실측(미용실 벤치 6앱 + 파일럿 6앱, 기본 엔진) ──
+describe("기본 문장의 '확인할 수 있어야 한다'는 검색 의도가 아니다 (옛 코드에서 실패)", () => {
+  it("의도를 안 준 첫 검수의 기본 문장은 검색 의도로 읽히지 않는다. 앱이 하는 '확인·검색'은 그대로 읽힌다", async () => {
+    const { intentIsSearchOriented } = await import("../dist/visual-flow-plan.js");
+    assert.equal(intentIsSearchOriented("사용자가 앱을 열어 핵심 기능이 실제로 작동하는지 눈으로 확인할 수 있어야 한다"), false);
+    assert.equal(intentIsSearchOriented("골프장 컨디션을 확인한다"), true);
+    assert.equal(intentIsSearchOriented("지역으로 검색하면 결과를 확인할 수 있어야 한다"), true);
+    assert.equal(intentIsSearchOriented("할 일을 추가한다"), false);
+  });
+  it("그래서 입력 칸 + 버튼 하나인 앱은 기본 문장에서도 버튼을 누른다(입력 → 클릭 → 관찰)", () => {
+    const plan = planVisualFlow({
+      intentAnchor: "사용자가 앱을 열어 핵심 기능이 실제로 작동하는지 눈으로 확인할 수 있어야 한다",
+      ctas: [{ text: "점검 시작", selector: "text=점검 시작" }],
+      inputs: [{ type: "text", placeholder: "https://example.com", selector: "input" }],
+    });
+    assert.deepEqual(plan.map((s) => s.action), ["type", "click", "observe"]);
+  });
+});
+
+describe("H6 — 양식의 한 칸만 채운 것은 '해 봤다'가 아니다 (옛 코드에서 실패)", () => {
+  const base = { loadStatus: 200, networkFailures: [], interacted: true, routeAfterClick: null, primaryActionFound: true };
+  it("변화 없음 + 콘솔 오류여도 고장으로 단정하지 않는다(낮에 작동하는 v0 미용실 앱이 '작동 안 해요'였다)", () => {
+    const e = { ...base, visibleChangeAfterAction: false, consoleErrorCount: 1 };
+    assert.equal(R.decideFromEvidence(e, [{ ok: true }]), "Needs Fix", "양식이 아니면 종전대로 크래시 결합");
+    assert.equal(R.decideFromEvidence({ ...e, formHalfDriven: true }, [{ ok: true }]), "User Acceptance Required");
+  });
+  it("글자 하나 바뀐 것으로 '문제를 찾지 못했어요'를 말하지 않는다(고장 난 Claude 미용실 앱)", () => {
+    const e = { ...base, visibleChangeAfterAction: true };
+    assert.equal(R.decideFromEvidence(e, [{ ok: true }]), "Conditionally Ready");
+    assert.equal(R.decideFromEvidence({ ...e, formHalfDriven: true }, [{ ok: true }]), "User Acceptance Required");
+  });
+  it("진짜 실패 신호는 그대로 고장이다(네트워크 실패)", () => {
+    assert.equal(R.decideFromEvidence({ ...base, formHalfDriven: true, networkFailures: ["GET /api 500"] }, [{ ok: true }]), "Needs Fix");
+  });
+  it("리포트에 '끝까지 내 보지 못했다'가 쉬운 말로 오른다(KO/EN) — 고장이라고 말하지 않는다", () => {
+    const input = { targetUrl: "https://x.example/", intentAnchor: "핵심 기능", decision: "User Acceptance Required", loadStatus: 200,
+      consoleErrors: [], networkFailures: [], primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], formHalfDriven: true };
+    const ko = R.buildNonDevReport(input, "ko");
+    const f = ko.findings.find((x) => x.code === "form_half_driven");
+    assert.ok(f);
+    assert.match(f.what, /끝까지 내 보지는 못했어요/);
+    assert.match(f.why, /고장 났다는 뜻은 아니에요/);
+    assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "form_half_driven"));
+  });
+  it("러너 배선: 클릭 없는 계획 + 입력 칸 2개 이상일 때만 켠다", () => {
+    const runner = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
+    assert.match(runner, /if \(!planHasClick && inputs\.length >= 2 && plan\.some\(\(s\) => s\.action === "type"\)\)/);
+    assert.match(runner, /evidence\.formHalfDriven \? \{ formHalfDriven: true \}/);
+  });
+});

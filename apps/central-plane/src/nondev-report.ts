@@ -71,6 +71,8 @@ export interface VisualCheckInput {
    * intentMentionsReview: 의도가 "검토/검사/진단" 같은 일을 하라고 적었는가(문구를 의도에 맞춘다, H3).
    */
   cannedResult?: { intentMentionsReview: boolean } | null;
+  /** H6 (2026-11-30): 입력 칸이 여럿인 양식인데 한 칸만 채우고 Enter를 쳤다 — 제출까지 해 본 것이 아니다. */
+  formHalfDriven?: boolean | null;
   /** H4: 흐름 뒤 앱이 낸 결과가 화면 언어와 다른 언어로 나왔다(예: 한국어 앱에 중국어 결과). */
   outputLanguageMismatch?: { found: string; sample: string } | null;
   /** H5: 핵심 동작을 누르자 "API 키를 넣어 주세요"처럼 사용자 자격 증명을 요구하는 안내가 떴다. */
@@ -130,6 +132,8 @@ export const FINDING_CODES = [
   "output_language_mismatch",
   "needs_user_credential",
   "missing_index_file",
+  // 2026-11-30 로컬 실측(H6)
+  "form_half_driven",
 ] as const;
 
 export type FindingCode = (typeof FINDING_CODES)[number];
@@ -265,6 +269,7 @@ const FIND: Record<ReportLocale, {
   consoleErr: WWH;
   noiseInfo: WWH;
   noPrimary: WWH;
+  formHalfDriven: WWH;
   stepFailed: (label: string, note?: string) => WWH;
   acBroken: (featureTitle: string, then: string) => WWH;
   acNotConfirmed: (featureTitle: string, then: string) => WWH;
@@ -304,6 +309,11 @@ const FIND: Record<ReportLocale, {
       what: "외부 스크립트 일부가 불러와지지 않았어요 (앱 자체 문제는 아니에요).",
       why: "광고·통계·폰트 같은 외부 서비스 요청이 실패했지만, 앱의 핵심 동작과는 무관해요. (자동 검수가 봇으로 차단됐을 때도 이렇게 보여요.)",
       how: "특별히 고칠 필요는 없어요. 신경 쓰이면 안 쓰는 외부 스크립트를 정리하세요.",
+    },
+    formHalfDriven: {
+      what: "입력 칸이 여러 개인 양식이라, 끝까지 내 보지는 못했어요.",
+      why: "한 칸만 채워 본 것이라 예약·신청·저장 같은 핵심 동작이 실제로 되는지는 확인하지 못했어요. 앱이 고장 났다는 뜻은 아니에요.",
+      how: "꼭 되어야 하는 것을 정해 주시면 그 순서대로(칸을 모두 채우고 버튼까지) 해 보고 다시 알려드려요.",
     },
     noPrimary: {
       what: "처음 화면에서 무엇을 눌러 시작해야 할지 못 찾았어요.",
@@ -383,6 +393,11 @@ const FIND: Record<ReportLocale, {
       what: "Some external scripts didn't load (not a problem with your app).",
       why: "Requests to third-party services like ads, analytics, or fonts failed, but they're unrelated to your app's core behavior. (This also shows up when the automated review is bot-blocked.)",
       how: "No action needed. If it bothers you, remove third-party scripts you don't use.",
+    },
+    formHalfDriven: {
+      what: "This is a form with several fields, and we did not get to submit it.",
+      why: "We filled in only one field, so we could not confirm that the core action (booking, applying, saving) really works. This does not mean the app is broken.",
+      how: "Tell us what must work and we'll go through it step by step (all fields, then the button) and report back.",
     },
     noPrimary: {
       what: "On the first screen, it wasn't clear what to press to get started.",
@@ -588,6 +603,12 @@ export interface DecisionEvidence {
   pageNotFound?: boolean | null;
   /** H2 (2026-10-04): 입력 무관 고정 결과 + 처리 요청 0. 측정된 true만 신호. */
   cannedResult?: boolean | null;
+  /**
+   * H6 (2026-11-30 로컬 실측, 미용실 벤치): 입력 칸이 둘 이상인 양식에서 누를 버튼을 고르지 못해 한 칸만 채우고
+   * Enter를 쳤다. 이건 "핵심 동작을 해 봤다"가 아니다 — 고장도(D9), "문제 못 찾음"도 말하지 않는다.
+   * 측정된 true만 신호.
+   */
+  formHalfDriven?: boolean | null;
   /** H4 (2026-10-04): 결과 언어가 화면 언어와 다르다 — 고장 판정이 아니라 "사람 확인"으로 낮춘다. */
   outputLanguageMismatch?: boolean | null;
   /** H5 (2026-10-04): 시작하려면 사용자가 직접 API 키 등을 넣어야 한다 — 고장이 아니라 "사람 확인"(비개발자 막힘). */
@@ -628,7 +649,9 @@ export function decideFromEvidence(
   // an inspector limitation. The CONJUNCTION is the signal: a console error
   // alone stays non-fatal (healthy sites are noisy — the vercel.com lesson), and
   // a no-change action alone stays "couldn't confirm" (subtle UIs exist).
-  if (e.interacted && e.visibleChangeAfterAction === false && (e.consoleErrorCount ?? 0) > 0) return "Needs Fix";
+  // H6: 양식의 한 칸만 채운 것은 "동작"이 아니다 — 변화가 없는 것이 당연하므로 크래시 결합으로 보지 않는다
+  // (실측: 낮에는 작동하는 v0 미용실 앱이 React 경고 하나 + 이 Enter로 "작동 안 해요"가 됐다).
+  if (e.interacted && e.visibleChangeAfterAction === false && (e.consoleErrorCount ?? 0) > 0 && e.formHalfDriven !== true) return "Needs Fix";
   // G4-① (2026-07-18): 화면은 바뀌었는데(항목이 추가된 것처럼 보였는데) 새로고침
   // 후 입력한 내용이 사라졌다 — 낙관적 UI만 있고 저장이 없는 앱(Potemkin의 마지막
   // 형태). 측정된 false만 신호: null/undefined(비적용·측정 실패)는 판정 무영향,
@@ -668,6 +691,9 @@ export function decideFromEvidence(
   //  **재로그인 후에도 데이터가 남았다.**
   //
   //  하나라도 빠지면 확언하지 않는다 — 우리가 확인한 범위를 넘어서는 주장은 하지 않는다.
+  // H6: 양식을 끝까지 내 보지 못했으면 긍정 판정을 하지 않는다(실측: 고장 난 Claude 미용실 앱이 이름 한 칸 +
+  // Enter 뒤 글자 하나 바뀐 것으로 "문제를 찾지 못했어요"가 됐다).
+  if (e.formHalfDriven === true) return "User Acceptance Required";
   if (e.interacted && e.loginDepth === "L3" && e.persistedAfterReload === true) return "Ready";
   if (e.interacted) return "Conditionally Ready";
   return "Not Verified";
@@ -698,6 +724,9 @@ export function classifyFindings(input: VisualCheckInput, locale: ReportLocale =
   }
   if (input.missingIndexFile) {
     findings.push({ severity: "high", code: "missing_index_file", ...t.missingIndex, evidence: "static host root 404" });
+  }
+  if (input.formHalfDriven) {
+    findings.push({ severity: "medium", code: "form_half_driven", ...t.formHalfDriven, evidence: null });
   }
   if (input.cannedResult) {
     findings.push({
