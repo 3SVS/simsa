@@ -1,3 +1,4 @@
+import { ClientOnly } from "@/components/ClientOnly";
 import { StepNextButton } from "@/components/StepNextButton";
 
 export default function ProjectLayout({ children }: { children: React.ReactNode }) {
@@ -10,8 +11,11 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
   //  다음이 없는 화면에서는 이 컴포넌트가 스스로 아무것도 렌더하지 않는다.
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 md:px-8 md:py-10">
-      {children}
-      <StepNextButton />
+      {/* 프로젝트 화면은 이 브라우저의 저장소를 읽어 그린다 — 서버와 첫 그리기가 어긋나지 않게 올라온 뒤에 그린다. */}
+      <ClientOnly>
+        {children}
+        <StepNextButton />
+      </ClientOnly>
     </div>
   );
 }
