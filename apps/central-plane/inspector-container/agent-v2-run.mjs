@@ -29,6 +29,14 @@ export const AGENT_V2_RUNNER_REV = "agent-v2-1";
 const DEFAULT_MAX_STEPS = 20;
 const MAX_VERIFIER_NUDGES = 2;
 const MAX_INVALID_STREAK = 3;
+/**
+ * (G1-R 2026-11-30 p-bolt I3·I4) 대상 없는 click/fill을 3번 연속 내서 두 기준이 통째로 "응답을 못 읽음"이 됐다.
+ * 형식 실수(무엇을 누를지는 정했는데 대상 칸을 빠뜨림)는 고쳐 낼 기회를 두 번 더 준다 — 판정 형식 오류 등 다른 거절은 종전 한도.
+ */
+const MAX_NEEDS_TARGET_STREAK = 5;
+/** 재실행(확인)에서 행동 뒤 화면이 자리 잡기를 기다리는 시간: 원래 실행의 간격을 따르되 이 범위 안에서만. */
+const REPLAY_SETTLE_MIN_MS = 2500;
+const REPLAY_SETTLE_MAX_MS = 8000;
 const FIX_MAX_TOKENS = 4000;
 /** (S7) 실측 F4: 고친 파일이 환율을 지어 넣었다 — 작동하지만 틀린 앱이 된다. v1 공용 프롬프트는 두고 v2에서만 덧붙인다. */
 const NO_INVENTED_VALUES_RULE =
@@ -147,6 +155,12 @@ export async function runAgentV2Inspection(o) {
     }
     // S5d: "마감 − 단위"를 마지막 시작 칸으로 둔 앱을 실패로 읽은 판정은 확인 못 함으로(뒤집지 않는다).
     if (jd.closingSlotMisread(ac, v)) v = { ...v, verdict: "not_verified", originalVerdict: v.verdict, reasons: [...v.reasons, "closing_slot_interpretation"] };
+    // (G1 2026-11-30) 한국어 화면에 섞인 영어 몇 단어만으로 "한국어 아님" 실패라 한 판정은 확인 못 함으로(뒤집지 않는다).
+    if (v.verdict === "fail") {
+      const cited = new Set(v.artifactIds ?? []);
+      const citedTexts = store.list().filter((x) => cited.has(x.id) && x.kind === "screen").map((x) => x.raw ?? "");
+      if (jd.minorForeignTextMisread(ac, v, citedTexts)) v = { ...v, verdict: "not_verified", originalVerdict: v.verdict, reasons: [...v.reasons, "minor_foreign_text"] };
+    }
     // S6a·b: 확정된 실패·불일치의 원인 — 이 기준을 실행하는 동안 생긴 증거물 + 정적 사실(데이터 라벨의 원천).
     if (v.verdict === "fail" || v.verdict === "mismatch") {
       v = { ...v, cause: jd.classifyFailure(v, { acArtifacts: store.list().slice(spanStart), facts: recorded, hypotheses: plan.hypotheses }) };
@@ -186,6 +200,13 @@ export async function runAgentV2Inspection(o) {
     const trace = [];
     /** bounds[k] = k+1번째 행동을 시작할 때의 증거물 수 — 증거물이 몇 번째 행동 뒤에 생겼는지(단계)를 가른다. */
     const bounds = [];
+    /**
+     * doneAt[k] = k+1번째 행동이 끝난 시각. (G1 2026-11-30 p-chatgpt I3·s-lovable) 원래 실행은 행동 사이에 모델 응답을 기다리는
+     * 몇 초가 있어 앱이 "검사 중…"을 끝내고 결과를 보여 줄 시간이 있었다. 재실행은 그 시간이 없어 진행 화면만 보고
+     * "재현 안 됨"으로 강등했다. 재실행도 원래 걸린 만큼(상한 있음) 기다린 뒤 한 번 더 본다.
+     */
+    const doneAt = [];
+    let judgedAt = 0;
     const runStart = store.list().length;
     const view = { list: () => store.list().filter((_, i) => i < execStart || i >= runStart) };
     let replayable = true;
@@ -208,7 +229,9 @@ export async function runAgentV2Inspection(o) {
       if (!t.ok) {
         invalid += 1;
         history.push(`(rejected: ${t.error}${rejectHint(t.error)})`);
-        if (invalid >= MAX_INVALID_STREAK) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
+        // (G1 2026-11-30 p-bolt I3) 무엇 때문에 응답을 못 읽었는지 남긴다 — 종전엔 "agent_error"만 남아 원인을 알 수 없었다.
+        plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)}`);
+        if (invalid >= (/_needs_target(_and_value)?$/.test(String(t.error)) ? MAX_NEEDS_TARGET_STREAK : MAX_INVALID_STREAK)) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
         continue;
       }
       invalid = 0;
@@ -258,6 +281,7 @@ export async function runAgentV2Inspection(o) {
       if (res?.ok) {
         trace.push(a);
         bounds.push(at);
+        doneAt.push(Date.now());
         if (!clockIso && !fixing) actionLog.set(ac.id, trace.map((x) => red(pure.describeAction(x, locale))));
       }
       history.push(`${desc} → ${res?.ok ? "ok" : "failed"}: ${red(res?.note ?? "")}`);
@@ -270,6 +294,7 @@ export async function runAgentV2Inspection(o) {
      * 재실행에서도 나와야 한다. 재실행할 수 없으면(삭제 확인 클릭·시간 부족) fail·mismatch는 원래 검증 결과(재현 없음 → 강등), pass는 그대로.
      */
     async function confirm(verdict, first) {
+      if (!judgedAt) judgedAt = Date.now();
       if (!replayable || trace.length === 0 || Date.now() > deadline - 30_000) {
         plog(`v2:ac ${ac.id} confirm skipped (${!replayable ? "unsafe_click" : trace.length === 0 ? "no_actions" : "budget"})`);
         return { ...first, confirmed: false };
@@ -300,10 +325,18 @@ export async function runAgentV2Inspection(o) {
       const c = await openRun("confirm", clockIso);
       const replayBounds = [];
       await observeInto(c);
-      for (const a of trace) {
+      for (let k = 0; k < trace.length; k += 1) {
+        const a = trace[k];
         replayBounds.push(store.list().length);
         await doAction(c, a, red(pure.describeAction(a, locale)), ac);
-        await observeInto(c);
+        const seen = await observeInto(c);
+        // 원래 실행에서 이 행동 뒤 다음 행동(또는 판정)까지 걸린 시간만큼 기다렸다가, 화면이 달라졌으면 같은 단계의 증거물로 한 번 더 남긴다.
+        const gap = Math.min(REPLAY_SETTLE_MAX_MS, (k + 1 < doneAt.length ? doneAt[k + 1] : judgedAt || Date.now()) - doneAt[k]);
+        if (gap >= REPLAY_SETTLE_MIN_MS && Date.now() + gap < deadline - 20_000) {
+          await new Promise((r) => setTimeout(r, gap));
+          const later = await o.driver.observe().catch(() => null);
+          if (later && later.text !== seen.obs.text) await observeInto(c);
+        }
       }
       // 인용마다: 원래 그 글자가 나온 단계(몇 번째 행동 뒤)와 **같은 단계**의 재실행 증거물에 같은 글자가 있어야 한다
       // (중간 화면에 우연히 있던 글자로 재현을 인정하지 않는다 — 예: 저장 전 빈 목록 문구).
@@ -505,7 +538,7 @@ function nudgeFor(reasons) {
 
 /** 거절된 답에 고칠 방법을 붙인다 — 이유 코드만 주면 모델이 같은 실수를 반복한다(실측 F2·F4 2026-10-22: 역할만 있는 대상 3연속). */
 function rejectHint(error) {
-  if (/_needs_target_and_value$|_needs_target$/.test(error)) return " — role alone is not enough: add the field's visible label, placeholder, name or text exactly as shown on screen";
+  if (/_needs_target_and_value$|_needs_target$/.test(error)) return ' — the action had no usable "target". Role alone is not enough: add the control\'s visible label, placeholder, name or text exactly as shown on screen, e.g. {"type":"click","target":{"role":"button","name":"<text on the button>"}}';
   if (error === "no_json_object") return " — reply with exactly one JSON object";
   if (error === "set_clock_runner_only") return " — the runner checks other times itself; do not change the clock";
   if (error.startsWith("judge_")) return " — follow the judge format: verdict, claim, artifactIds, quotes";

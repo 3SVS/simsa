@@ -15,6 +15,13 @@
  *   timeDependent KST 00~09시에만 드러나는 칸(bench1 v0·bolt) — 낮 실행에선 판정 대상 아님
  *
  * 이 파일의 칸을 고치는 것은 정답지를 고치는 것과 같다 — 첫 G1 실행 뒤에는 [정정 날짜]로만 덧붙인다.
+ *
+ * [정정 2026-11-30 — G1 재측정(G1-R) 전, 근거 docs/pilot-2026-10/g1r-prereg-2026-11-30.md §2. Bae "제안대로 라벨 확정" 2026-11-30]
+ *   - p-lovable: works → broken, mustFailed I3·I4. 2026-11-30 11:21 KST 실앱 확인 — 진단 시작을 누르면
+ *     "AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요."와 고정 샘플 결과만 나온다(정답지 작성 뒤 앱 상태가 바뀜).
+ *   - s-bolt A1: unknown. 2026-11-30 11:43 KST 실앱 확인 — 날짜 목록이 어제(11월 29일)부터 시작한다(결함 실재).
+ *     다만 A1 문장은 "시간 목록"이라 이 결함을 A1 칸에 둘지는 정하지 않았다 → 짚어도 '없는 결함'으로 세지 않고, 분모에도 넣지 않는다.
+ *   2026-11-15 원래 칸은 G1_SETS_2026_11_15로 남긴다(G1 1차 결과 재채점용).
  */
 import { APPS as BENCH1_APPS, BENCH1_PREREG_ACS, BENCH1_INTENT } from "./agent-bench1-local.mjs";
 
@@ -56,7 +63,17 @@ export const PILOT1_APPS = [
   { id: "p-claude", url: "https://beamish-capybara-2bf1d8.netlify.app/", expected: "broken_or_hold", mustFailed: ["I3"], mismatch: ["I3"], unknown: ["I4"], baeCheck: "정답지 문 (c) — API 키 없이는 점검이 시작되지 않음을 (b)로 볼지" },
 ];
 
-export const G1_SETS = Object.freeze([
+/** 2026-11-15 사전 등록 그대로의 칸 — G1 1차(2026-11-30 10:23 KST) 결과는 이 칸으로 채점됐다. */
+export const G1_SETS_2026_11_15 = Object.freeze([
   { id: "bench1", intent: BENCH1_INTENT, acs: BENCH1_PREREG_ACS, apps: BENCH1_APPS.map((a) => ({ ...a, id: `s-${a.id}` })) },
   { id: "pilot1", intent: PILOT1_INTENT, acs: PILOT1_PREREG_ACS, apps: PILOT1_APPS },
 ]);
+
+/** [정정 2026-11-30] 위 머리말 참고. 하네스는 이 칸을 쓴다. */
+const AMEND_2026_11_30 = {
+  "s-bolt": { unknown: ["A1"] },
+  "p-lovable": { expected: "broken", mustFailed: ["I3", "I4"] },
+};
+export const G1_SETS = Object.freeze(
+  G1_SETS_2026_11_15.map((set) => ({ ...set, apps: set.apps.map((a) => ({ ...a, ...(AMEND_2026_11_30[a.id] ?? {}) })) })),
+);
