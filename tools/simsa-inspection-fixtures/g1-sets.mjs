@@ -22,6 +22,13 @@
  *   - s-bolt A1: unknown. 2026-11-30 11:43 KST 실앱 확인 — 날짜 목록이 어제(11월 29일)부터 시작한다(결함 실재).
  *     다만 A1 문장은 "시간 목록"이라 이 결함을 A1 칸에 둘지는 정하지 않았다 → 짚어도 '없는 결함'으로 세지 않고, 분모에도 넣지 않는다.
  *   2026-11-15 원래 칸은 G1_SETS_2026_11_15로 남긴다(G1 1차 결과 재채점용).
+ *
+ * [정정 2026-12-01 — G1 3회 측정 전, 측정 방법 M5(엔진이 맞았던 칸은 다음 측정부터 정답지에 반영). 근거: g1r-result-2026-11-30.md [추가] 실앱 확인]
+ *   - s-chatgpt A2 ❌: 전화 "123"으로 예약하면 번호 안내 없이 "관리자에게 설정을 먼저 요청해주세요."만 뜬다.
+ *   - s-v0 A2 ❌(낮에도 — dayFailed): 전화 "123"으로도 예약이 들어간다(서버 200, 그 칸이 마감으로 바뀜).
+ *   - p-lovable I2 ❌: 크레딧 부족으로 검토가 시작되지 않는다(11-30에 I3·I4만 고치고 빠뜨린 칸).
+ *   - p-gemini2 I1: 미확인 칸(생성된 개발지시서를 사람이 확인하지 못했다).
+ *   G1-R(2026-11-30 11:49)의 칸은 G1_SETS_2026_11_30으로 남긴다.
  */
 import { APPS as BENCH1_APPS, BENCH1_PREREG_ACS, BENCH1_INTENT } from "./agent-bench1-local.mjs";
 
@@ -74,6 +81,18 @@ const AMEND_2026_11_30 = {
   "s-bolt": { unknown: ["A1"] },
   "p-lovable": { expected: "broken", mustFailed: ["I3", "I4"] },
 };
-export const G1_SETS = Object.freeze(
+/** 2026-11-30 정정까지의 칸 — G1-R 결과는 이 칸으로 채점됐다. */
+export const G1_SETS_2026_11_30 = Object.freeze(
   G1_SETS_2026_11_15.map((set) => ({ ...set, apps: set.apps.map((a) => ({ ...a, ...(AMEND_2026_11_30[a.id] ?? {}) })) })),
+);
+
+/** [정정 2026-12-01] 위 머리말 참고. 하네스는 이 칸을 쓴다. */
+const AMEND_2026_12_01 = {
+  "s-chatgpt": { mustFailed: ["A2", "A3", "A4", "A5", "A6", "A7"] },
+  "s-v0": { dayFailed: ["A2"] },
+  "p-lovable": { mustFailed: ["I2", "I3", "I4"] },
+  "p-gemini2": { unknown: ["I1", "I2"] },
+};
+export const G1_SETS = Object.freeze(
+  G1_SETS_2026_11_30.map((set) => ({ ...set, apps: set.apps.map((a) => ({ ...a, ...(AMEND_2026_12_01[a.id] ?? {}) })) })),
 );

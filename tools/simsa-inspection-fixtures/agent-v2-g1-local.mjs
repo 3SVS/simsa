@@ -45,7 +45,7 @@ if (flag("dry")) {
     const cells = t.app.entryBroken ? ["ENTRY"] : t.app.mustFailed;
     console.log(`${t.set.id.padEnd(7)} ${t.app.id.padEnd(11)} 기대=${t.app.expected.padEnd(15)} 칸=${cells.join(",") || "-"}${t.app.timeDependent ? " (새벽 전용)" : ""}${t.app.mismatch ? ` 의도불일치=${t.app.mismatch.join(",")}` : ""}${t.app.baeCheck ? " [Bae 확인]" : ""}`);
   }
-  const day = targets.reduce((n, t) => n + (t.app.entryBroken ? 1 : t.app.timeDependent ? 0 : t.app.mustFailed.length), 0);
+  const day = targets.reduce((n, t) => n + (t.app.entryBroken ? 1 : (t.app.timeDependent ? 0 : t.app.mustFailed.length) + (t.app.dayFailed ?? []).filter((c) => t.app.timeDependent || !t.app.mustFailed.includes(c)).length), 0);
   console.log(`앱 ${targets.length} · 낮 실행 분모 ${day}칸`);
   process.exit(0);
 }

@@ -86,3 +86,13 @@ test("기대 판정 규칙", () => {
   assert.equal(expectedDecisionOk("works", "Needs Fix"), false);
   assert.equal(expectedDecisionOk("broken_or_hold", "Ready"), false);
 });
+
+test("dayFailed(2026-12-01): 새벽 전용 앱에서도 낮에 드러나는 ❌ 칸은 낮 실행의 분모에 들어간다", () => {
+  const app = { expected: "broken_or_hold", mustFailed: ["I3", "I4"], timeDependent: true, dayFailed: ["I2"] };
+  const hit = scoreG1App(app, MUST, { decision: "Needs Fix", verdicts: [v("I1", "pass"), v("I2", "fail"), v("I3", "pass"), v("I4", "pass")] }, 12);
+  assert.equal(hit.keyCells, 1);
+  assert.deepEqual(hit.hits.map((h) => h.acId), ["I2"]);
+  assert.equal(hit.timeDependent.length, 2, "새벽 전용 칸은 낮에 판정 대상이 아니다");
+  const miss = scoreG1App(app, MUST, { decision: "Ready", verdicts: [v("I2", "pass")] }, 12);
+  assert.deepEqual(miss.opposite, ["I2"], "낮에 드러나는 칸을 pass로 보면 반대 판정");
+});

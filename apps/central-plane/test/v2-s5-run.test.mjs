@@ -320,3 +320,67 @@ describe("대상 없는 행동 — 고쳐 낼 기회를 더 준다 (옛 코드�
     assert.deepEqual(out.verdicts[0].reasons, ["agent_error"]);
   });
 });
+
+// V-9 [PILOT 2026-12-01] (G1·G1-R s-lovable A3~A5·A9): 저장이 실제로 되는 앱에서는 같은 예약을 새 브라우저에서 다시 할 수 없다
+// (첫 실행의 예약이 그 칸을 막는다). 종전엔 그래서 통과가 전부 pass_not_reproduced로 내려갔다.
+describe("확인 V-9 — 남은 기록에 막힌 재실행은 통과의 독립 증거다 (옛 코드에서 실패)", () => {
+  const BOOK_AC = { id: "A4", title: "예약 완료", given: "시간을 골랐다", when: "이름을 넣고 예약한다", then: "완료 화면에 시간과 이름이 보인다", priority: "must", confirmed: true };
+  /** 서버에 저장되는 예약 앱(shared=true) 또는 서버 쓰기 없이 칸만 막히는 앱(shared=false). */
+  function bookingApp({ shared }) {
+    let booked = false; // 브라우저를 새로 열어도 남는 상태
+    const site = {
+      "/": (s) => ({ status: 200, text: s.store.done ? "예약 완료 10:00 심사테스트" : `시간 선택 ${booked ? "10:00 예약됨" : "10:00 가능"} 이름 예약하기`, buttons: ["10:00 가능", "예약하기"] }),
+    };
+    const onAct = (action, s) => {
+      if (action.type === "click" && /^10:00/.test(action.target.name)) {
+        if (booked) return { ok: false, note: "element is not enabled" };
+        s.store.sel = "10:00"; // 브라우저마다 따로(새 브라우저에서는 비어 있다)
+      }
+      if (action.type === "click" && action.target.name === "예약하기" && s.store.sel) {
+        booked = true;
+        s.store.done = true;
+        if (shared) (s.serverWrites ??= []).push("POST /api/bookings");
+      }
+      return null;
+    };
+    const base = makeFakeDriver(site, { origin: ORIGIN, onAct });
+    const driver = Object.assign(base, {
+      async writeResults() { return (base.state.serverWrites ?? []).map((line) => ({ line, status: 201 })); },
+      async controlState(target) { return /^10:00/.test(target?.name ?? "") ? { found: true, disabled: booked, text: booked ? "10:00 예약됨" : "10:00 가능" } : { found: false }; },
+    });
+    return { driver };
+  }
+  const steps = [
+    { type: "click", target: { role: "button", name: "10:00 가능" } },
+    { type: "fill", target: { label: "이름" }, value: "심사테스트" },
+    { type: "click", target: { role: "button", name: "예약하기" } },
+  ];
+  const run = async (driver) => {
+    let turn = 0;
+    return runAgentV2Inspection({
+      targetUrl: `${ORIGIN}/`, intent: "미용실 예약", acs: [BOOK_AC], fetchImpl: fakeFetch(RECON), testDataSeed: 1, driver,
+      llm: async ({ user }) => {
+        turn += 1;
+        if (turn <= steps.length) return reply(steps[turn - 1]);
+        const after = lastId(user, /screen\(same\) · .*예약 완료 10:00/);
+        const moved = lastId(user, /diff\(changed\)/);
+        return reply({ type: "judge", verdict: "pass", claim: "완료 화면에 시간과 이름이 보인다", artifactIds: [after, moved].filter(Boolean), quotes: ["예약 완료 10:00 심사테스트"] });
+      },
+    });
+  };
+  it("서버에 저장되는 앱: 재실행이 '10:00 예약됨'(비활성)에 막힘 → pass 확정(confirmedBy: persisted_effect), 남은 기록이 증거물로", async () => {
+    const out = await run(bookingApp({ shared: true }).driver);
+    const v = out.verdicts[0];
+    assert.equal(v.verdict, "pass", JSON.stringify(v));
+    assert.equal(v.confirmed, true);
+    assert.equal(v.confirmedBy, "persisted_effect");
+    const art = out.artifacts.artifacts.find((a) => a.id === v.persistedArtifactId);
+    assert.match(art.raw, /10:00 예약됨/);
+  });
+  it("서버 쓰기 증거가 없으면(칸이 다른 이유로 막힘) 증거로 치지 않는다 — 종전대로 강등", async () => {
+    const out = await run(bookingApp({ shared: false }).driver);
+    const v = out.verdicts[0];
+    assert.notEqual(v.confirmedBy, "persisted_effect");
+    assert.equal(v.verdict, "not_verified", JSON.stringify(v));
+  });
+});

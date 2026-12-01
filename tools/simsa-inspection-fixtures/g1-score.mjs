@@ -30,7 +30,9 @@ export function scoreG1App(app, mustIds, r, kstHour = 12) {
   }
   const nightOnly = app.timeDependent === true && (kstHour >= 9 || kstHour < 0);
   const byAc = new Map((r?.verdicts ?? []).map((v) => [v.acId, v]));
-  const keyFail = new Set(app.mustFailed ?? []);
+  // dayFailed(2026-12-01): 새벽 전용 앱에서도 **낮에 드러나는** ❌ 칸 — 낮 실행의 분모에 넣는다(예: s-v0 A2).
+  const dayFailed = new Set(app.dayFailed ?? []);
+  const keyFail = new Set([...(app.mustFailed ?? []), ...dayFailed]);
   const mismatchSet = new Set(app.mismatch ?? []);
   const unknown = new Set(app.unknown ?? []);
   const intermittent = new Set(app.intermittent ?? []);
@@ -38,7 +40,7 @@ export function scoreG1App(app, mustIds, r, kstHour = 12) {
     const v = byAc.get(id);
     const said = v?.verdict ?? "missing";
     if (keyFail.has(id)) {
-      if (nightOnly) {
+      if (nightOnly && !dayFailed.has(id)) {
         if (HIT.has(said)) out.hits.push({ acId: id, cause: v.cause?.cls ?? null, cited: (v.quotes ?? []).length > 0, nightOnly: true });
         else out.timeDependent.push({ acId: id, verdict: said });
         continue;
