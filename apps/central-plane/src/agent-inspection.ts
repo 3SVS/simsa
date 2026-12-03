@@ -336,7 +336,10 @@ function parseTarget(v: unknown): ActionTarget | null {
   const role = str(o["role"], 20);
   if (role && ROLE_RE.test(role)) t.role = role;
   for (const k of ["name", "text", "label", "placeholder"] as const) {
-    const s = str(o[k], MAX_TARGET_TEXT);
+    // (2026-12-03 p-bolt I3) 카드 전체가 버튼이면 이름이 카드 글 전부라 한도를 넘는다 — 종전엔 그 대상을 통째로 버려
+    // "대상 없음"으로 5번 연속 거절됐다. 실행기는 부분 일치로 찾으므로 앞부분만 남겨도 같은 것을 가리킨다.
+    const raw = typeof o[k] === "string" ? (o[k] as string).trim() : "";
+    const s = raw.length > MAX_TARGET_TEXT ? raw.slice(0, MAX_TARGET_TEXT).trim() : str(raw, MAX_TARGET_TEXT);
     if (s) t[k] = s;
   }
   // 무엇을 가리키는지 사람 말이 하나는 있어야 한다(역할만으로는 첫 번째 아무거나가 된다).

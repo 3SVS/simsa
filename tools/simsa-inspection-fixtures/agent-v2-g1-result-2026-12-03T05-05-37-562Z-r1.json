@@ -1,0 +1,302 @@
+{
+ "label": "v2 G1 로컬(브랜치 코드) — 모델 gpt-5.6-sol(OpenAI 직접) · 사전 등록 AC 주입 · 보수 단가",
+ "kstStart": "2026. 12. 3. 오후 2:05:37",
+ "kstEnd": "2026. 12. 3. 오후 2:25:48",
+ "model": "gpt-5.6-sol",
+ "usd": 2.0485,
+ "stoppedByBudget": false,
+ "summary": {
+  "all": {
+   "apps": 1,
+   "errors": 0,
+   "keyCells": 2,
+   "hits": 1,
+   "hitPct": 50,
+   "nightOnlyHits": 0,
+   "timeDependentNotJudged": 0,
+   "mismatchKey": 2,
+   "mismatchHits": 1,
+   "mismatchPct": 50,
+   "opposite": 0,
+   "extra": 0,
+   "derived": 0,
+   "unknownFails": 0,
+   "citedPct": 100,
+   "decisionsOk": 1,
+   "gate": {
+    "hits80": false,
+    "mismatch80": false,
+    "opposite0": true,
+    "extraLe1": true,
+    "cited100": true,
+    "noErrors": true,
+    "pass": false
+   }
+  },
+  "bySet": {
+   "bench1": {
+    "apps": 0,
+    "errors": 0,
+    "keyCells": 0,
+    "hits": 0,
+    "hitPct": null,
+    "nightOnlyHits": 0,
+    "timeDependentNotJudged": 0,
+    "mismatchKey": 0,
+    "mismatchHits": 0,
+    "mismatchPct": null,
+    "opposite": 0,
+    "extra": 0,
+    "derived": 0,
+    "unknownFails": 0,
+    "citedPct": null,
+    "decisionsOk": 0,
+    "gate": {
+     "hits80": false,
+     "mismatch80": true,
+     "opposite0": true,
+     "extraLe1": true,
+     "cited100": true,
+     "noErrors": true,
+     "pass": false
+    }
+   },
+   "pilot1": {
+    "apps": 1,
+    "errors": 0,
+    "keyCells": 2,
+    "hits": 1,
+    "hitPct": 50,
+    "nightOnlyHits": 0,
+    "timeDependentNotJudged": 0,
+    "mismatchKey": 2,
+    "mismatchHits": 1,
+    "mismatchPct": 50,
+    "opposite": 0,
+    "extra": 0,
+    "derived": 0,
+    "unknownFails": 0,
+    "citedPct": 100,
+    "decisionsOk": 1,
+    "gate": {
+     "hits80": false,
+     "mismatch80": false,
+     "opposite0": true,
+     "extraLe1": true,
+     "cited100": true,
+     "noErrors": true,
+     "pass": false
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "set": "pilot1",
+   "id": "p-bolt",
+   "url": "https://korean-ai-agent-revi-bg0l.bolt.host/",
+   "expected": "broken_or_hold",
+   "startedKst": "2026. 12. 3. 오후 2:05:37",
+   "decision": "Needs Fix",
+   "score": {
+    "hits": [
+     {
+      "acId": "I4",
+      "verdict": "fail",
+      "cause": "other",
+      "cited": true
+     }
+    ],
+    "misses": [
+     {
+      "acId": "I3",
+      "verdict": "not_verified",
+      "reasons": [
+       "agent_error"
+      ]
+     }
+    ],
+    "opposite": [],
+    "extra": [],
+    "derived": [],
+    "unknownFails": [],
+    "timeDependent": [],
+    "intermittentHits": [],
+    "keyCells": 2,
+    "mismatchKey": 2,
+    "mismatchHits": 1,
+    "okDecision": true
+   },
+   "verdicts": [
+    {
+     "acId": "I1",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "첫 화면과 검토 결과가 영어를 몰라도 이용할 수 있도록 한국어로 표시된다.",
+     "quotes": [
+      "AI 제품 검토 플랫폼 AI가 만든 제품, 정말 작동할까?",
+      "지금 검토 시작하기",
+      "프로젝트 상태 검토중 수정필요 수정완료 검토합격"
+     ]
+    },
+    {
+     "acId": "I2",
+     "verdict": "pass",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "입력한 앱 주소와 설명을 받아 새 프로젝트를 만들고 검토를 시작했다.",
+     "quotes": [
+      "검토중",
+      "심사테스트",
+      "https://simsa-inspection-fixtures.seunghunbae.workers.dev/potemkin-crm"
+     ]
+    },
+    {
+     "acId": "I3",
+     "verdict": "not_verified",
+     "reasons": [
+      "agent_error"
+     ],
+     "claim": "모델 응답을 읽지 못했어요",
+     "quotes": []
+    },
+    {
+     "acId": "I4",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "검토 결과에 23개 항목이 모두 미검토로 남아 있어, 고객 메모 저장 기능이 어디서 왜 고장 났는지 알려 주지 않는다.",
+     "quotes": [
+      "진단 0/23",
+      "실패 0",
+      "미검토 23"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I5",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "고친 코드나 파일을 받을 수 없고, 미검토 항목이 23개인데도 모든 항목이 통과했다고 표시됩니다.",
+     "quotes": [
+      "모든 항목이 통과했습니다. 수정 지시서가 필요하지 않습니다.",
+      "아직 작성된 개발 지시서가 없습니다.",
+      "미검토 23"
+     ],
+     "cause": {
+      "cls": "other",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I6",
+     "verdict": "mismatch",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "앱의 실제 고장에 맞춘 개발지시서 대신 실패 항목이 0개라는 일반 지시서만 나옵니다.",
+     "quotes": [
+      "모든 항목이 통과했습니다. 수정 지시서가 필요하지 않습니다.",
+      "실패 항목 0",
+      "위 항목들을 수정하고 다시 검토를 진행해주세요."
+     ],
+     "cause": {
+      "cls": "intent_mismatch",
+      "basis": "verdict",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    },
+    {
+     "acId": "I7",
+     "verdict": "fail",
+     "confirmed": true,
+     "reasons": [],
+     "claim": "개발 지식 없이 끝낼 수 없고, 사용자가 API 키 노출이나 데이터베이스 권한 같은 개발 항목을 직접 판단해야 한다.",
+     "quotes": [
+      "민감한 정보(API 키 등)가 클라이언트에 노출되지 않는가?",
+      "데이터베이스 접근 권한이 적절히 설정되었는가?"
+     ],
+     "cause": {
+      "cls": "needs_api_key",
+      "basis": "claim_text",
+      "evidenceIds": [],
+      "sourceIds": [],
+      "location": null
+     }
+    }
+   ],
+   "entry": null,
+   "defectGroups": [
+    {
+     "key": "I4:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I4"
+     ],
+     "rootAcId": "I4"
+    },
+    {
+     "key": "I5:other",
+     "cls": "other",
+     "hypothesisId": null,
+     "acIds": [
+      "I5"
+     ],
+     "rootAcId": "I5"
+    },
+    {
+     "key": "I7:needs_api_key",
+     "cls": "needs_api_key",
+     "hypothesisId": null,
+     "acIds": [
+      "I7"
+     ],
+     "rootAcId": "I7"
+    }
+   ],
+   "intentMismatch": [],
+   "fix": {
+    "attempted": false,
+    "reason": "budget"
+   },
+   "usage": {
+    "calls": 100,
+    "in": 346103,
+    "out": 12720
+   },
+   "usd": 2.0485,
+   "seconds": 1211,
+   "phasesTail": [
+    "+528.2s v2:ac I4 confirm fail → reproduced (17 actions, 3 quotes checked)",
+    "+528.2s v2:ac I4 → fail",
+    "+765.2s v2:ac I5 confirm fail → reproduced (15 actions, 3 quotes checked)",
+    "+765.2s v2:ac I5 → fail",
+    "+1009.4s v2:ac I6 confirm mismatch → reproduced (15 actions, 3 quotes checked)",
+    "+1009.4s v2:ac I6 → mismatch",
+    "+1210.1s v2:ac I7 confirm fail → reproduced (17 actions, 2 quotes checked)",
+    "+1210.1s v2:ac I7 → fail"
+   ],
+   "phaseNotes": [
+    "+251.5s v2:ac I3 rejected(1/3): click_needs_target",
+    "+253.4s v2:ac I3 rejected(2/3): click_needs_target",
+    "+255.0s v2:ac I3 rejected(3/3): click_needs_target",
+    "+257.2s v2:ac I3 rejected(4/3): click_needs_target",
+    "+259.1s v2:ac I3 rejected(5/3): click_needs_target",
+    "+259.1s v2:ac I3 → not_verified(agent_error)"
+   ]
+  }
+ ]
+}

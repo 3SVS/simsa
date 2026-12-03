@@ -230,7 +230,8 @@ export async function runAgentV2Inspection(o) {
         invalid += 1;
         history.push(`(rejected: ${t.error}${rejectHint(t.error)})`);
         // (G1 2026-11-30 p-bolt I3) 무엇 때문에 응답을 못 읽었는지 남긴다 — 종전엔 "agent_error"만 남아 원인을 알 수 없었다.
-        plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)}`);
+        // (12-03 p-bolt I3) 사유 이름만으로는 모델이 무엇을 보냈는지 알 수 없었다 — 보낸 글 앞부분도 남긴다(내부 기록 전용).
+        plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)} ← ${String(text ?? "").replace(/\s+/g, " ").slice(0, 160)}`);
         if (invalid >= (/_needs_target(_and_value)?$/.test(String(t.error)) ? MAX_NEEDS_TARGET_STREAK : MAX_INVALID_STREAK)) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
         continue;
       }
