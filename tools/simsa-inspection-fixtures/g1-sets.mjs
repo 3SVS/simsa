@@ -29,6 +29,16 @@
  *   - p-lovable I2 ❌: 크레딧 부족으로 검토가 시작되지 않는다(11-30에 I3·I4만 고치고 빠뜨린 칸).
  *   - p-gemini2 I1: 미확인 칸(생성된 개발지시서를 사람이 확인하지 못했다).
  *   G1-R(2026-11-30 11:49)의 칸은 G1_SETS_2026_11_30으로 남긴다.
+ *
+ * [정정 2026-12-03 — G1 3회 재측정 전. 근거: g1x3-result-2026-12-01.md §3·§7, Bae 2026-12-03 "1 되돌려, 2는 검토 시작 기준"]
+ *   - s-v0 A2 ✅로 되돌림: 12-01 실앱 확인 — 번호 abc / 010-12 / 123 모두 "이름과 휴대폰 번호를 정확히 입력해 주세요"로 거절된다.
+ *     12-01 정정의 근거(서버 200 + 칸 마감)는 틀렸다(이 앱은 거절 때도 200을 준다).
+ *   - I2 기준 = "검토가 시작된다"(주입 문장 그대로). 넣을 수는 있어도 검토가 시작되지 않으면 ❌.
+ *       p-lovable I2 ❌ 유지(크레딧 부족).
+ *       p-claude I2 ❌: 12-03 실앱 확인 — 주소 넣고 "점검 시작" → "먼저 '연결 설정'에 Claude API 키를 …" 안내만 뜨고 시작되지 않는다.
+ *       p-chatgpt · p-bolt I2 미확인 칸: 화면은 "검사 완료/검토중"으로 바뀌지만 실제 검토는 없다(I3의 알려진 결함).
+ *         "가짜 검토가 시작된 것"을 I2에서 어느 쪽으로 볼지는 I3이 이미 재므로 채점하지 않는다. (p-gemini2 I2는 이미 미확인 칸.)
+ *   2026-12-01 측정(2회)의 칸은 G1_SETS_2026_12_01로 남긴다.
  */
 import { APPS as BENCH1_APPS, BENCH1_PREREG_ACS, BENCH1_INTENT } from "./agent-bench1-local.mjs";
 
@@ -93,6 +103,18 @@ const AMEND_2026_12_01 = {
   "p-lovable": { mustFailed: ["I2", "I3", "I4"] },
   "p-gemini2": { unknown: ["I1", "I2"] },
 };
-export const G1_SETS = Object.freeze(
+/** 2026-12-01 정정까지의 칸 — 12-01 측정(2회 완료)은 이 칸으로 채점됐다. */
+export const G1_SETS_2026_12_01 = Object.freeze(
   G1_SETS_2026_11_30.map((set) => ({ ...set, apps: set.apps.map((a) => ({ ...a, ...(AMEND_2026_12_01[a.id] ?? {}) })) })),
+);
+
+/** [정정 2026-12-03] 위 머리말 참고. 하네스는 이 칸을 쓴다. */
+const AMEND_2026_12_03 = {
+  "s-v0": { dayFailed: [] },
+  "p-claude": { mustFailed: ["I2", "I3"] },
+  "p-chatgpt": { unknown: ["I2"] },
+  "p-bolt": { unknown: ["I2"] },
+};
+export const G1_SETS = Object.freeze(
+  G1_SETS_2026_12_01.map((set) => ({ ...set, apps: set.apps.map((a) => ({ ...a, ...(AMEND_2026_12_03[a.id] ?? {}) })) })),
 );
