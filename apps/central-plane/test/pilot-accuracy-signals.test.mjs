@@ -313,7 +313,7 @@ describe("H6 — 양식의 한 칸만 채운 것은 '해 봤다'가 아니다 (�
   });
   it("러너 배선: 클릭 없는 계획 + 입력 칸 2개 이상일 때만 켠다", () => {
     const runner = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
-    assert.match(runner, /if \(!planHasClick && inputs\.length >= 2 && plan\.some\(\(s\) => s\.action === "type"\)\)/);
+    assert.match(runner, /if \(!formDone && !planHasClick && inputs\.length >= 2 && plan\.some\(\(s\) => s\.action === "type"\)\)/);
     assert.match(runner, /evidence\.formHalfDriven \? \{ formHalfDriven: true \}/);
   });
 });
@@ -345,5 +345,113 @@ describe("보기 전용 런 — 입력 칸에 아무것도 넣지 않는다 (옛
     assert.match(f.what, /보기만 했어요/);
     assert.match(f.how, /동의에 체크하고 다시 확인/);
     assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "read_only_run"));
+  });
+});
+
+describe("H7 (2026-12-04 p-lovable) — 동작 뒤 오류 안내가 뜨면 '문제를 찾지 못했어요'로 넘기지 않는다", () => {
+  const BEFORE = "진단사 AI로 만든 앱, 전문가가 진단해 드립니다. 앱 주소 진단 시작";
+  it("새로 생긴 문장만 원문 그대로 고른다", () => {
+    const after = `${BEFORE} AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요. 샘플 결과`;
+    assert.deepEqual(R.addedLines(BEFORE, after), ["AI 사용 크레딧이 부족합니다.", "서비스 운영자에게 문의해 주세요.", "샘플 결과"]);
+    assert.deepEqual(R.addedLines(BEFORE, BEFORE), []);
+  });
+  it("오류 안내를 알아보고 그 문장을 인용한다", () => {
+    assert.deepEqual(R.detectErrorNotice(["샘플 결과", "AI 사용 크레딧이 부족합니다."]), { sample: "AI 사용 크레딧이 부족합니다." });
+    for (const line of ["오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", "관리자에게 사이트 연결 설정을 먼저 요청해주세요.", "Something went wrong", "Failed to load results"]) {
+      assert.ok(R.detectErrorNotice([line]), line);
+    }
+  });
+  it("입력 검증 안내 · 정상 결과 · 긴 본문은 오류 안내가 아니다", () => {
+    for (const line of ["이름을 입력해 주세요.", "휴대폰 번호를 정확히 입력해주세요.", "예약이 완료됐어요", "✓ 검사 완료", "Please enter your name", "x".repeat(150) + " 로그인 시 오류가 발생했습니다 " + "y".repeat(60)]) {
+      assert.equal(R.detectErrorNotice([line]), null, line);
+    }
+    assert.equal(R.detectErrorNotice([]), null);
+    assert.equal(R.detectErrorNotice(null), null);
+  });
+  it("판정: 긍정 판정 대신 직접 확인, 진짜 실패 신호는 그대로", () => {
+    const base = { loadStatus: 200, networkFailures: [], interacted: true, routeAfterClick: null, primaryActionFound: true, visibleChangeAfterAction: true };
+    assert.equal(R.decideFromEvidence(base, [{ ok: true }]), "Conditionally Ready");
+    assert.equal(R.decideFromEvidence({ ...base, errorNoticeAfterAction: true }, [{ ok: true }]), "User Acceptance Required");
+    assert.equal(R.decideFromEvidence({ ...base, errorNoticeAfterAction: true, cannedResult: true }, [{ ok: true }]), "Needs Fix");
+  });
+  it("리포트가 그 글을 증거로 싣는다(KO/EN)", () => {
+    const input = { targetUrl: "https://x.example/", intentAnchor: "핵심 기능", decision: "User Acceptance Required", loadStatus: 200,
+      consoleErrors: [], networkFailures: [], primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], errorNoticeAfterAction: { sample: "AI 사용 크레딧이 부족합니다." } };
+    const f = R.buildNonDevReport(input, "ko").findings.find((x) => x.code === "error_notice_after_action");
+    assert.ok(f);
+    assert.equal(f.evidence, "AI 사용 크레딧이 부족합니다.");
+    assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "error_notice_after_action"));
+  });
+});
+
+describe("2026-12-04 양식 끝까지 채우기 — 판단(무엇을 넣고 무엇을 누를지)", async () => {
+  const F = await import("../dist/visual-flow-plan.js");
+  const f = (o) => ({ tag: "input", type: "text", placeholder: "", label: "", name: "", value: "", ...o });
+  it("칸 종류에 맞는 시험 값을 고른다", () => {
+    assert.deepEqual(F.formFieldValue(f({ placeholder: "성함을 입력해주세요" }), "2026-12-04"), { kind: "name", value: "심사테스트" });
+    assert.deepEqual(F.formFieldValue(f({ type: "tel", placeholder: "010-0000-0000" }), "2026-12-04"), { kind: "phone", value: "010-1234-5678" });
+    assert.deepEqual(F.formFieldValue(f({ label: "휴대폰 번호" }), "2026-12-04"), { kind: "phone", value: "010-1234-5678" });
+    assert.equal(F.formFieldValue(f({ type: "email" }), "2026-12-04").kind, "email");
+    assert.deepEqual(F.formFieldValue(f({ type: "number", label: "인원" }), "2026-12-04"), { kind: "number", value: "1" });
+    assert.equal(F.formFieldValue(f({ tag: "textarea", type: "textarea" }), "2026-12-04").kind, "memo");
+    assert.equal(F.formFieldValue(f({ tag: "select" }), "2026-12-04").kind, "select");
+  });
+  it("이미 값이 있는 칸 · 넣을 수 없는 칸은 건드리지 않는다", () => {
+    assert.equal(F.formFieldValue(f({ type: "date", value: "2026-12-04" }), "2026-12-04"), null);
+    assert.deepEqual(F.formFieldValue(f({ type: "date" }), "2026-12-04"), { kind: "date", value: "2026-12-04" });
+    assert.equal(F.formFieldValue(f({ value: "이미 있음" }), "2026-12-04"), null);
+    for (const type of ["password", "file", "checkbox", "radio", "hidden"]) assert.equal(F.formFieldValue(f({ type }), "2026-12-04"), null, type);
+  });
+  it("양식 채우기를 하는 화면: 넣을 칸 둘 이상 · 비밀번호 칸 없음", () => {
+    assert.equal(F.formDriveApplies([f({}), f({ type: "tel" })]), true);
+    assert.equal(F.formDriveApplies([f({}), f({ type: "date" })]), false, "날짜는 넣을 칸으로 세지 않는다");
+    assert.equal(F.formDriveApplies([f({})]), false);
+    assert.equal(F.formDriveApplies([f({}), f({ type: "email" }), f({ type: "password" })]), false, "로그인·가입은 따로");
+  });
+  it("시간 단추를 알아본다", () => {
+    for (const t of ["10:30", "오후 5:00", "6:00", "18:30 가능"]) assert.equal(F.isTimeSlotText(t), true, t);
+    for (const t of ["예약하기", "12월 4일 (금) 18:30 예약하기", "10시", ""]) assert.equal(F.isTimeSlotText(t), false, t);
+  });
+  it("내는 단추: 글자가 '내는 말'이어야 한다 — 탭·예시 단추·시간·금지어는 고르지 않는다", () => {
+    const b = (text, isSubmit = true) => ({ text, isSubmit });
+    assert.equal(F.pickFormSubmit([b("손님 예약하기"), b("원장님 관리자"), b("10:00", false), b("예약 완료하기")]), "예약 완료하기");
+    assert.equal(F.pickFormSubmit([b("12월 4일 (금) 18:30 예약하기")]), "12월 4일 (금) 18:30 예약하기");
+    assert.equal(F.pickFormSubmit([b("사이트 주소"), b("GitHub 저장소"), b("진단 시작"), b("개발지시서")]), null, "12-04 실측: '저장소' 탭을 눌렀다");
+    assert.equal(F.pickFormSubmit([b("결제하고 예약"), b("삭제")], ["결제", "삭제"]), null);
+    assert.equal(F.pickFormSubmit([b("저장", false), b("다음")]), "저장");
+  });
+  it("기준 문장이 남과 함께 쓰는 기록을 말하는가", () => {
+    assert.equal(F.intentNeedsSharing("손님이 시술과 시간을 골라 미용실 예약을 하는 앱"), true);
+    assert.equal(F.intentNeedsSharing("사용자가 앱을 열어 핵심 기능이 실제로 작동하는지 눈으로 확인할 수 있어야 한다"), false);
+    assert.equal(F.intentNeedsSharing("내 할 일을 적어 두는 메모 앱"), false);
+  });
+});
+
+describe("2026-12-04 양식 끝까지 채우기 — 판정", () => {
+  const base = { loadStatus: 200, networkFailures: [], interacted: true, routeAfterClick: null, primaryActionFound: true, visibleChangeAfterAction: true };
+  it("이 브라우저에만 남는 기록: 예약류 기준이면 고장, 아니면 직접 확인", () => {
+    assert.equal(R.decideFromEvidence({ ...base, storageNotShared: true, sharingExpected: true }, [{ ok: true }]), "Needs Fix");
+    assert.equal(R.decideFromEvidence({ ...base, storageNotShared: true, sharingExpected: false }, [{ ok: true }]), "User Acceptance Required");
+    assert.equal(R.decideFromEvidence({ ...base, storageNotShared: false }, [{ ok: true }]), "Conditionally Ready");
+  });
+  it("입력 안내로 되돌려진 양식은 긍정 판정을 하지 않는다 · 안내 문장을 증거로 싣는다", () => {
+    assert.deepEqual(R.detectValidationNotice(["예약이 완료됐어요"]), null);
+    assert.deepEqual(R.detectValidationNotice(["휴대폰 번호를 정확히 입력해주세요."]), { sample: "휴대폰 번호를 정확히 입력해주세요." });
+    assert.equal(R.decideFromEvidence({ ...base, formHalfDriven: true }, [{ ok: false }]), "User Acceptance Required");
+    const input = { targetUrl: "https://x.example/", intentAnchor: "예약", decision: "User Acceptance Required", loadStatus: 200, consoleErrors: [], networkFailures: [],
+      primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], formHalfDriven: true, formRejected: { sample: "휴대폰 번호를 정확히 입력해주세요." } };
+    assert.equal(R.buildNonDevReport(input, "ko").findings.find((x) => x.code === "form_half_driven").evidence, "휴대폰 번호를 정확히 입력해주세요.");
+  });
+  it("리포트가 '이 브라우저에만 남아요'를 쉬운 말로 말한다(KO/EN)", () => {
+    const input = { targetUrl: "https://x.example/", intentAnchor: "예약", decision: "Needs Fix", loadStatus: 200, consoleErrors: [], networkFailures: [],
+      primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], storageNotShared: { slot: "18:00", sharingExpected: true } };
+    const ko = R.buildNonDevReport(input, "ko").findings.find((x) => x.code === "not_shared_across_browsers");
+    assert.match(ko.what, /이 브라우저에만 남아요/);
+    assert.match(ko.why, /18:00/);
+    assert.equal(ko.severity, "high");
+    assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "not_shared_across_browsers"));
+  });
+  it("실행 모듈이 이미지에 들어간다", () => {
+    assert.match(readFileSync(new URL("../inspector-container/Dockerfile", import.meta.url), "utf8"), /COPY apps\/central-plane\/inspector-container\/form-drive\.mjs \.\/form-drive\.mjs/);
   });
 });
