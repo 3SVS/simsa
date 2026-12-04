@@ -2,8 +2,8 @@
   "version": 1,
   "recordedAt": "2026-10-01",
   "design": "docs/pilot-2026-10/intent-mismatch-answer-key.md",
-  "heuristicRev": "pilot-accuracy-3",
-  "heuristicRevHistory": [{ "rev": "a5-acceptance-4", "until": "amendment A2" }, { "rev": "pilot-accuracy-1", "amendment": "A2", "recordedAt": "2026-10-05", "predictionsChanged": false }, { "rev": "pilot-accuracy-2", "amendment": "A3", "recordedAt": "2026-11-29", "predictionsChanged": "unverified", "note": "H2 Enter 흐름·진행 화면 읽기는 A2 근거로 닿지 않음. 2026-11-30 추가분(기본 문장 검색 의도 제외 · H6 양식 한 칸)은 변형과 대조하지 않았다 — 재채점 전 새 러너로 재실행 필요" }, { "rev": "pilot-accuracy-3", "amendment": "A4", "recordedAt": "2026-12-04", "predictionsChanged": "unverified", "note": "H7 동작 뒤 오류 안내 → 긍정 판정 보류. 변형과 대조하지 않았다 — 재채점 전 새 러너로 재실행 필요" }],
+  "heuristicRev": "pilot-accuracy-4",
+  "heuristicRevHistory": [{ "rev": "a5-acceptance-4", "until": "amendment A2" }, { "rev": "pilot-accuracy-1", "amendment": "A2", "recordedAt": "2026-10-05", "predictionsChanged": false }, { "rev": "pilot-accuracy-2", "amendment": "A3", "recordedAt": "2026-11-29", "predictionsChanged": "unverified", "note": "H2 Enter 흐름·진행 화면 읽기는 A2 근거로 닿지 않음. 2026-11-30 추가분(기본 문장 검색 의도 제외 · H6 양식 한 칸)은 변형과 대조하지 않았다 — 재채점 전 새 러너로 재실행 필요" }, { "rev": "pilot-accuracy-3", "amendment": "A4", "recordedAt": "2026-12-04", "predictionsChanged": "unverified", "note": "H7 동작 뒤 오류 안내 → 긍정 판정 보류. 변형과 대조하지 않았다 — 재채점 전 새 러너로 재실행 필요" }, { "rev": "pilot-accuracy-4", "amendment": "A5", "recordedAt": "2026-12-04", "predictionsChanged": "unverified", "note": "양식 끝까지 채우기(칸 2개 이상 + 내는 단추) · 다른 브라우저에서 기록이 보이는지. 양식이 있는 변형의 예측이 바뀔 수 있다 — 재채점 전 새 러너로 재실행 필요" }],
   "typedValue": "서울",
   "rules": {
     "acClass": "no_problem → missed · broken → detected · not_confirmed + note 'then_not_observed:' → detected · 그 밖의 not_confirmed/not_run/없음 → no_call",

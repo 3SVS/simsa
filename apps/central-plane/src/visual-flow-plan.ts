@@ -265,3 +265,73 @@ export function planVisualFlow(input: FlowPlanInput): FlowStep[] {
   steps.push({ action: "observe", label: L.observeFirstScreen });
   return steps;
 }
+
+// ─── 2026-12-04 양식 끝까지 채우기 (기본 검사) ─────────────────────────────────────────
+// 12앱 실측: 미용실 예약 앱 6개가 전부 "직접 확인 필요"였다 — 칸이 여러 개인 양식(이름·전화·시간)을 한 칸 + Enter로만
+// 건드려서 제출까지 가 보지 못했기 때문이다(H6은 "그러면 통과라 하지 말 것"이었지 채우는 능력이 아니었다).
+// 여기는 판단만 한다(무엇을 넣을지 · 무엇이 시간 칸인지 · 무엇을 누를지). 브라우저 조작은 form-drive.mjs.
+
+export interface FormField {
+  tag: "input" | "textarea" | "select";
+  type: string;
+  placeholder: string;
+  label: string;
+  name: string;
+  /** 이미 들어 있는 값(날짜 기본값 등) — 있으면 건드리지 않는다. */
+  value: string;
+}
+
+export const FORM_TEST_NAME = "심사테스트";
+export const FORM_TEST_PHONE = "010-1234-5678";
+export const FORM_TEST_EMAIL = "simsa-test@example.com";
+
+/** 이 칸에 넣을 값. null = 건드리지 않는다(이미 값이 있음 · 넣을 수 없는 종류). `today`는 YYYY-MM-DD. */
+export function formFieldValue(f: FormField, today: string): { kind: string; value: string } | null {
+  const type = (f.type || "text").toLowerCase();
+  const hint = `${f.label} ${f.placeholder} ${f.name}`.toLowerCase();
+  if (f.tag === "select") return { kind: "select", value: "" }; // 실행기가 첫 번째 고를 수 있는 항목을 고른다
+  if (["hidden", "file", "checkbox", "radio", "submit", "button", "image", "reset", "range", "color", "password"].includes(type)) return null;
+  if (type === "date") return f.value ? null : { kind: "date", value: today };
+  if (type === "time") return f.value ? null : { kind: "time", value: "15:00" };
+  if (f.value.trim()) return null;
+  if (type === "tel" || /전화|휴대폰|핸드폰|연락처|phone|mobile|tel\b|010-/.test(hint)) return { kind: "phone", value: FORM_TEST_PHONE };
+  if (type === "email" || /이메일|메일|e-?mail|@/.test(hint)) return { kind: "email", value: FORM_TEST_EMAIL };
+  if (type === "url" || /^https?:\/\/|주소\s*\(?url|url\b|https?:/.test(hint)) return { kind: "url", value: URL_SAMPLE_VALUE };
+  if (type === "number" || /인원|수량|명\s*수|개수|quantity|count|people/.test(hint)) return { kind: "number", value: "1" };
+  if (/이름|성함|예약자|닉네임|name|홍길동|김\S{1,2}\b/.test(hint)) return { kind: "name", value: FORM_TEST_NAME };
+  return { kind: f.tag === "textarea" ? "memo" : "text", value: f.tag === "textarea" ? "심사 테스트 메모" : FORM_TEST_NAME };
+}
+
+/** 양식 채우기를 시도할 화면인가: 값을 넣을 칸이 둘 이상이고 비밀번호 칸이 없다(로그인·가입은 따로 다룬다). */
+export function formDriveApplies(fields: FormField[]): boolean {
+  if (fields.some((f) => (f.type || "").toLowerCase() === "password")) return false;
+  const typable = fields.filter((f) => f.tag !== "select" && !["hidden", "file", "checkbox", "radio", "submit", "button", "image", "reset", "range", "color", "date", "time"].includes((f.type || "text").toLowerCase()));
+  return typable.length >= 2;
+}
+
+/** "10:30" · "오후 5:00" 같은 시간 고르기 단추인가. */
+export function isTimeSlotText(text: string): boolean {
+  return /^(오전|오후|am|pm)?\s*\d{1,2}:\d{2}\s*(am|pm)?(\s*(가능|선택|available))?$/i.test((text ?? "").trim());
+}
+
+// 기록을 **내는** 말만 — "시작/검사/확인/다음"은 뺀다(점검기 앱의 "진단 시작"은 종전 흐름이 입력을 바꿔 두 번 돌려
+// 껍데기를 잡는다 · "다음"은 아직 양식의 중간이다).
+const FORM_SUBMIT_RE = /예약|신청|등록|저장(?!소)|제출|접수|추가|완료하기|작성\s*완료|submit|book|reserve|save|add|create|register/i;
+
+/**
+ * 양식을 낼 단추를 고른다. 글자가 "내는 말"이어야 한다(type=submit만으로는 고르지 않는다 — 양식 안의 탭·예시 단추도
+ * 기본이 submit이라, 12-04 실측에서 "GitHub 저장소" 탭과 예시 칩을 눌렀다). 그중 submit인 것, 아래쪽 것이 먼저.
+ * 금지어(결제·삭제·보내기 등)와 시간 단추는 고르지 않는다. 없으면 null — 양식 채우기를 하지 않는다.
+ */
+export function pickFormSubmit(buttons: { text: string; isSubmit: boolean }[], forbidden: string[] = DEFAULT_FORBIDDEN): string | null {
+  const ok = buttons.filter((b) => b.text && !isTimeSlotText(b.text) && !isForbidden(b.text, forbidden));
+  const named = ok.filter((b) => FORM_SUBMIT_RE.test(b.text) && b.text.length <= 40);
+  const submit = named.filter((b) => b.isSubmit);
+  const pick = submit[submit.length - 1] ?? named[named.length - 1] ?? null;
+  return pick ? pick.text : null;
+}
+
+/** 기준 문장이 "남과 함께 쓰는 기록"을 말하는가(예약·신청·주문…) — 그렇다면 이 브라우저에만 남는 저장은 고장이다. */
+export function intentNeedsSharing(intent: string): boolean {
+  return /예약|신청|접수|주문|문의\s*접수|게시|공유|다른\s*(사람|손님|사용자|기기)|사장님|관리자|booking|reserv|order|shared|other (users|people|devices)/i.test(intent ?? "");
+}

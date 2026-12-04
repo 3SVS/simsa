@@ -45,6 +45,8 @@ import { classifyActionSafety } from "./safety.mjs";
 import { attemptSignup } from "./signup-run.mjs";
 import { observeThen } from "./acceptance-observe.mjs";
 import { clickControlByText } from "./click-target.mjs";
+import { driveForm } from "./form-drive.mjs";
+import { intentNeedsSharing } from "./dist/visual-flow-plan.js";
 
 /**
  * E-corpus-1 live-debug rev marker. Bump on every runner change — the first
@@ -52,7 +54,7 @@ import { clickControlByText } from "./click-target.mjs";
  * whether the container rollout actually picked up the new image (the #412~
  * #418 train could never rule out "old image still serving").
  */
-export const RUNNER_REV = "pilot-accuracy-3";
+export const RUNNER_REV = "pilot-accuracy-4";
 
 /** Forbidden action words handed to the planner (mirrors visual-run.mjs). */
 export const FORBIDDEN_ACTIONS = [
@@ -101,6 +103,8 @@ const STEP_NOTES = {
     networkFailed: "데이터 요청 실패가 관찰됨",
     actionFailed: (err) => `동작 실패: ${err}`,
     noChange: "동작 후 화면에 아무 변화가 없음",
+    formFilled: (n, submit) => `양식의 칸 ${n}개를 채우고 "${submit}" 누르기`,
+    formRejected: (sample) => `앱이 입력 안내로 되돌림: ${sample}`,
     reloadCheck: "새로고침 후에도 입력한 내용이 남아 있는지 확인",
     notPersisted: "새로고침하니 입력한 내용이 사라짐 — 화면만 바뀌고 실제 저장은 되지 않았을 가능성",
     partial: "사이트가 무거워 시간 안에 다 확인하지 못했어요 — 여기까지 본 내용만 담았어요",
@@ -111,6 +115,8 @@ const STEP_NOTES = {
     networkFailed: "A data request was observed failing",
     actionFailed: (err) => `Action failed: ${err}`,
     noChange: "Nothing on the screen changed after the action",
+    formFilled: (n, submit) => `Fill ${n} form fields and press "${submit}"`,
+    formRejected: (sample) => `The app sent us back with an input message: ${sample}`,
     reloadCheck: "Check the entered content survives a page reload",
     notPersisted: "The entered content disappeared after a reload — the screen changed but nothing was actually saved",
     partial: "The site was heavy and couldn't be fully checked in time — this covers only what was seen so far",
@@ -233,6 +239,8 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     outputLanguageMismatch: null,
     needsUserCredential: null,
     errorNoticeAfterAction: null,
+    storageNotShared: null,
+    sharingExpected: null,
     formHalfDriven: null,
     readOnlySkippedInput: null,
   };
@@ -388,16 +396,58 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     // D6: when the plan submits via a CLICK step, Enter after typing would
     // double-submit (or submit an incomplete form) — press Enter only when
     // typing is the plan's only driver.
-    const planHasClick = plan.some((s) => s.action === "click");
+    // 2026-12-04 양식 채우기: 칸이 여러 개인 양식은 한 칸 + Enter 대신 끝까지 채워 내 본다(시험 데이터 동의가 있을 때만).
+    // 해냈으면 아래의 한 칸짜리 계획은 돌리지 않는다. 못 했으면(낼 단추를 못 찾음 등) 종전 계획으로 돌아간다.
+    let formRun = null;
+    if (!readOnly && !overBudget() && inputs.length >= 2) {
+      try {
+        formRun = await driveForm(page, {
+          browser, targetUrl, forbidden: FORBIDDEN_ACTIONS, classifyActionSafety, settleBody, deadline, plog,
+          snap: async (name) => snap(name),
+        });
+      } catch (err) {
+        plog(`form:failed ${String(err?.message ?? err).slice(0, 120)}`);
+        formRun = null;
+      }
+      if (formRun && !formRun.applied) plog(`form:skipped ${formRun.reason}`);
+    }
+    const formDone = !!formRun && formRun.applied;
+    if (formDone) {
+      evidence.primaryActionFound = true;
+      evidence.interacted = true;
+      evidence.visibleChangeAfterAction = formRun.outcome !== "no_change";
+      evidence.routeAfterClick = page.url();
+      stepOutcomes.push({ label: N.formFilled(formRun.filled, formRun.submitText), ok: formRun.outcome === "accepted", ...(formRun.outcome === "no_change" ? { note: N.noChange } : formRun.outcome === "rejected" ? { note: N.formRejected(formRun.rejectSample ?? "") } : {}) });
+      // 낸 뒤 새로 보인 글이 오류 안내면(H7) 통과로 넘기지 않는다 — 아래 결과 화면 신호 블록은 양식 흐름에서는 돌지 않는다
+      // (시간 확인 때문에 화면을 다시 열어, 그때는 낸 직후 화면이 아니다).
+      const formErr = formRun.outcome === "accepted" ? detectErrorNotice(formRun.added) : null;
+      if (formErr) {
+        evidence.errorNoticeAfterAction = true;
+        pilotSignals.errorNotice = formErr;
+        plog("form:error-notice");
+      }
+      if (formRun.outcome === "rejected") {
+        evidence.formHalfDriven = true;
+        pilotSignals.formRejected = { sample: formRun.rejectSample ?? "" };
+      }
+      if (formRun.outcome === "accepted" && formRun.slotText && formRun.slotSameBrowser === true && formRun.slotOtherBrowser === false) {
+        const sharingExpected = intentNeedsSharing(intent);
+        evidence.storageNotShared = true;
+        evidence.sharingExpected = sharingExpected;
+        pilotSignals.storageNotShared = { slot: formRun.slotText, sharingExpected };
+      }
+    }
+    const drivePlan = formDone ? [] : plan;
+    const planHasClick = drivePlan.some((s) => s.action === "click");
     // H6: 입력 칸이 둘 이상인 양식인데 누를 버튼을 못 골라 한 칸 + Enter만 하게 된다 — 제출까지 해 본 것이 아니다.
-    if (!planHasClick && inputs.length >= 2 && plan.some((s) => s.action === "type")) {
+    if (!formDone && !planHasClick && inputs.length >= 2 && plan.some((s) => s.action === "type")) {
       evidence.formHalfDriven = true;
       plog(`form:half-driven inputs=${inputs.length}`);
     }
     const requestsAtDriveStart = processingRequests;
 
     let stepIdx = 0;
-    for (const step of plan) {
+    for (const step of drivePlan) {
       // E-corpus-1: 예산을 넘겼으면 남은 구동 스텝(click/type)은 건너뛰되
       // observe 스텝은 판정에 필요하므로 계속 실행한다(break 아님 — 마지막
       // 관찰까지 도달해 지금 화면 기준으로 정직하게 판정).
@@ -460,7 +510,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     // 남아 있는지 본다. 낙관적 UI만 있고 저장이 없는 앱(Potemkin의 마지막
     // 형태)을 잡는 최종 시험. 전제가 하나라도 빠지면(검색 플로우, 라우트 이동,
     // 마커 미노출) null 유지 — 측정 안 된 것은 절대 판정에 영향을 주지 않는다.
-    const typedStep = plan.find((s) => s.action === "type");
+    const typedStep = drivePlan.find((s) => s.action === "type");
     let persistenceChecked = false;
     if (
       typedStep &&
@@ -503,7 +553,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
 
     // ── 2026-10-04 파일럿 사전 실측: 결과 화면 신호(H5 → H4 → H2) ─────────────────────
     // 핵심 동작을 실제로 눌렀고 무언가 바뀐 흐름에서만 본다. 측정 실패는 null 유지(판정 무영향).
-    if (evidence.interacted && evidence.visibleChangeAfterAction === true && !persistenceChecked && !overBudget()) {
+    if (!formDone && evidence.interacted && evidence.visibleChangeAfterAction === true && !persistenceChecked && !overBudget()) {
       try {
         const typed = typedStep?.value ?? "";
         const settled1 = await settleBody(page, deadline);
@@ -685,6 +735,8 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     ...(pilotSignals.outputLanguageMismatch ? { outputLanguageMismatch: pilotSignals.outputLanguageMismatch } : {}),
     ...(pilotSignals.needsUserCredential ? { needsUserCredential: pilotSignals.needsUserCredential } : {}),
     ...(pilotSignals.errorNotice ? { errorNoticeAfterAction: pilotSignals.errorNotice } : {}),
+    ...(pilotSignals.formRejected ? { formRejected: pilotSignals.formRejected } : {}),
+    ...(pilotSignals.storageNotShared ? { storageNotShared: pilotSignals.storageNotShared } : {}),
   };
   const report = buildNonDevReport(reportInput, locale);
   const agentPrompt = buildAgentFixPrompt(reportInput, locale);

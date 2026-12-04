@@ -63,6 +63,8 @@ COPY apps/central-plane/inspector-container/signup-run.mjs ./signup-run.mjs
 # A5.2: AC then 대조(순수, 의존성 0).
 COPY apps/central-plane/inspector-container/acceptance-observe.mjs ./acceptance-observe.mjs
 COPY apps/central-plane/inspector-container/click-target.mjs ./click-target.mjs
+# 2026-12-04: 칸이 여러 개인 양식을 끝까지 채워 내 보는 실행 모듈(판단은 dist/visual-flow-plan.js).
+COPY apps/central-plane/inspector-container/form-drive.mjs ./form-drive.mjs
 # 2026-10-05 agent 엔진(수용 기준 실행기): 실행기 · Playwright 드라이버 · Worker LLM 프록시 클라이언트.
 COPY apps/central-plane/inspector-container/agent-run.mjs ./agent-run.mjs
 COPY apps/central-plane/inspector-container/agent-driver.mjs ./agent-driver.mjs
