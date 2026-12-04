@@ -50,6 +50,8 @@ import {
 } from "@/lib/entry-doors.mjs";
 import type { EntryDoor, IntentCardCopyKeys } from "@/lib/entry-doors.mjs";
 import { runVisualCheck } from "@/lib/workspace-visual-checks-api";
+import { WriteConsentCheckbox } from "@/components/WriteConsentCheckbox";
+import { hasStoredWriteConsent, writeConsentPatch } from "@/lib/write-consent.mjs";
 import { intentRecheckBody } from "@/lib/visual-check-recheck.mjs";
 import { runErrorNotice, runErrorTone } from "@/lib/visual-check-run-state.mjs";
 import type { RunErrorKey } from "@/lib/visual-check-run-state.mjs";
@@ -99,6 +101,12 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
   // lock in the wrong yardstick for exactly these users.
   const [entryDoor, setEntryDoor] = useState<EntryDoor | null>(null);
   const [rechecking, setRechecking] = useState(false);
+  // 2026-12-04: 기준을 확정한 뒤의 다시 확인이 동의 없이(읽기 전용) 돌아 "직접 확인 필요"만 나왔다.
+  // 여기서도 묻는다 — 이 프로젝트에서 이미 동의했으면 체크된 채로 보인다.
+  const [writeConsent, setWriteConsent] = useState(false);
+  useEffect(() => {
+    setWriteConsent(hasStoredWriteConsent(loadExtendedProjectData(projectId)));
+  }, [projectId]);
   const [recheckNotice, setRecheckNotice] = useState<RecheckNotice | null>(null);
 
   // 읽기 요청 순번 — 늦게 도착한 옛 응답이 화면을 덮지 못하게 한다(2026-11-29 라이브 실측:
@@ -248,7 +256,8 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
     setRecheckNotice(null);
     // 기준 정리가 끝난 뒤에 보낸다(실패해도 막지 않는다 — 확정한 문장은 아래 의도로 함께 간다).
     if (rulerRef.current) await rulerRef.current;
-    const res = await runVisualCheck(projectId, intentRecheckBody(oneLine, getUserKey(), locale));
+    saveExtendedProjectData(projectId, writeConsentPatch(writeConsent, new Date().toISOString()));
+    const res = await runVisualCheck(projectId, intentRecheckBody(oneLine, getUserKey(), locale, { writeConsent }));
     if (res.ok && res.dispatched) {
       // 버튼은 이동하는 동안 꺼진 채로 둔다.
       router.push(`/projects/${projectId}/visual-checks/${res.check.id}`);
@@ -402,6 +411,9 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
         {phase === "confirmed" && (
           <>
             <p className="text-sm text-gray-700">{c.differsRecheckLead}</p>
+            {recheckNotice?.kind !== "queuedOnly" && (
+              <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />
+            )}
             {recheckNotice?.kind !== "queuedOnly" && (
               <div className="mt-3 flex items-center gap-2">
                 <button

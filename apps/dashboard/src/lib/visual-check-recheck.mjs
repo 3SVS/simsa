@@ -118,10 +118,12 @@ const MAX_INTENT_CHARS = 1000;
  * @param {"ko" | "en"} locale
  * @returns {{ userKey: string, locale: "ko" | "en", intent?: string }}
  */
-export function intentRecheckBody(oneLine, userKey, locale) {
-  /** @type {{ userKey: string, locale: "ko" | "en", intent?: string }} */
+export function intentRecheckBody(oneLine, userKey, locale, opts = {}) {
+  /** @type {{ userKey: string, locale: "ko" | "en", intent?: string, writeConsent?: true }} */
   const body = { userKey, locale };
   const line = typeof oneLine === "string" ? oneLine.trim() : "";
   if (line) body.intent = line.slice(0, MAX_INTENT_CHARS);
+  // 2026-12-04: 기준 확정 뒤의 다시 확인이 동의를 싣지 않아 읽기 전용으로만 돌았다. 체크했을 때만 보낸다.
+  if (opts && opts.writeConsent === true) body.writeConsent = true;
   return body;
 }

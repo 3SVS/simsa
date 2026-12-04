@@ -39,6 +39,8 @@ export type NonDevFinding = {
   why: string;
   how: string;
   evidence?: string;
+  /** 서버 finding 코드(예: read_only_run) — 화면이 다음 행동을 고를 때만 쓴다. */
+  code?: string;
   /**
    * 이걸 고치면 **다음 검수에서 무엇까지 확인해 드릴 수 있는지**(순환의 고리).
    * 검수를 막았던 앱의 누락(가입 불가·확인 메일 미도착·탈퇴 없음)에만 붙는다.

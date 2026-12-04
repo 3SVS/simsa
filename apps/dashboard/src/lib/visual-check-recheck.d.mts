@@ -41,4 +41,5 @@ export function intentRecheckBody(
   oneLine: unknown,
   userKey: string,
   locale: "ko" | "en",
-): { userKey: string; locale: "ko" | "en"; intent?: string };
+  opts?: { writeConsent?: boolean },
+): { userKey: string; locale: "ko" | "en"; intent?: string; writeConsent?: true };

@@ -29,7 +29,8 @@ import { connectProjectSource, deleteProjectSource } from "@/lib/workspace-sourc
 import { runVisualCheck } from "@/lib/workspace-visual-checks-api";
 import { WriteConsentCheckbox } from "@/components/WriteConsentCheckbox";
 import { mirrorLocalProjectToDb } from "@/lib/project-mirror";
-import { getUserKey } from "@/lib/workflow-store";
+import { getUserKey, saveExtendedProjectData } from "@/lib/workflow-store";
+import { writeConsentPatch } from "@/lib/write-consent.mjs";
 import { APP_ADDRESS_ANCHOR } from "@/lib/project-steps.mjs";
 import {
   normalizeAppAddress,
@@ -114,6 +115,7 @@ export function AppAddressStart({
       saved.current = { url: norm.url, sourceId };
     }
 
+    saveExtendedProjectData(projectId, writeConsentPatch(writeConsent, new Date().toISOString()));
     const run = await runVisualCheck(projectId, { userKey, locale, sourceId, ...(writeConsent ? { writeConsent: true as const } : {}) });
     if (run.ok) {
       router.push(`/projects/${projectId}/visual-checks/${run.check.id}`);

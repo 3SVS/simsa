@@ -14,7 +14,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getProject } from "@/lib/mock-data";
-import { getLocalProject, getUserKey, loadExtendedProjectData } from "@/lib/workflow-store";
+import { getLocalProject, getUserKey, loadExtendedProjectData, saveExtendedProjectData } from "@/lib/workflow-store";
+import { hasStoredWriteConsent, writeConsentPatch } from "@/lib/write-consent.mjs";
 import { AppAddressStart } from "@/components/AppAddressStart";
 import { navLabelKey, screenAppView, sourceFacts } from "@/lib/project-steps.mjs";
 import { useAppPresence } from "@/lib/use-app-presence";
@@ -131,6 +132,10 @@ export default function VisualChecksPage() {
   // 오픈 베타 S2-min: 시험 데이터 동의(기본 꺼짐 — 서버가 없으면 읽기 전용으로 돈다).
   const [writeConsent, setWriteConsent] = useState(false);
   const [engineNotice, setEngineNotice] = useState<string | null>(null);
+  // 2026-12-04: 이 프로젝트에서 이미 동의했으면 체크된 채로 보인다(풀 수 있다).
+  useEffect(() => {
+    setWriteConsent(hasStoredWriteConsent(loadExtendedProjectData(id)));
+  }, [id]);
   const [live, setLive] = useState<{ runId: string; token: string } | null>(null);
   const isStaff = tier === "staff";
   const [submitting, setSubmitting] = useState(false);
@@ -216,6 +221,7 @@ export default function VisualChecksPage() {
     setSubmitting(true);
     setNotice(null);
     const trimmedIntent = intent.trim();
+    if (!isStaff) saveExtendedProjectData(id, writeConsentPatch(writeConsent, new Date().toISOString()));
     const res = await runVisualCheck(id, {
       userKey,
       locale,
