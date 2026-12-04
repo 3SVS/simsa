@@ -79,6 +79,8 @@ export interface VisualCheckInput {
   outputLanguageMismatch?: { found: string; sample: string } | null;
   /** H5: 핵심 동작을 누르자 "API 키를 넣어 주세요"처럼 사용자 자격 증명을 요구하는 안내가 떴다. */
   needsUserCredential?: { sample: string } | null;
+  /** H7 (2026-12-04): 핵심 동작 뒤에 오류 안내로 보이는 글이 새로 떴다(예: "크레딧이 부족합니다"). */
+  errorNoticeAfterAction?: { sample: string } | null;
 }
 
 /** 수용 기준 하나의 시나리오 결과(컨테이너가 만들고 리포트가 그대로 싣는다). */
@@ -137,6 +139,8 @@ export const FINDING_CODES = [
   // 2026-11-30 로컬 실측(H6)
   "form_half_driven",
   "read_only_run",
+  // 2026-12-04 12앱 실측(H7)
+  "error_notice_after_action",
 ] as const;
 
 export type FindingCode = (typeof FINDING_CODES)[number];
@@ -282,6 +286,7 @@ const FIND: Record<ReportLocale, {
   outputLanguage: (found: string) => WWH;
   needsCredential: WWH;
   missingIndex: WWH;
+  errorNotice: WWH;
 }> = {
   ko: {
     dns: {
@@ -371,6 +376,11 @@ const FIND: Record<ReportLocale, {
       why: "핵심 버튼을 누르자 'API 키를 넣어 주세요' 같은 안내가 떴어요. 키를 만들고 넣는 방법을 모르는 사용자는 여기서 더 나아가지 못해요.",
       how: "운영하는 쪽 서버에 키를 두고 사용자는 키 없이 쓰게 하거나, 키가 꼭 필요하다면 키 받는 방법을 단계별로 안내하세요.",
     },
+    errorNotice: {
+      what: "핵심 버튼을 누르자 오류 안내로 보이는 글이 떴어요.",
+      why: "화면은 바뀌었지만 새로 나온 글이 '안 됐다'는 안내로 읽혀요. 이 상태에서는 앱이 하려던 일을 끝내지 못했을 수 있어요. 아래에 그 글을 그대로 옮겼어요.",
+      how: "앱에서 같은 버튼을 직접 눌러 이 안내가 뜨는지 보세요. 뜬다면 그 글을 그대로 복사해 앱을 만든 AI에게 '이 안내가 뜨지 않고 끝까지 되게 고쳐 줘'라고 전하세요.",
+    },
   },
   en: {
     dns: {
@@ -459,6 +469,11 @@ const FIND: Record<ReportLocale, {
       what: "To start, this app asks users to paste their own API key — non-developers get stuck at the first step.",
       why: "Pressing the main button showed a message like 'enter your API key'. Users who don't know how to get and paste a key can't go any further.",
       how: "Keep the key on your own server so users don't need one, or, if a key is truly required, walk users through getting it step by step.",
+    },
+    errorNotice: {
+      what: "Pressing the main button showed what looks like an error message.",
+      why: "The screen changed, but the new text reads like 'this did not work'. In this state the app may not have finished what it was meant to do. The text is quoted below.",
+      how: "Press the same button in your app and see whether this message appears. If it does, copy it and tell the AI that built the app: 'fix it so this message does not appear and the action completes.'",
     },
   },
 };
@@ -590,6 +605,43 @@ export function detectCredentialGate(addedText: string | null | undefined): { sa
   return null;
 }
 
+/**
+ * H7 (2026-12-04, 12앱 실측 p-lovable): 핵심 동작 뒤 새로 나온 글이 오류 안내인가. 그 앱은 "AI 사용 크레딧이 부족합니다.
+ * 서비스 운영자에게 문의해 주세요."를 띄우고도 "문제를 찾지 못했어요"가 됐다(화면이 바뀌었고 다른 신호가 없어서).
+ * 입력 검증 안내("이름을 입력해 주세요")는 정상 동작이라 뺀다. 검토 도구가 남의 앱을 설명하며 쓰는 "오류" 낱말과
+ * 가를 수 없으므로 고장이라 단정하지 않는다 — 판정은 "직접 확인"으로만 낮추고 그 글을 그대로 보여 준다.
+ */
+const ERROR_NOTICE_RE =
+  /((오류|에러|문제)[가이]?\s*(발생|났|생겼)|실패했|실패하였|부족합니다|부족해요|초과했|초과하였|만료되었|만료됐|연결할 수 없|불러올 수 없|불러오지 못|처리할 수 없|잠시 후 다시|다시 시도해|(운영자|관리자|고객센터)에게?\s*[^.]{0,24}(문의|요청)|something went wrong|an? (unexpected )?error (has )?occurr?ed|internal server error|failed to \w+|unable to \w+|insufficient (credits?|quota|balance)|quota exceeded|try again later)/i;
+const VALIDATION_HINT_RE = /(입력해|입력하세요|선택해|선택하세요|골라|형식|필수|비어 있|please (enter|select|fill|choose)|is required|invalid (email|phone|format))/i;
+/**
+ * 동작 뒤 화면 글에서 새로 생긴 문장만(원문 그대로 — 낱말 집합이 아니라 사람이 읽은 문장).
+ * 러너의 화면 글은 공백이 한 칸으로 접혀 줄바꿈이 없으므로 문장 끝(. ! ? 。)과 줄바꿈 둘 다에서 자른다.
+ */
+export function addedLines(before: string | null | undefined, after: string | null | undefined): string[] {
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+  const had = norm(before ?? "");
+  return (after ?? "")
+    .split(/\n+|(?<=[.!?。])\s+/)
+    .map(norm)
+    .filter((l) => l.length > 0 && !had.includes(l))
+    .map((l) => {
+      // 마침표 없는 버튼·제목 글이 앞에 붙어 온다("진단 시작 크레딧이 부족합니다.") — 원래 있던 앞머리는 떼어 낸다.
+      const words = l.split(" ");
+      let k = 0;
+      while (k < words.length - 1 && had.includes(words.slice(0, k + 1).join(" "))) k += 1;
+      return words.slice(k).join(" ");
+    });
+}
+export function detectErrorNotice(lines: readonly string[] | null | undefined): { sample: string } | null {
+  for (const line of lines ?? []) {
+    // 긴 줄은 결과 본문일 가능성이 높다(검토 도구가 남의 앱을 설명하는 글) — 안내 문구 길이만 본다.
+    if (line.length > 200) continue;
+    if (ERROR_NOTICE_RE.test(line) && !VALIDATION_HINT_RE.test(line)) return { sample: line.slice(0, 160) };
+  }
+  return null;
+}
+
 /** Evidence the decision ladder reads (a subset of what the inspector gathers). */
 export interface DecisionEvidence {
   loadStatus: number | null;
@@ -632,6 +684,8 @@ export interface DecisionEvidence {
   outputLanguageMismatch?: boolean | null;
   /** H5 (2026-10-04): 시작하려면 사용자가 직접 API 키 등을 넣어야 한다 — 고장이 아니라 "사람 확인"(비개발자 막힘). */
   needsUserCredential?: boolean | null;
+  /** H7 (2026-12-04): 핵심 동작 뒤 오류 안내가 떴다 — 긍정 판정을 하지 않는다("사람 확인"). */
+  errorNoticeAfterAction?: boolean | null;
 }
 
 /**
@@ -684,6 +738,8 @@ export function decideFromEvidence(
   // H5 (2026-10-04 파일럿 Claude 앱): 시작 버튼이 "API 키를 넣어 주세요"를 띄웠다 — 앱이 고장 난 것은 아니지만
   // 비개발자는 첫 단계에서 막힌다. "문제를 찾지 못했어요"로 넘기지 않는다.
   if (e.interacted && e.needsUserCredential === true) return "User Acceptance Required";
+  // H7 (2026-12-04 p-lovable): 오류 안내가 뜬 흐름을 "문제를 찾지 못했어요"로 넘기지 않는다.
+  if (e.interacted && e.errorNoticeAfterAction === true) return "User Acceptance Required";
   // ★2026-08-26 (Bae 결정 ②) — 여기가 **성공 경로**다: 모든 스텝이 끝까지 갔고,
   //  주요 동작을 찾았고, 실제로 눌러봤고, 위의 어떤 결함 신호에도 걸리지 않았다.
   //
@@ -767,6 +823,9 @@ export function classifyFindings(input: VisualCheckInput, locale: ReportLocale =
       ...t.needsCredential,
       evidence: input.needsUserCredential.sample,
     });
+  }
+  if (input.errorNoticeAfterAction) {
+    findings.push({ severity: "medium", code: "error_notice_after_action", ...t.errorNotice, evidence: input.errorNoticeAfterAction.sample });
   }
   if (input.outputLanguageMismatch) {
     findings.push({

@@ -347,3 +347,39 @@ describe("보기 전용 런 — 입력 칸에 아무것도 넣지 않는다 (옛
     assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "read_only_run"));
   });
 });
+
+describe("H7 (2026-12-04 p-lovable) — 동작 뒤 오류 안내가 뜨면 '문제를 찾지 못했어요'로 넘기지 않는다", () => {
+  const BEFORE = "진단사 AI로 만든 앱, 전문가가 진단해 드립니다. 앱 주소 진단 시작";
+  it("새로 생긴 문장만 원문 그대로 고른다", () => {
+    const after = `${BEFORE} AI 사용 크레딧이 부족합니다. 서비스 운영자에게 문의해 주세요. 샘플 결과`;
+    assert.deepEqual(R.addedLines(BEFORE, after), ["AI 사용 크레딧이 부족합니다.", "서비스 운영자에게 문의해 주세요.", "샘플 결과"]);
+    assert.deepEqual(R.addedLines(BEFORE, BEFORE), []);
+  });
+  it("오류 안내를 알아보고 그 문장을 인용한다", () => {
+    assert.deepEqual(R.detectErrorNotice(["샘플 결과", "AI 사용 크레딧이 부족합니다."]), { sample: "AI 사용 크레딧이 부족합니다." });
+    for (const line of ["오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", "관리자에게 사이트 연결 설정을 먼저 요청해주세요.", "Something went wrong", "Failed to load results"]) {
+      assert.ok(R.detectErrorNotice([line]), line);
+    }
+  });
+  it("입력 검증 안내 · 정상 결과 · 긴 본문은 오류 안내가 아니다", () => {
+    for (const line of ["이름을 입력해 주세요.", "휴대폰 번호를 정확히 입력해주세요.", "예약이 완료됐어요", "✓ 검사 완료", "Please enter your name", "x".repeat(150) + " 로그인 시 오류가 발생했습니다 " + "y".repeat(60)]) {
+      assert.equal(R.detectErrorNotice([line]), null, line);
+    }
+    assert.equal(R.detectErrorNotice([]), null);
+    assert.equal(R.detectErrorNotice(null), null);
+  });
+  it("판정: 긍정 판정 대신 직접 확인, 진짜 실패 신호는 그대로", () => {
+    const base = { loadStatus: 200, networkFailures: [], interacted: true, routeAfterClick: null, primaryActionFound: true, visibleChangeAfterAction: true };
+    assert.equal(R.decideFromEvidence(base, [{ ok: true }]), "Conditionally Ready");
+    assert.equal(R.decideFromEvidence({ ...base, errorNoticeAfterAction: true }, [{ ok: true }]), "User Acceptance Required");
+    assert.equal(R.decideFromEvidence({ ...base, errorNoticeAfterAction: true, cannedResult: true }, [{ ok: true }]), "Needs Fix");
+  });
+  it("리포트가 그 글을 증거로 싣는다(KO/EN)", () => {
+    const input = { targetUrl: "https://x.example/", intentAnchor: "핵심 기능", decision: "User Acceptance Required", loadStatus: 200,
+      consoleErrors: [], networkFailures: [], primaryActionFound: true, interacted: true, routeAfterClick: null, steps: [], errorNoticeAfterAction: { sample: "AI 사용 크레딧이 부족합니다." } };
+    const f = R.buildNonDevReport(input, "ko").findings.find((x) => x.code === "error_notice_after_action");
+    assert.ok(f);
+    assert.equal(f.evidence, "AI 사용 크레딧이 부족합니다.");
+    assert.ok(R.buildNonDevReport(input, "en").findings.some((x) => x.code === "error_notice_after_action"));
+  });
+});

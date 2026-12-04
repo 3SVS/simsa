@@ -36,6 +36,8 @@ import {
   intentMentionsReview,
   detectOutputLanguageMismatch,
   detectCredentialGate,
+  detectErrorNotice,
+  addedLines,
   looksLikeMissingIndexFile,
 } from "./dist/nondev-report.js";
 import { blockerToFinding } from "./dist/signup-plan.js";
@@ -50,7 +52,7 @@ import { clickControlByText } from "./click-target.mjs";
  * whether the container rollout actually picked up the new image (the #412~
  * #418 train could never rule out "old image still serving").
  */
-export const RUNNER_REV = "pilot-accuracy-2";
+export const RUNNER_REV = "pilot-accuracy-3";
 
 /** Forbidden action words handed to the planner (mirrors visual-run.mjs). */
 export const FORBIDDEN_ACTIONS = [
@@ -230,6 +232,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     cannedResult: null,
     outputLanguageMismatch: null,
     needsUserCredential: null,
+    errorNoticeAfterAction: null,
     formHalfDriven: null,
     readOnlySkippedInput: null,
   };
@@ -516,6 +519,13 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
           pilotSignals.needsUserCredential = gate;
           plog("signals:credential-gate");
         }
+        // H7 (2026-12-04): 오류 안내로 보이는 글이 새로 떴는가(자격 증명 안내와 겹치면 그쪽이 더 구체적이라 건너뛴다).
+        const errNotice = gate ? null : detectErrorNotice(addedLines(bodyBefore, settled1));
+        if (errNotice) {
+          evidence.errorNoticeAfterAction = true;
+          pilotSignals.errorNotice = errNotice;
+          plog("signals:error-notice");
+        }
         // H4: 결과 글이 화면과 다른 언어인가.
         const lang = detectOutputLanguageMismatch(bodyBefore, addedText1);
         if (lang) {
@@ -674,6 +684,7 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
     ...(evidence.readOnlySkippedInput ? { readOnlySkippedInput: true } : {}),
     ...(pilotSignals.outputLanguageMismatch ? { outputLanguageMismatch: pilotSignals.outputLanguageMismatch } : {}),
     ...(pilotSignals.needsUserCredential ? { needsUserCredential: pilotSignals.needsUserCredential } : {}),
+    ...(pilotSignals.errorNotice ? { errorNoticeAfterAction: pilotSignals.errorNotice } : {}),
   };
   const report = buildNonDevReport(reportInput, locale);
   const agentPrompt = buildAgentFixPrompt(reportInput, locale);
