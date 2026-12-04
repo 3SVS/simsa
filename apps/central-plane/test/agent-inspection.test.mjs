@@ -17,6 +17,15 @@ describe("parseAgentAction — LLM 출력은 검증된 행동만", () => {
     assert.equal(r.ok, true);
     assert.deepEqual(r.action, { type: "click", target: { role: "button", name: "예약하기" } });
   });
+  it("(12-03 p-bolt I3) 한도를 넘는 긴 대상 이름은 버리지 않고 앞부분만 남긴다 — 부분 일치로 같은 것을 가리킨다", () => {
+    const long = "검토중 12월 3일 심사테스트둘 " + "할 일을 추가하면 목록에 보이고 새로고침해도 남아야 한다 ".repeat(8);
+    const r = P.parseAgentAction({ action: { type: "click", target: { role: "button", name: long } } }, ORIGIN);
+    assert.equal(r.ok, true);
+    assert.equal(r.action.target.name.length <= 120, true);
+    assert.equal(long.startsWith(r.action.target.name), true);
+    assert.equal(P.parseAgentAction({ action: { type: "click", target: { role: "button", name: "   " } } }, ORIGIN).ok, false, "빈 이름은 여전히 거절");
+  });
+
   it("다른 출처 goto · 허용 밖 키 · 긴 대기 · 대상 없는 클릭은 거절", () => {
     assert.equal(P.parseAgentAction({ type: "goto", path: "https://evil.example/x" }, ORIGIN).ok, false);
     assert.equal(P.parseAgentAction({ type: "goto", path: "javascript:alert(1)" }, ORIGIN).ok, false);

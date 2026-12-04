@@ -444,6 +444,25 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
         return { ok: false, note: String(err?.message ?? err).split("\n")[0].slice(0, 160) };
       }
     },
+    /**
+     * (V-9) 이름으로 찾은 컨트롤이 지금 있는지·비활성인지. 비활성 요소는 누를 대상 찾기(보이고 활성인 것)에 안 잡히므로 따로 본다.
+     * 이름이 "10:00 가능" → "10:00 예약됨"처럼 상태 글자만 바뀌는 앱이 있어 첫 토막(시각 등)으로도 맞춘다.
+     */
+    async controlState(target) {
+      const name = String(target?.name ?? target?.text ?? target?.label ?? "").replace(/\s+/g, " ").trim();
+      if (!name) return { found: false };
+      return page
+        .evaluate((n) => {
+          const norm = (s) => (s || "").replace(/\s+/g, " ").trim();
+          const head = n.split(" ")[0];
+          const els = [...document.querySelectorAll("button, [role=button], [role=option], [role=gridcell], input[type=submit], a")];
+          const textOf = (e) => norm(e.innerText || e.value || e.getAttribute("aria-label") || "");
+          const el = els.find((e) => textOf(e) === n) ?? els.find((e) => textOf(e).startsWith(n)) ?? (head.length >= 2 ? els.find((e) => textOf(e).split(" ")[0] === head) : undefined);
+          if (!el) return { found: false };
+          return { found: true, disabled: Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true", text: textOf(el).slice(0, 80) };
+        }, name)
+        .catch(() => ({ found: false }));
+    },
     /** 다른 손님/다른 기기: 쿠키·저장소 없는 새 브라우저(로그인 상태 포함 — 필요하면 agent가 다시 login). */
     async newSession(url, storageState = null) {
       await openContext(storageState);

@@ -60,7 +60,7 @@ import type { VisualCheckComparison, ComparedFinding } from "@/lib/visual-check-
 import { isActiveStatus, isPlanCapKey, runErrorNotice, runErrorTone, RUN_POLL_INTERVAL_MS } from "@/lib/visual-check-run-state.mjs";
 import { PlanCapHint } from "@/components/PlanCapHint";
 import { AgentReportSections } from "@/components/AgentReportSections";
-import { RECHECK_WITH_CONSENT, reportNeedsWriteConsent } from "@/lib/write-consent.mjs";
+import { RECHECK_WITH_CONSENT, hasStoredWriteConsent, reportNeedsWriteConsent, writeConsentPatch } from "@/lib/write-consent.mjs";
 import type { RunErrorKey } from "@/lib/visual-check-run-state.mjs";
 import { errorNoticeText } from "@/lib/daily-limit.mjs";
 import { buildRecheckBody, confirmedIntentAtOf } from "@/lib/visual-check-recheck.mjs";
@@ -393,6 +393,10 @@ function useRecheck(projectId: string, check: VisualCheckDetail, userKey: string
     // revised X → Y; the dev spec's ACs were rebuilt for Y), the run's own intent is stale —
     // buildRecheckBody sends the confirmed one-line so intent and ACs measure the same thing.
     const ext = loadExtendedProjectData(projectId);
+    // 2026-12-04: "허용하고 다시 확인"을 누른 것은 이 앱에 대한 동의다 — 남겨 두고, 이후의 다시 확인이 이어 쓴다.
+    // 종전엔 고친 뒤 '다시 확인'이 동의를 잃고 읽기 전용으로 돌았다.
+    if (extra.writeConsent) saveExtendedProjectData(projectId, writeConsentPatch(true, new Date().toISOString()));
+    const consent = extra.writeConsent || hasStoredWriteConsent(ext) ? { writeConsent: true as const } : {};
     const res = await runVisualCheck(
       projectId,
       {
@@ -400,7 +404,7 @@ function useRecheck(projectId: string, check: VisualCheckDetail, userKey: string
           confirmedIntent: ext?.productSpec?.oneLine ?? null,
           confirmedIntentAt: confirmedIntentAtOf(ext),
         }),
-        ...extra,
+        ...consent,
       },
     );
     if (res.ok && res.dispatched) {

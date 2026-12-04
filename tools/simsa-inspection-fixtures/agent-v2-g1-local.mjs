@@ -45,7 +45,7 @@ if (flag("dry")) {
     const cells = t.app.entryBroken ? ["ENTRY"] : t.app.mustFailed;
     console.log(`${t.set.id.padEnd(7)} ${t.app.id.padEnd(11)} 기대=${t.app.expected.padEnd(15)} 칸=${cells.join(",") || "-"}${t.app.timeDependent ? " (새벽 전용)" : ""}${t.app.mismatch ? ` 의도불일치=${t.app.mismatch.join(",")}` : ""}${t.app.baeCheck ? " [Bae 확인]" : ""}`);
   }
-  const day = targets.reduce((n, t) => n + (t.app.entryBroken ? 1 : t.app.timeDependent ? 0 : t.app.mustFailed.length), 0);
+  const day = targets.reduce((n, t) => n + (t.app.entryBroken ? 1 : (t.app.timeDependent ? 0 : t.app.mustFailed.length) + (t.app.dayFailed ?? []).filter((c) => t.app.timeDependent || !t.app.mustFailed.includes(c)).length), 0);
   console.log(`앱 ${targets.length} · 낮 실행 분모 ${day}칸`);
   process.exit(0);
 }
@@ -99,10 +99,12 @@ async function runOne({ set, app, mustIds }) {
     const score = scoreG1App(app, mustIds, r, kstHour());
     return {
       set: set.id, id: app.id, url: app.url, expected: app.expected, startedKst, decision: r.decision, score,
-      verdicts: (r.verdicts ?? []).map((v) => ({ acId: v.acId, verdict: v.verdict, originalVerdict: v.originalVerdict, confirmed: v.confirmed, reasons: v.reasons, claim: v.claim, quotes: v.quotes, cause: v.cause })),
+      verdicts: (r.verdicts ?? []).map((v) => ({ acId: v.acId, verdict: v.verdict, originalVerdict: v.originalVerdict, confirmed: v.confirmed, confirmedBy: v.confirmedBy, reasons: v.reasons, claim: v.claim, quotes: v.quotes, cause: v.cause })),
       entry: r.entry?.broken ?? null, defectGroups: r.defectGroups ?? [], intentMismatch: r.intentMismatch ?? [],
       fix: r.fix ? { attempted: r.fix.attempted, reason: r.fix.reason, error: r.fix.error, validated: r.fix.validated, stillFailing: r.fix.stillFailing, cannotFix: r.fix.cannotFix } : null,
       usage, usd: Number(usd(usage).toFixed(4)), seconds: Math.round((Date.now() - started) / 1000), phasesTail: phases.slice(-8),
+      // (2026-12-03) 끝 8줄만으로는 거절 사유·V-9 확정 수를 알 수 없었다(12-01 p-bolt I3) — 그 줄들은 전부 남긴다.
+      phaseNotes: phases.filter((l) => /rejected\(|persisted effect|not_verified\(/.test(l)),
     };
   } catch (err) {
     return { set: set.id, id: app.id, url: app.url, startedKst, error: String(err?.message ?? err).slice(0, 300), usage, usd: Number(usd(usage).toFixed(4)), phasesTail: phases.slice(-8) };

@@ -13,6 +13,7 @@ import {
   markProjectSyncFailed,
   deleteProject,
 } from "@/lib/workflow-store";
+import { writeConsentPatch } from "@/lib/write-consent.mjs";
 import { stackProfilePatch } from "@/lib/stack-profile.mjs";
 import { fetchProjectQuota, saveProjectToDb, type ProjectQuota } from "@/lib/workspace-check-api";
 import { blockedFromQuota, quotaRemainingText, type ProjectLimitInfo } from "@/lib/project-quota.mjs";
@@ -486,6 +487,7 @@ function NewProjectInner() {
     // 실패는 삼킨다 — 검수는 프로젝트 화면에서 언제든 다시 걸 수 있고, 여기서
     // 막으면 사용자가 아무 데도 못 간다.
     if (parsed.type === "website" && connected?.ok) {
+      saveExtendedProjectData(id, writeConsentPatch(writeConsent, new Date().toISOString()));
       const first = await runVisualCheck(id, { userKey, locale, ...(writeConsent ? { writeConsent: true as const } : {}) }).catch(() => null);
       // Train W — W-2: 단, 오늘 상한·일시 중지는 삼키지 않는다. 사용자는 검수가 시작된 줄
       // 알고 기다리게 된다 — 공손한 실패가 가장 나쁜 침묵이다. 나머지 실패는 종전대로.

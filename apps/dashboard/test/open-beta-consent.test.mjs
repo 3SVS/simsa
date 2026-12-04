@@ -60,6 +60,33 @@ describe("첫 자동 검사에도 동의 · 읽기 전용 결과에서 한 번 �
 });
 
 describe("2026-10-19 given 셋업 미동의도 같은 버튼으로 푼다", () => {
+  it("(12-04) 기본 검사가 동의 없이 돌아 입력을 건너뛴 결과(read_only_run)도 다시 확인 버튼을 보여 준다", async () => {
+    const { reportNeedsWriteConsent } = await import("../src/lib/write-consent.mjs");
+    assert.equal(reportNeedsWriteConsent({ engine: "classic", findings: [{ code: "read_only_run" }] }), true);
+    assert.equal(reportNeedsWriteConsent({ findings: [{ code: "canned_result" }] }), false);
+    assert.equal(reportNeedsWriteConsent({ findings: [null] }), false);
+  });
+  it("(12-04) 프로젝트에 남긴 동의: 저장 조각과 읽기", async () => {
+    const { hasStoredWriteConsent, writeConsentPatch } = await import("../src/lib/write-consent.mjs");
+    const on = writeConsentPatch(true, "2026-12-04T00:00:00.000Z");
+    assert.deepEqual(on, { writeConsent: { given: true, at: "2026-12-04T00:00:00.000Z" } });
+    assert.equal(hasStoredWriteConsent(on), true);
+    const off = JSON.parse(JSON.stringify({ ...on, ...writeConsentPatch(false, "x") }));
+    assert.equal(hasStoredWriteConsent(off), false, "체크를 풀고 돌리면 지워진다");
+    assert.equal(hasStoredWriteConsent(null), false);
+    assert.equal(hasStoredWriteConsent({ writeConsent: { given: "yes" } }), false);
+  });
+  it("(12-04) 다시 확인 경로가 동의를 싣는다 — 기준 확정 카드 · 결과 화면의 다시 확인", async () => {
+    const { readFileSync } = await import("node:fs");
+    const card = readFileSync(new URL("../src/components/IntentConfirmCard.tsx", import.meta.url), "utf8");
+    assert.match(card, /<WriteConsentCheckbox checked=\{writeConsent\}/);
+    assert.ok(card.includes("intentRecheckBody(oneLine, getUserKey(), locale, { writeConsent })"));
+    const { intentRecheckBody } = await import("../src/lib/visual-check-recheck.mjs");
+    assert.deepEqual(intentRecheckBody("앱", "uk", "ko", { writeConsent: true }), { userKey: "uk", locale: "ko", intent: "앱", writeConsent: true });
+    assert.deepEqual(intentRecheckBody("앱", "uk", "ko", { writeConsent: false }), { userKey: "uk", locale: "ko", intent: "앱" });
+    const run = readFileSync(new URL("../src/app/projects/[id]/visual-checks/[runId]/page.tsx", import.meta.url), "utf8");
+    assert.match(run, /extra\.writeConsent \|\| hasStoredWriteConsent\(ext\)/);
+  });
   it("reportNeedsWriteConsent: setup_not_consented → true", async () => {
     const { reportNeedsWriteConsent } = await import("../src/lib/write-consent.mjs");
     assert.equal(reportNeedsWriteConsent({ engine: "agent", acTable: [{ id: "A3", status: "not_verified", reasonCode: "setup_not_consented" }] }), true);

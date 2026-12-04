@@ -230,7 +230,8 @@ export async function runAgentV2Inspection(o) {
         invalid += 1;
         history.push(`(rejected: ${t.error}${rejectHint(t.error)})`);
         // (G1 2026-11-30 p-bolt I3) 무엇 때문에 응답을 못 읽었는지 남긴다 — 종전엔 "agent_error"만 남아 원인을 알 수 없었다.
-        plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)}`);
+        // (12-03 p-bolt I3) 사유 이름만으로는 모델이 무엇을 보냈는지 알 수 없었다 — 보낸 글 앞부분도 남긴다(내부 기록 전용).
+        plog(`v2:ac ${ac.id} rejected(${invalid}/${MAX_INVALID_STREAK}): ${String(t.error).slice(0, 80)} ← ${String(text ?? "").replace(/\s+/g, " ").slice(0, 160)}`);
         if (invalid >= (/_needs_target(_and_value)?$/.test(String(t.error)) ? MAX_NEEDS_TARGET_STREAK : MAX_INVALID_STREAK)) return downgradedNv(ac, "모델 응답을 읽지 못했어요", "agent_error");
         continue;
       }
@@ -301,6 +302,12 @@ export async function runAgentV2Inspection(o) {
       }
       const first1 = await replayOnce(verdict);
       plog(`v2:ac ${ac.id} confirm ${verdict.verdict} → ${first1.again ? "reproduced" : "not reproduced"} (${trace.length} actions, ${first1.checked} quotes checked)`);
+      // V-9 [PILOT 2026-12-01]: 통과 후보의 행동을 다시 할 수 없는 이유가 "첫 실행이 만든 기록이 실제로 남아서"면(같은 칸이 새
+      // 브라우저에서 비활성) 그것이 통과의 독립 증거다 — 저장이 되는 앱일수록 통과를 확인 못 하던 구조(G1·G1-R s-lovable 4칸).
+      if (!first1.again && first1.persisted && verdict.verdict === "pass") {
+        plog(`v2:ac ${ac.id} confirm pass → persisted effect (${first1.persisted.note})`);
+        return { ...verdict, reasons: [], confirmed: true, confirmedBy: "persisted_effect", persistedArtifactId: first1.persisted.artifactId };
+      }
       if (!first1.again) {
         const reason = verdict.verdict === "pass" ? "pass_not_reproduced" : verdict.verdict === "fail" ? "fail_not_reproduced" : "mismatch_not_reproduced";
         return { ...verdict, verdict: "not_verified", originalVerdict: verdict.verdict, reasons: [reason], confirmed: false };
@@ -324,12 +331,23 @@ export async function runAgentV2Inspection(o) {
       const replayStart = store.list().length;
       const c = await openRun("confirm", clockIso);
       const replayBounds = [];
+      // V-9: 첫 실행이 서버에 무언가를 썼는가(2xx 쓰기 증거물) — 그때만 "남은 기록에 막힘"을 통과의 증거로 본다.
+      const wroteOriginally = store.list().some((x, pos) => pos >= runStart && pos < replayStart && x.kind === "request" && Number(x.meta?.status) >= 200 && Number(x.meta?.status) < 300);
+      let persisted = null;
       await observeInto(c);
       for (let k = 0; k < trace.length; k += 1) {
         const a = trace[k];
         replayBounds.push(store.list().length);
-        await doAction(c, a, red(pure.describeAction(a, locale)), ac);
+        const res = await doAction(c, a, red(pure.describeAction(a, locale)), ac);
         const seen = await observeInto(c);
+        if (verdict.verdict === "pass" && wroteOriginally && res?.ok === false && a.type === "click" && o.driver.controlState) {
+          const st = await o.driver.controlState(a.target).catch(() => null);
+          if (st?.found && st.disabled) {
+            const note = `첫 실행에서 누른 '${red(String(a.target?.name ?? a.target?.text ?? "").slice(0, 40))}'이 새 브라우저에서 비활성: "${red(String(st.text ?? "").slice(0, 60))}"`;
+            persisted = { note, artifactId: store.add("screen", `confirm 남은 기록: ${note}`, note, { session: "confirm", persistedEffect: true }) };
+            break; // 더 진행하지 않는다 — 남의 앱에 반쪽 기록을 또 만들지 않는다.
+          }
+        }
         // 원래 실행에서 이 행동 뒤 다음 행동(또는 판정)까지 걸린 시간만큼 기다렸다가, 화면이 달라졌으면 같은 단계의 증거물로 한 번 더 남긴다.
         const gap = Math.min(REPLAY_SETTLE_MAX_MS, (k + 1 < doneAt.length ? doneAt[k + 1] : judgedAt || Date.now()) - doneAt[k]);
         if (gap >= REPLAY_SETTLE_MIN_MS && Date.now() + gap < deadline - 20_000) {
@@ -367,7 +385,7 @@ export async function runAgentV2Inspection(o) {
         else matched.add(all[hit].id);
       }
       if (checked === 0) again = false;
-      return { again, matched, checked };
+      return { again: persisted ? false : again, matched, checked, persisted };
     }
   }
 
