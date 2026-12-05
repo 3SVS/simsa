@@ -258,7 +258,8 @@ export interface SweepScreen {
   url: string;
   status: number | null;
   ok: boolean;
-  problem?: "http_error" | "blank" | "error_text" | "crash";
+  /** script_error = 화면은 열리고 내용도 보이지만 스크립트 오류가 났다(ok는 true — 판정을 뒤집지 않는다). */
+  problem?: "http_error" | "blank" | "error_text" | "crash" | "script_error";
   detail?: string;
   screenshot?: string;
   /** C10: 390px 폭에서 가로로 넘친 px(0 = 넘침 없음). 판정은 바꾸지 않는다(should 수준 — 노트로만). */
@@ -787,13 +788,23 @@ const ERROR_TEXT_RE =
   /(application error|something went wrong|unhandled (runtime )?error|internal server error|cannot (get|post) \/|this page could not be found|page not found|404 not found|오류가 발생했|문제가 발생했|페이지를 찾을 수 없)/i;
 
 /** 화면 하나의 판정(상태 코드·빈 화면·오류 문구·새 크래시). */
-export function classifyScreen(o: { status: number | null; bodyText: string; newCrashes: number }): Pick<SweepScreen, "ok" | "problem" | "detail"> {
+/** 화면이 "열렸다"고 볼 최소 글자 수(공백 제외) — 이만큼 내용이 보이면 스크립트 오류가 있어도 열리지 않는 화면은 아니다. */
+export const SCREEN_CONTENT_MIN_CHARS = 80;
+
+export function classifyScreen(o: { status: number | null; bodyText: string; newCrashes: number; errorSample?: string }): Pick<SweepScreen, "ok" | "problem" | "detail"> {
   if (o.status !== null && o.status >= 400 && o.status !== 401 && o.status !== 403 && o.status !== 407) {
     return { ok: false, problem: "http_error", detail: `HTTP ${o.status}` };
   }
-  if (o.newCrashes > 0) return { ok: false, problem: "crash", detail: `${o.newCrashes} uncaught error(s)` };
   const m = ERROR_TEXT_RE.exec(o.bodyText ?? "");
   if (m) return { ok: false, problem: "error_text", detail: m[0] };
+  if (o.newCrashes > 0) {
+    const detail = `${o.newCrashes} uncaught error(s)${o.errorSample ? `: ${o.errorSample.slice(0, 160)}` : ""}`;
+    // (2026-12-05 Tribo 실측) 장바구니에 담은 뒤의 상품 화면 9개가 "열리지 않는 화면"으로 실렸다 — 실제로는 화면이 열리고
+    // 상품·가격·버튼이 다 보였고, 스크립트 오류(React 418 + TypeError)만 났다. 오류는 사실이지만 "열리지 않는다"는 틀린 말이다.
+    // 내용이 보이면 열린 화면으로 두고(ok) 오류는 따로 적는다. 내용이 거의 없으면 종전대로 크래시.
+    if ((o.bodyText ?? "").replace(/\s+/g, "").length >= SCREEN_CONTENT_MIN_CHARS) return { ok: true, problem: "script_error", detail };
+    return { ok: false, problem: "crash", detail };
+  }
   if ((o.bodyText ?? "").replace(/\s+/g, "").length < 5) return { ok: false, problem: "blank" };
   return { ok: true };
 }
@@ -810,9 +821,11 @@ export interface AgentSignals {
   networkFailures?: string[];
 }
 
-export function sweepBreakage(s: SweepResult | null | undefined): { screens: SweepScreen[]; buttonErrors: SweepButton[]; noReaction: SweepButton[] } {
+export function sweepBreakage(s: SweepResult | null | undefined): { screens: SweepScreen[]; scriptErrors: SweepScreen[]; buttonErrors: SweepButton[]; noReaction: SweepButton[] } {
   return {
     screens: (s?.screens ?? []).filter((x) => !x.ok),
+    // 열리지만 스크립트 오류가 난 화면 — 판정에는 쓰지 않고 리포트에 한 건으로 묶어 적는다.
+    scriptErrors: (s?.screens ?? []).filter((x) => x.ok && x.problem === "script_error"),
     buttonErrors: (s?.buttons ?? []).filter((b) => b.outcome === "error"),
     noReaction: (s?.buttons ?? []).filter((b) => b.outcome === "no_reaction"),
   };
@@ -935,6 +948,9 @@ const RSTR = {
     screenWhat: (u: string) => `열리지 않거나 오류가 나는 화면이 있어요 (${u})`,
     screenWhy: (p: string) => `화면 점검에서 관찰: ${p}`,
     screenHow: "이 화면이 정상적으로 열리고 내용이 보이게 고쳐 주세요.",
+    scriptErrWhat: (n: number) => `화면은 열리지만 내부 오류가 나는 화면이 ${n}개 있어요`,
+    scriptErrWhy: (urls: string, detail: string) => `화면과 내용은 보였지만, 열 때 스크립트 오류가 났어요(${detail}). 지금 눈에 띄는 고장은 아니어도 일부 버튼이 먹지 않거나 내용이 어긋나는 원인이 될 수 있어요. 해당 화면: ${urls}`,
+    scriptErrHow: "앱을 만든 AI에게 위 오류 문구와 화면 주소를 그대로 주고 '이 화면을 열 때 나는 오류를 없애 줘'라고 전하세요.",
     buttonWhat: (l: string) => `누르면 오류가 나는 버튼이 있어요 ("${l}")`,
     buttonWhy: (d: string) => `버튼 점검에서 관찰: ${d}`,
     buttonHow: "이 버튼을 눌렀을 때 오류 없이 원래 하려던 일이 되게 고쳐 주세요.",
@@ -977,6 +993,9 @@ const RSTR = {
     screenWhat: (u: string) => `A screen doesn't open or shows an error (${u})`,
     screenWhy: (p: string) => `Screen check observed: ${p}`,
     screenHow: "Make this screen open normally and show its content.",
+    scriptErrWhat: (n: number) => `${n} screen(s) open but throw an internal error`,
+    scriptErrWhy: (urls: string, detail: string) => `The screen and its content appeared, but a script error was thrown while opening it (${detail}). Nothing may look broken right now, but it can cause dead buttons or mismatched content. Screens: ${urls}`,
+    scriptErrHow: "Give the AI that built the app the error text and the screen addresses above and ask it to remove the error thrown when these screens open.",
     buttonWhat: (l: string) => `A button throws an error when pressed ("${l}")`,
     buttonWhy: (d: string) => `Button check observed: ${d}`,
     buttonHow: "Make this button do what it's meant to without an error.",
@@ -1081,6 +1100,14 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
   for (const sc of br.screens.slice(0, 10)) {
     findings.push({ severity: "high", code: "broken_route", what: s.screenWhat(sc.url), why: s.screenWhy(sc.detail ?? sc.problem ?? ""), how: s.screenHow, evidence: `${sc.url} ${sc.problem ?? ""} ${sc.detail ?? ""}`.trim() });
   }
+  if (br.scriptErrors.length > 0) {
+    const first = br.scriptErrors[0] as SweepScreen;
+    findings.push({
+      severity: "medium", code: "page_error_on_screen", what: s.scriptErrWhat(br.scriptErrors.length),
+      why: s.scriptErrWhy(br.scriptErrors.slice(0, 3).map((x) => x.url).join(" · "), first.detail ?? ""), how: s.scriptErrHow,
+      evidence: br.scriptErrors.slice(0, 10).map((x) => x.url).join(" | ").slice(0, 600),
+    });
+  }
   for (const b of br.buttonErrors.slice(0, 10)) {
     findings.push({ severity: "high", code: "step_failed", what: s.buttonWhat(b.label), why: s.buttonWhy(b.detail ?? ""), how: s.buttonHow, evidence: `${b.screen} "${b.label}" ${b.detail ?? ""}`.trim() });
   }
@@ -1124,6 +1151,7 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
           .map((x) => ({ url: x.url, overflowPx: x.mobileOverflowPx as number })),
         problems: [
           ...br.screens.map((x) => ({ kind: "screen" as const, where: x.url, problem: x.problem ?? "unknown", ...(x.detail ? { detail: x.detail } : {}) })),
+          ...br.scriptErrors.map((x) => ({ kind: "screen" as const, where: x.url, problem: "script_error", ...(x.detail ? { detail: x.detail } : {}) })),
           ...br.buttonErrors.map((b) => ({ kind: "button" as const, where: b.screen, label: b.label, problem: "error", ...(b.detail ? { detail: b.detail } : {}) })),
           ...br.noReaction.map((b) => ({ kind: "button" as const, where: b.screen, label: b.label, problem: "no_reaction" })),
         ].slice(0, 60),

@@ -146,6 +146,8 @@ export const FINDING_CODES = [
   // 2026-12-04 12앱 실측(H7)
   "error_notice_after_action",
   "not_shared_across_browsers",
+  // 2026-12-05 Tribo 실측(agent 화면 점검): 열리지만 스크립트 오류가 나는 화면
+  "page_error_on_screen",
 ] as const;
 
 export type FindingCode = (typeof FINDING_CODES)[number];

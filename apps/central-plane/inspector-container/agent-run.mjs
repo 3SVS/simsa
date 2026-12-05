@@ -943,7 +943,10 @@ export async function runSweep({ driver, pure, startUrl, until, shot, plog = () 
     const crashBefore = driver.crashCount();
     const r = await driver.goto(url);
     const body = await driver.bodyText();
-    const cls = pure.classifyScreen({ status: r.status, bodyText: body, newCrashes: driver.crashCount() - crashBefore });
+    const newCrashes = driver.crashCount() - crashBefore;
+    // 스크립트 오류가 났으면 그 문구를 함께 남긴다(리포트가 "오류 n개"만이 아니라 무엇이었는지 말하게).
+    const errorSample = newCrashes > 0 ? String(((await driver.observe().catch(() => null))?.consoleErrors ?? []).find((e) => /^Uncaught/.test(e)) ?? "") : "";
+    const cls = pure.classifyScreen({ status: r.status, bodyText: body, newCrashes, ...(errorSample ? { errorSample } : {}) });
     const entry = { url, status: r.status, ...cls };
     if (!cls.ok) {
       const name = await shot(`sweep-${screens.length + 1}.png`);
