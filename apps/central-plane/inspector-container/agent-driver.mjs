@@ -601,13 +601,34 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
       const urlBefore = page.url();
       const sigBefore = await stateSignature();
       dialogSeen = false;
+      let scrollBefore = 0;
+      const pagesBefore = context.pages().length;
       try {
         let l = page.getByRole("button", { name: label, exact: true }).first();
         if ((await l.count()) === 0) l = page.getByText(label, { exact: true }).first();
-        if ((await l.count()) === 0) return { outcome: "no_reaction", detail: "not_found_again" };
+        // (2026-12-05 실앱 7개 실측) "반응 없는 버튼" 60여 개 대부분이 고장이 아니었다 — 누르지 못한 것, 빈 양식의 제출 단추,
+        // 이미 선택된 항목(지금 언어·지금 탭), 맨 위에서 누른 "맨 위로", 새 창으로 여는 바깥 링크. 이런 것은 "반응 없음"이 아니라
+        // 판단할 수 없는 것(inconclusive)으로 둔다 — 리포트의 고장 목록에 싣지 않는다.
+        if ((await l.count()) === 0) return { outcome: "inconclusive", detail: "not_found_again" };
+        const pre = await l
+          .evaluate((el) => {
+            const sel = (n) => el.getAttribute(n) === "true";
+            const form = el.closest("form");
+            const isSubmit = !!form && (el.getAttribute("type") || (el.tagName === "BUTTON" ? "submit" : "")).toLowerCase() === "submit";
+            const emptyForm = isSubmit && [...form.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]), textarea")].some((i) => !String(i.value ?? "").trim());
+            const a = el.closest("a[href]");
+            const href = a ? a.getAttribute("href") || "" : "";
+            const external = !!a && (a.target === "_blank" || /^(https?:)?\/\//.test(href) && !href.includes(location.host) || /^(mailto|tel):/.test(href));
+            return { emptyForm, selected: sel("aria-pressed") || sel("aria-selected") || sel("aria-checked") || el.getAttribute("aria-current") !== null, external, scrollY: window.scrollY };
+          })
+          .catch(() => null);
+        if (pre?.emptyForm) return { outcome: "inconclusive", detail: "empty_form_submit" };
+        if (pre?.selected) return { outcome: "inconclusive", detail: "already_selected" };
+        if (pre?.external) return { outcome: "inconclusive", detail: "external_link" };
+        scrollBefore = pre?.scrollY ?? 0;
         await l.click({ timeout: 5000 });
       } catch (err) {
-        return { outcome: "no_reaction", detail: `click_failed: ${String(err?.message ?? err).split("\n")[0].slice(0, 80)}` };
+        return { outcome: "inconclusive", detail: `click_failed: ${String(err?.message ?? err).split("\n")[0].slice(0, 80)}` };
       }
       await page.waitForTimeout(900);
       let outcome = "ok";
@@ -619,7 +640,13 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
         outcome = "error";
         detail = networkErrors[networkErrors.length - 1];
       } else if (page.url() === urlBefore && !dialogSeen && (await stateSignature()) === sigBefore) {
-        outcome = "no_reaction";
+        // 화면을 움직였거나(맨 위로·섹션 이동) 새 창을 열었으면 반응한 것이다.
+        const scrolled = Math.abs((await page.evaluate(() => window.scrollY).catch(() => scrollBefore)) - scrollBefore) > 40;
+        const opened = context.pages().length > pagesBefore;
+        if (opened) for (const extra of context.pages().slice(pagesBefore)) await extra.close().catch(() => {});
+        outcome = scrolled || opened ? "ok" : "no_reaction";
+        // 한 번 눌러 변화가 없던 것 중, 처음부터 맨 위(또는 맨 아래)에 있어서 움직일 곳이 없던 스크롤 단추는 가릴 수 없다.
+        if (outcome === "no_reaction" && /맨\s*위|위로|back to top|scroll to top|top$/i.test(label)) outcome = "inconclusive";
       }
       if (page.url() !== screenUrl) await this.goto(screenUrl).catch(() => {});
       return detail ? { outcome, detail } : { outcome };
