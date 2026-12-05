@@ -347,12 +347,12 @@ describe("0074 plan_grants 티어 — 실제 SQLite", async () => {
 // ─── D-24 T-4 · T-5 표 수치 · 천장 · 월 창 ─────────────────────────────────────
 
 describe("D-24 T-4·T-5 표 (D-24.4 [PILOT])", () => {
-  it("검수 하루 3/10/50 · 수리 월 3/10/30 · 지시서 하루 2/5/20 · 로그인 뒤 검수는 베이직부터", () => {
+  it("검수 하루 5/10/50([정정 2026-12-05] 무료 3 → 5) · 수리 월 3/10/30 · 지시서 하루 2/5/20 · 로그인 뒤 검수는 베이직부터", () => {
     const pick = (t) => {
       const e = entitlementsFor(t);
       return [e.inspectionsPerDay, e.repairsPerMonth, e.devSpecsPerDay, e.loginBehindInspection];
     };
-    assert.deepEqual(pick("free"), [3, 3, 2, false]);
+    assert.deepEqual(pick("free"), [5, 3, 2, false]);
     assert.deepEqual(pick("basic"), [10, 10, 5, true]);
     assert.deepEqual(pick("pro"), [50, 30, 20, true]);
     assert.deepEqual(pick("staff"), [200, 200, 200, true]);
@@ -360,9 +360,9 @@ describe("D-24 T-4·T-5 표 (D-24.4 [PILOT])", () => {
 
   it("검수 사용자 상한: 티어 수치 · env는 설정됐을 때만 천장 · 티어 없으면 예전 Train W 값", async () => {
     const { inspectionUserDailyLimit } = await import("../dist/workspace/beta-limits.js");
-    assert.equal(inspectionUserDailyLimit({}, "free"), 3);
+    assert.equal(inspectionUserDailyLimit({}, "free"), 5);
     assert.equal(inspectionUserDailyLimit({ BETA_INSPECTION_DAILY_LIMIT: "2" }, "pro"), 2);
-    assert.equal(inspectionUserDailyLimit({ BETA_INSPECTION_DAILY_LIMIT: "99" }, "free"), 3, "env never raises a tier");
+    assert.equal(inspectionUserDailyLimit({ BETA_INSPECTION_DAILY_LIMIT: "99" }, "free"), 5, "env never raises a tier");
     assert.equal(inspectionUserDailyLimit({ BETA_INSPECTION_DAILY_LIMIT: "junk" }, "basic"), 10);
     assert.equal(inspectionUserDailyLimit({}), 10, "no tier → Train W default");
   });

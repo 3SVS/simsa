@@ -81,6 +81,8 @@ export async function driveForm(page, { browser, targetUrl, forbidden, classifyA
   let slotText = null;
   const slots = buttons0.filter((b) => isTimeSlotText(b.text) && !b.disabled);
   if (slots.length) {
+    // 서버에서 그려 보낸 화면은 스크립트가 붙기 전에도 단추가 보인다 — 그때 누른 클릭은 사라진다.
+    await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
     const pick = slots[Math.max(0, slots.length - 2)];
     await page.locator("button, [role=button], input[type=submit]").nth(pick.domIndex).click({ timeout: 6000 }).catch(() => {});
     slotText = pick.text;
@@ -151,7 +153,20 @@ export async function driveForm(page, { browser, targetUrl, forbidden, classifyA
       return n;
     }).catch(() => 0);
     plog(`form:choices picked=${picked}`);
-    if (picked > 0) {
+    // (2026-12-05 프로덕션 s-lovable) 시간 단추를 눌렀는데도 "시간을 골라주세요"로 되돌려졌다 — 화면이 준비되기 전에 누른
+    // 클릭이 먹지 않은 것으로 보인다(로컬에서는 재현되지 않음). 막혔으면 시간을 한 번 더 누르고 다시 낸다.
+    let reslotted = false;
+    if (slotText) {
+      const time = (slotText.match(/\d{1,2}:\d{2}/) ?? [slotText])[0];
+      const now = (await visibleButtons(page)).filter((b) => isTimeSlotText(b.text) && !b.disabled && (b.text.match(/\d{1,2}:\d{2}/) ?? [])[0] === time).pop();
+      if (now) {
+        await page.locator("button, [role=button], input[type=submit]").nth(now.domIndex).click({ timeout: 6000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        reslotted = true;
+        plog(`form:slot again ${now.text}`);
+      }
+    }
+    if (picked > 0 || reslotted) {
       await page.waitForTimeout(400);
       const again = await submitOnce();
       if (!again.skip) res = again;

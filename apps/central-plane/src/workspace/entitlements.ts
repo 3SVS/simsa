@@ -64,7 +64,10 @@ export const ENTITLEMENTS: Readonly<Record<Tier, Entitlements>> = {
     // 공용 와이파이·사무실을 위해 로그인 사용자의 네트워크 몫은 계정 몫보다 크다.
     projectCreatesPerDayPerNetworkAccount: 3,
     councilReview: false,
-    inspectionsPerDay: 3,
+    // [정정 2026-12-05, D-24.4 PILOT] 3 → 5. 무료는 새 앱이 하루 1개라 이 횟수는 사실상 "같은 앱을 고쳐 가며 다시 보는" 횟수다.
+    // 2026-12-04 실측: 첫 확인(보기만) → 동의하고 다시 → 기준 확정 뒤 다시 = 3회로, 한 번 따라가면 그날 몫이 끝났다.
+    // 고친 뒤 재확인이 현장 데이터의 핵심(D12)이라 그 여유를 둔다. 남용은 새 앱 1/일 · 네트워크 30 · 서비스 300이 막는다.
+    inspectionsPerDay: 5,
     repairsPerMonth: 3,
     devSpecsPerDay: 2,
     loginBehindInspection: false,

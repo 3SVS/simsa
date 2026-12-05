@@ -1135,11 +1135,11 @@ function nextUtcMonthIso(now = new Date()) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
 }
 
-test("T-4 무료 사용자의 4번째 검수 → 429 · limit 3 · tier free (한글 사용자·프로젝트)", async () => {
+test("T-4 무료 사용자의 6번째 검수 → 429 · limit 5([정정 2026-12-05] 3 → 5) · tier free (한글 사용자·프로젝트)", async () => {
   const calls = [];
   const db = koDb({ planGrant: null });
   const env = makeEnv({ db, inspector: acceptingNs(calls) });
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 5; i++) {
     const r = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER });
     assert.equal(r.status, 202, `run #${i}`);
     finishAllChecks(db);
@@ -1148,10 +1148,10 @@ test("T-4 무료 사용자의 4번째 검수 → 429 · limit 3 · tier free (�
   assert.equal(r4.status, 429);
   assert.deepEqual(
     { error: r4.json.error, kind: r4.json.kind, limit: r4.json.limit, tier: r4.json.tier, scope: r4.json.scope },
-    { error: "daily_limit_reached", kind: "inspection", limit: 3, tier: "free", scope: "user" },
+    { error: "daily_limit_reached", kind: "inspection", limit: 5, tier: "free", scope: "user" },
   );
   assert.equal(r4.json.period, undefined, "a daily cap carries no period");
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 5);
 });
 
 test("T-4 프로는 하루 50회 · env BETA_INSPECTION_DAILY_LIMIT은 모든 티어의 천장(더 낮은 쪽)", async () => {
