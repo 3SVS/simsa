@@ -78,16 +78,31 @@ export async function driveForm(page, { browser, targetUrl, forbidden, classifyA
   const all = page.locator(FIELD_SELECTOR);
 
   // (1) 시간 단추 — 고를 수 있는 것 중 뒤쪽 하나(이른 시간은 이미 지났거나 남이 잡았을 가능성이 높다).
+  // (2026-12-05 프로덕션 s-lovable, 녹화로 확인) 그 앱은 처음 1초 동안 모든 시간을 "가능"으로 그렸다가 예약 데이터를 받은 뒤
+  // 지난 시간·잡힌 시간을 막는다. 첫 화면의 목록으로 고르면 누르는 순간에는 이미 막힌 시간이다(클릭이 먹지 않았다).
+  // → 화면이 잠잠해진 뒤 목록을 **다시** 읽어 고르고, 누른 것이 실패하면 다른 시간을 고른다.
+  const BUTTONS = "button, [role=button], input[type=submit]";
+  const pickSlot = async (avoid = new Set()) => {
+    const open = (await visibleButtons(page)).filter((b) => isTimeSlotText(b.text) && !b.disabled && !avoid.has(b.text));
+    // 뒤에서 두 번째부터 앞으로 — 맨 끝은 마감 시각이라 못 고르는 앱이 있다.
+    const order = [...open.slice(0, -1).reverse(), ...open.slice(-1)];
+    for (const cand of order.slice(0, 4)) {
+      try {
+        await page.locator(BUTTONS).nth(cand.domIndex).click({ timeout: 3000 });
+        await page.waitForTimeout(400);
+        return cand.text;
+      } catch {
+        plog(`form:slot click failed ${cand.text}`);
+      }
+    }
+    return null;
+  };
   let slotText = null;
-  const slots = buttons0.filter((b) => isTimeSlotText(b.text) && !b.disabled);
-  if (slots.length) {
-    // 서버에서 그려 보낸 화면은 스크립트가 붙기 전에도 단추가 보인다 — 그때 누른 클릭은 사라진다.
+  if (buttons0.some((b) => isTimeSlotText(b.text))) {
     await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
-    const pick = slots[Math.max(0, slots.length - 2)];
-    await page.locator("button, [role=button], input[type=submit]").nth(pick.domIndex).click({ timeout: 6000 }).catch(() => {});
-    slotText = pick.text;
+    await page.waitForTimeout(800);
+    slotText = await pickSlot();
     plog(`form:slot ${slotText}`);
-    await page.waitForTimeout(400);
   }
 
   // (2) 칸 채우기 — 시간 단추를 누른 뒤 칸이 새로 보일 수 있어 다시 읽는다.
@@ -157,13 +172,12 @@ export async function driveForm(page, { browser, targetUrl, forbidden, classifyA
     // 클릭이 먹지 않은 것으로 보인다(로컬에서는 재현되지 않음). 막혔으면 시간을 한 번 더 누르고 다시 낸다.
     let reslotted = false;
     if (slotText) {
-      const time = (slotText.match(/\d{1,2}:\d{2}/) ?? [slotText])[0];
-      const now = (await visibleButtons(page)).filter((b) => isTimeSlotText(b.text) && !b.disabled && (b.text.match(/\d{1,2}:\d{2}/) ?? [])[0] === time).pop();
-      if (now) {
-        await page.locator("button, [role=button], input[type=submit]").nth(now.domIndex).click({ timeout: 6000 }).catch(() => {});
-        await page.waitForTimeout(600);
+      // 같은 시간이 아직 열려 있으면 그것을, 아니면(그새 막혔으면) 다른 시간을 고른다.
+      const again = await pickSlot();
+      if (again) {
+        slotText = again;
         reslotted = true;
-        plog(`form:slot again ${now.text}`);
+        plog(`form:slot again ${again}`);
       }
     }
     if (picked > 0 || reslotted) {

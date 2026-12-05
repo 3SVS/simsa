@@ -455,3 +455,11 @@ describe("2026-12-04 양식 끝까지 채우기 — 판정", () => {
     assert.match(readFileSync(new URL("../inspector-container/Dockerfile", import.meta.url), "utf8"), /COPY apps\/central-plane\/inspector-container\/form-drive\.mjs \.\/form-drive\.mjs/);
   });
 });
+
+describe("2026-12-05 — 호스팅 도구 스크립트 실패는 앱의 실패가 아니다", () => {
+  it("/.netlify/scripts/ 는 잡음으로 거른다 · 앱 자신의 요청은 그대로 센다", () => {
+    assert.equal(R.isNoiseResource("https://dreamy-babka-5f07cd.netlify.app/.netlify/scripts/hud?variant=public"), true);
+    assert.equal(R.isNoiseResource("https://dreamy-babka-5f07cd.netlify.app/api/bookings"), false);
+    assert.equal(R.isNoiseResource("https://dreamy-babka-5f07cd.netlify.app/.netlify/functions/book"), false, "함수는 앱의 백엔드다");
+  });
+});
