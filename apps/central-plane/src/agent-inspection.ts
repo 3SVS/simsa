@@ -272,7 +272,8 @@ export const MOBILE_OVERFLOW_TOLERANCE_PX = 8;
 export interface SweepButton {
   screen: string;
   label: string;
-  outcome: "ok" | "no_reaction" | "error" | "skipped_unsafe";
+  /** inconclusive = 눌러 보지 못했거나(찾지 못함·가려짐), 눌러도 변화가 없는 것이 당연한 경우(빈 양식 제출·이미 선택됨·바깥 링크) — 고장으로 세지 않는다. */
+  outcome: "ok" | "no_reaction" | "error" | "skipped_unsafe" | "inconclusive";
   detail?: string;
 }
 
@@ -857,6 +858,22 @@ export function decideAgentVerdict(input: {
       ? { decision: "Ready", works: true, basis: "all_must_passed_confirmed" }
       : { decision: "Conditionally Ready", works: true, basis: "all_must_passed_inferred" };
   }
+  // (2026-12-05 실앱 7개 실측) 사용자가 확정한 기준이 전부 기준대로였는데도, 보기만 모드라 기본 기준(CORE-1: 핵심 일을 끝까지 해 보기)을
+  // 못 해 봤다는 이유로 문제없는 앱 4개가 전부 "확인 못 했어요"가 됐다. 확인한 것을 확인했다고 말한다 — 단 "작동한다"는 아니다
+  // (works는 null, 문장도 해 보지 않은 것을 밝힌다). 조건은 좁다: 사용자가 확정한 must가 하나 이상이고 전부 pass,
+  // 나머지 must(CORE-1 등)가 못 본 이유는 **동의가 없어 입력을 안 한 것**뿐일 때.
+  const userMust = must.filter((a) => a.id !== CORE_OUTCOME_AC_ID && a.confirmed);
+  const otherMust = must.filter((a) => !userMust.includes(a));
+  if (
+    userMust.length > 0 &&
+    userMust.every((a) => byId.get(a.id)?.status === "pass") &&
+    otherMust.every((a) => {
+      const r = byId.get(a.id);
+      return r?.status === "pass" || (r?.status === "not_verified" && r.reasonCode === "write_not_allowed");
+    })
+  ) {
+    return { decision: "Conditionally Ready", works: null, basis: "confirmed_passed_view_only" };
+  }
   return { decision: "Not Verified", works: null, basis: must.length === 0 ? "no_must_criteria" : "must_not_verified" };
 }
 
@@ -940,6 +957,7 @@ const RSTR = {
       notVerified: (n: number) => `핵심 기준 중 ${n}개를 확인하지 못해 아직 "작동한다"고 말할 수 없어요.`,
       noMust: "꼭 되어야 하는 것으로 체크하신 항목이 없어서, 핵심 기능이 된다·안 된다를 판단하지 않았어요. '맞나요?'에서 꼭 되어야 하는 것에 체크하시면 그 기준으로 판단해 드려요.",
       publicOnly: "로그인 없이 할 수 있는 핵심 일은 실제로 해 봤고 문제를 찾지 못했어요. 로그인 뒤 화면은 확인하지 못했어요 — 시험 계정을 주시면 들어가서 확인해요.",
+      viewOnlyPassed: (n: number) => `확정하신 기준 ${n}개는 모두 기준대로였고 문제를 찾지 못했어요. 다만 입력·제출이 필요한 일은 해 보지 않았어요(시험 데이터 동의 없음) — 그 부분까지 확인한 것은 아니에요.`,
       notExercised: "보이는 것은 기준대로였지만, 핵심 일을 실제로 끝까지 해 보고 결과가 남는지까지는 확인하지 못해 아직 '작동한다'고 말할 수 없어요.",
     },
     acFailWhat: (t: string) => `기준이 지켜지지 않아요: ${t}`,
@@ -985,6 +1003,7 @@ const RSTR = {
       notVerified: (n: number) => `We couldn't verify ${n} core criteria, so we can't say it works yet.`,
       noMust: "You didn't check anything as must-work, so we didn't judge whether the core works or is broken. Check the things that must work in 'Is this right?' and we'll judge against them.",
       publicOnly: "We performed the main job that works without signing in and found no problem. Screens behind sign-in were not checked — give us a test account and we'll check them.",
+      viewOnlyPassed: (n: number) => `All ${n} criteria you confirmed matched and we found no problem. We did not do anything that needs typing or submitting (no test-data consent), so that part is not confirmed.`,
       notExercised: "What's on screen matched, but we couldn't complete the app's main job end to end and confirm the result stays — so we can't say it works yet.",
     },
     acFailWhat: (t: string) => `Criterion not met: ${t}`,
@@ -1130,6 +1149,7 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
     : v.basis === "must_failed" ? s.oneLine.mustFailed(mustFailed)
     : v.basis === "sweep_broken" ? s.oneLine.sweep
     : v.basis === "public_scope_only" ? s.oneLine.publicOnly
+    : v.basis === "confirmed_passed_view_only" ? s.oneLine.viewOnlyPassed(must.filter((r) => r.status === "pass").length)
     : v.decision === "Ready" ? s.oneLine.Ready(must.length)
     : v.decision === "Conditionally Ready" ? s.oneLine["Conditionally Ready"](must.length)
     : v.basis === "no_must_criteria" ? s.oneLine.noMust
@@ -1140,7 +1160,7 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
     ? {
         screensChecked: input.sweep.screens.length,
         screensBroken: br.screens.length,
-        buttonsChecked: input.sweep.buttons.filter((b) => b.outcome !== "skipped_unsafe").length,
+        buttonsChecked: input.sweep.buttons.filter((b) => b.outcome !== "skipped_unsafe" && b.outcome !== "inconclusive").length,
         buttonsNoReaction: br.noReaction.length,
         buttonErrors: br.buttonErrors.length,
         buttonsSkippedUnsafe: input.sweep.buttons.filter((b) => b.outcome === "skipped_unsafe").length,

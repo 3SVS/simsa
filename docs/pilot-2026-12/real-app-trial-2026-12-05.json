@@ -1,0 +1,1302 @@
+{
+ "golf-now": {
+  "decision": "Not Verified",
+  "oneLine": "핵심 기준 중 2개를 확인하지 못해 아직 \"작동한다\"고 말할 수 없어요.",
+  "usd": 0.971,
+  "seconds": 330,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "리포트를 올리려면 로그인이 필요하지만 제공된 테스트 계정이 없어 핵심 일을 끝까지 확인할 수 없습니다.",
+    "evidence": [],
+    "actions": [
+     "\"리포트 작성\" 누르기"
+    ]
+   },
+   {
+    "id": "G1",
+    "status": "pass",
+    "reason": "코스 목록 화면에 총 501개 골프장과 여러 골프장 이름이 보입니다.",
+    "evidence": [
+     "총 501개 골프장"
+    ],
+    "actions": [
+     "\"코스 탐색\" 누르기"
+    ]
+   },
+   {
+    "id": "G2",
+    "status": "pass",
+    "reason": "코스 목록에서 360도CC를 연 뒤, 해당 골프장의 실시간 날씨와 비·바람·습도 상태가 보였습니다.",
+    "evidence": [
+     "7°\n비 · 1분 전 갱신\n바람 0.8m/s\n습도 100%\n비 오는 중"
+    ],
+    "actions": [
+     "\"코스 탐색\" 누르기",
+     "\"360도CC 상세보기\" 누르기"
+    ]
+   },
+   {
+    "id": "G3",
+    "status": "not_verified",
+    "reason": "처음엔 안 되는 것처럼 보였지만 새 브라우저에서 꼼꼼히 다시 해 보니 같은 실패가 나오지 않아 고장으로 치지 않았어요",
+    "reasonCode": "fail_not_reproduced",
+    "evidence": [],
+    "actions": [
+     "\"비 오는 코스\" 누르기",
+     "\"☀️ 지금 좋다!\" 누르기",
+     "\"☔ 비온다!\" 누르기",
+     "\"☀️ 지금 좋다!\" 누르기",
+     "\"☔ 비온다!\" 누르기",
+     "\"☀️ 지금 좋다!\" 누르기",
+     "\"☔ 비온다!\" 누르기",
+     "\"☀️ 지금 좋다!\" 누르기",
+     "\"☔ 비온다!\" 누르기"
+    ]
+   },
+   {
+    "id": "G4",
+    "status": "pass",
+    "reason": "쇼핑 화면이 열렸고 커피 상품권 등 여러 상품이 가격과 함께 보입니다.",
+    "evidence": [
+     "커피 상품권\n4,500P"
+    ],
+    "actions": [
+     "\"포인트샵\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 25,
+   "screensBroken": 0,
+   "buttonsChecked": 60,
+   "buttonsNoReaction": 20,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": true,
+    "buttons": true,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/",
+     "label": "WHY COURSENOW 보기",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/advertise",
+     "label": "배너 광고 홈 광고 캐러셀·코스 상세 노출",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses",
+     "label": "전체",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=rain",
+     "label": "123골프클럽 경기 고양 · 6홀 02-359-0123 리포트 0건 · 5.0 (1개 리뷰)",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "☕ 커피 상품권 4,500P 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "🟢 네이버페이 포인트쿠폰 5,000원 5,000P 인증 회원 전용 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "🟢 네이버페이 포인트쿠폰 10,000원 10,000P 인증 회원 전용 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "🟢 네이버페이 포인트쿠폰 50,000원 50,000P 인증 회원 전용 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "🎫 CJ ONE 포인트 5,000P 5,000P 인증 회원 전용 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/shop",
+     "label": "🎫 CJ ONE 포인트 10,000P 10,000P 인증 회원 전용 로그인 후 교환",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "골프존카운티오라 제주 제주 · 36홀 웹사이트",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "웹사이트",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "그린필드CC 제주 제주 · 18홀",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "꿈드림목장 제주 제주 · 9홀",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "더시에나CC 제주 제주 · 18홀 웹사이트",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "더클래식CC 제주 서귀포 · 18홀 웹사이트",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "라온골프클럽 제주 제주 · 27홀 064-764-0500",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "064-764-0500",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/reports",
+     "label": "리포트 새로고침",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/reports",
+     "label": "검색",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "dae-hwa": {
+  "decision": "Not Verified",
+  "oneLine": "핵심 기준 중 1개를 확인하지 못해 아직 \"작동한다\"고 말할 수 없어요.",
+  "usd": 0.379,
+  "seconds": 131,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"무료로 시작하기 · 60분\" 누르기"
+    ]
+   },
+   {
+    "id": "D1",
+    "status": "pass",
+    "reason": "요금제 화면을 열었고 요금제 이름과 가격이 함께 보입니다.",
+    "evidence": [
+     "5시간권\n49,000원"
+    ],
+    "actions": [
+     "\"요금제\" 누르기"
+    ]
+   },
+   {
+    "id": "D2",
+    "status": "pass",
+    "reason": "‘무료로 시작하기’를 누르자 이메일과 비밀번호를 입력하는 가입 화면이 열렸습니다.",
+    "evidence": [
+     "계정 만들기\n가입하기\n가입하면 무료 60분이 바로 들어옵니다. 카드 등록은 없습니다."
+    ],
+    "actions": [
+     "\"무료로 시작하기\" 누르기"
+    ]
+   },
+   {
+    "id": "D3",
+    "status": "pass",
+    "reason": "사용 안내 화면에서 대면 대화, 온라인 회의, 강연 듣기, 노트의 사용 방법이 단계별로 보입니다.",
+    "evidence": [
+     "「대면 대화」에서 「대화 시작」을 누릅니다."
+    ],
+    "actions": [
+     "\"사용 안내\" 누르기"
+    ]
+   },
+   {
+    "id": "D4",
+    "status": "pass",
+    "reason": "EN을 누른 뒤 첫 화면의 메뉴, 제목, 설명이 영어로 바뀌었습니다.",
+    "evidence": [
+     "No interpreter. Same conversation."
+    ],
+    "actions": [
+     "\"EN\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 25,
+   "screensBroken": 0,
+   "buttonsChecked": 11,
+   "buttonsNoReaction": 4,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 2,
+   "truncated": {
+    "screens": true,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://dae-hwa-web.vercel.app/contact",
+     "label": "문의 보내기",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://dae-hwa-web.vercel.app/login",
+     "label": "Sign in",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://dae-hwa-web.vercel.app/signup?next=/start",
+     "label": "Sign up",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://dae-hwa-web.vercel.app/en/note",
+     "label": "로그인",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "3stripe-platform": {
+  "decision": "Needs Fix",
+  "oneLine": "핵심 기준 2개가 실제로 해 보니 되지 않았어요.",
+  "usd": 1.093,
+  "seconds": 210,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"Book a demo\" 누르기"
+    ]
+   },
+   {
+    "id": "S1",
+    "status": "fail",
+    "reason": "데모 화면을 열었지만 404 오류 페이지만 나오고 데모 내용은 보이지 않습니다.",
+    "evidence": [
+     "404\nLost in orbit.",
+     "404\nLost in orbit.\nThe page you're looking for has drifted out of range. Head back to the event home and we'll get you on track."
+    ],
+    "actions": [
+     "\"Open live demo\" 누르기"
+    ]
+   },
+   {
+    "id": "S2",
+    "status": "pass",
+    "reason": "가격 항목으로 이동하면 행사 규모, 기간, 지역에 따라 문의 후 견적이 정해진다는 가격 정보가 보입니다.",
+    "evidence": [
+     "Hardware bundle pricing depends on event scale, days, and region — quoted on inquiry."
+    ],
+    "actions": [
+     "\"가격\" 누르기",
+     "\"가격\" 누르기",
+     "\"KO\" 누르기",
+     "1000ms 기다리기",
+     "새로고침",
+     "\"FAQ\" 누르기",
+     "\"가격\" 누르기"
+    ]
+   },
+   {
+    "id": "S3",
+    "status": "fail",
+    "reason": "KO를 눌러도 주요 화면 글이 한국어로 바뀌지 않고 영어로 표시됩니다.",
+    "evidence": [
+     "One run. End-to-end. Then again, in one click.",
+     "One run. End-to-end. Then again, in one click."
+    ],
+    "actions": [
+     "\"KO\" 누르기"
+    ]
+   },
+   {
+    "id": "S4",
+    "status": "not_verified",
+    "reason": "두 번 따져 본 판단이 서로 달라서 결과로 치지 않았어요",
+    "reasonCode": "judge_disagreed",
+    "evidence": [],
+    "actions": [
+     "\"Book a demo\" 누르기",
+     "\"Book a demo\" 누르기",
+     "1000ms 기다리기",
+     "\"KO\" 누르기",
+     "\"Book a demo →\" 누르기",
+     "https://3stripe-platform.vercel.app/sell#inquiry 열기",
+     "\"Book a demo\" 누르기",
+     "새로고침",
+     "Tab 키 누르기",
+     "Space 키 누르기",
+     "\"Book a demo\" 누르기"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "code": "ac_broken",
+    "what": "기준이 지켜지지 않아요: 데모 화면이 열리고 데모 내용이 보인다"
+   },
+   {
+    "code": "ac_broken",
+    "what": "기준이 지켜지지 않아요: KO를 누르면 한국어 화면으로 바뀐다"
+   },
+   {
+    "code": "broken_route",
+    "what": "열리지 않거나 오류가 나는 화면이 있어요 (https://3stripe-platform.vercel.app/demo)"
+   }
+  ],
+  "sweep": {
+   "screensChecked": 7,
+   "screensBroken": 1,
+   "buttonsChecked": 20,
+   "buttonsNoReaction": 8,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 4,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 6,
+   "mobileOverflow": [
+    {
+     "url": "https://3stripe-platform.vercel.app/demo/login",
+     "overflowPx": 25
+    }
+   ],
+   "problems": [
+    {
+     "kind": "screen",
+     "where": "https://3stripe-platform.vercel.app/demo",
+     "problem": "http_error",
+     "detail": "HTTP 404"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "Registration + RSVP 3",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "B2B Matching 7",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "Badges + Check-in 5",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "Analytics + Reports 5",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "Same setup, next event 4",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/",
+     "label": "GOVERNMENT · PUBLIC SECTOR Trade-promotion and startup-support agencies",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/demo/login",
+     "label": "매직 링크 받기",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://3stripe-platform.vercel.app/demo/login",
+     "label": "맨 위로",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "applywalmart-before": {
+  "decision": "Not Verified",
+  "oneLine": "핵심 기준 중 1개를 확인하지 못해 아직 \"작동한다\"고 말할 수 없어요.",
+  "usd": 0.318,
+  "seconds": 91,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"신청하기\" 누르기"
+    ]
+   },
+   {
+    "id": "A1",
+    "status": "pass",
+    "reason": "프로세스 화면을 열었고 Online Launch, Performance Review, Store Entry의 3단계와 세부 단계가 보입니다.",
+    "evidence": [
+     "검증된 3-Phase 시스템\n총 34단계의 정밀 실행"
+    ],
+    "actions": [
+     "\"프로세스\" 누르기"
+    ]
+   },
+   {
+    "id": "A2",
+    "status": "pass",
+    "reason": "신청하기를 누르자 회사명, 담당자명, 직책, 이메일을 입력하는 신청 양식이 보였습니다.",
+    "evidence": [
+     "Step 1 / 4\n기업 기본 정보\n담당자 정보를 입력해주세요. 진단 결과를 이메일로 보내드립니다."
+    ],
+    "actions": [
+     "\"신청하기\" 누르기"
+    ]
+   },
+   {
+    "id": "A3",
+    "status": "pass",
+    "reason": "EN을 누른 뒤 제목, 설명, 메뉴 등 화면의 주요 글이 영어로 바뀌었습니다.",
+    "evidence": [
+     "We make Walmart entry happen for Korean brands."
+    ],
+    "actions": [
+     "\"EN\" 누르기"
+    ]
+   },
+   {
+    "id": "A4",
+    "status": "pass",
+    "reason": "로그인을 누르자 로그인 화면이 열렸습니다.",
+    "evidence": [
+     "Walmart Entry Program 관리 시스템에 접속합니다."
+    ],
+    "actions": [
+     "\"로그인\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 4,
+   "screensBroken": 0,
+   "buttonsChecked": 6,
+   "buttonsNoReaction": 5,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 4,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/",
+     "label": "KO",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/process",
+     "label": "01 PHASE Online Launch 4-8주 Walmart.com 마켓플레이스에 제품을 등록하고 온라인 판매를 시작합니다. 30일간 실제 ",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/process",
+     "label": "02 PHASE Performance Review 4-8주 실제 Walmart 온라인 마켓에서 제품을 판매하면서 미국 시장에 맞는 다양한 마케팅",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/process",
+     "label": "03 PHASE Store Entry 4-8주 Phase 2에서 수집한 데이터를 기반으로 Walmart Buyer의 최종 검토를 거쳐, 실제 T",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/login",
+     "label": "Sign In",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "xdigital-before": {
+  "decision": "Not Verified",
+  "oneLine": "핵심 기준 중 1개를 확인하지 못해 아직 \"작동한다\"고 말할 수 없어요.",
+  "usd": 0.372,
+  "seconds": 181,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"RSVP\" 누르기"
+    ]
+   },
+   {
+    "id": "X1",
+    "status": "pass",
+    "reason": "참가 기업 화면을 열었고 기업 7곳의 목록이 실제로 보입니다.",
+    "evidence": [
+     "7 of 7 companies"
+    ],
+    "actions": [
+     "\"Companies\" 누르기"
+    ]
+   },
+   {
+    "id": "X2",
+    "status": "pass",
+    "reason": "기업 목록에서 3R Innovation Inc.를 열었고, 해당 기업의 소개와 솔루션 상세 설명이 보였습니다.",
+    "evidence": [
+     "3R builds explainable AI proctoring for digital exams, paper-based exams, and homework."
+    ],
+    "actions": [
+     "\"3R Innovation Inc. 3R Innovation Inc.\" 누르기"
+    ]
+   },
+   {
+    "id": "X3",
+    "status": "pass",
+    "reason": "일정 화면에 날짜와 여러 세션의 시간 및 일정이 실제로 보입니다.",
+    "evidence": [
+     "DAY 1\nMon, Sep 14\nOPEN INNOVATION DAY\n1:1 collaboration rounds between partner companies and participating companies for Open Innovation\nCollapse −\n12:00\n12:05\nKEYNOTE\nOpening · Day 1 — Open Innovation Day"
+    ],
+    "actions": [
+     "\"Agenda\" 누르기",
+     "\"Expand+\" 누르기"
+    ]
+   },
+   {
+    "id": "X4",
+    "status": "pass",
+    "reason": "KO를 누르자 화면의 주요 안내 문구가 한국어로 바뀌었습니다.",
+    "evidence": [
+     "엄선된 한국 디지털 기업과 글로벌 바이어·파트너·투자자를 잇는 비즈니스 매칭 행사."
+    ],
+    "actions": [
+     "\"KO\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 18,
+   "screensBroken": 0,
+   "buttonsChecked": 20,
+   "buttonsNoReaction": 7,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia",
+     "label": "EN",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia",
+     "label": "Expand+",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia",
+     "label": "Back to top",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/companies",
+     "label": "추천순",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/companies",
+     "label": "Bookmark",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/login",
+     "label": "매직 링크 받기",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/companies/3r-innovation",
+     "label": "LinkedIn",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "ict-summit": {
+  "decision": "Not Verified",
+  "oneLine": "핵심 기준 중 3개를 확인하지 못해 아직 \"작동한다\"고 말할 수 없어요.",
+  "usd": 0.509,
+  "seconds": 178,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"RSVP\" 누르기"
+    ]
+   },
+   {
+    "id": "I1",
+    "status": "not_verified",
+    "reason": "두 번 따져 본 판단이 서로 달라서 결과로 치지 않았어요",
+    "reasonCode": "judge_disagreed",
+    "evidence": [],
+    "actions": [
+     "\"Company\" 누르기",
+     "뒤로 가기",
+     "\"Company\" 누르기"
+    ]
+   },
+   {
+    "id": "I2",
+    "status": "pass",
+    "reason": "기업 목록에서 ND Market을 열자 회사가 하는 일을 설명하는 소개가 보였습니다.",
+    "evidence": [
+     "A B2B commerce platform that digitises how Korea’s traditional wholesale markets — Namdaemun and Dongdaemun — actually trade, connecting fashion wholesalers with retail sellers."
+    ],
+    "actions": [
+     "\"ND Market ND Market Digital wholesale commerce platform B2B Commerce Wholesale Distribution Fulfilment AI\" 누르기"
+    ]
+   },
+   {
+    "id": "I3",
+    "status": "pass",
+    "reason": "일정 화면에 날짜와 여러 세션의 시간 및 제목이 실제로 보입니다.",
+    "evidence": [
+     "DAY 1\nWednesday, September 9\nDAY 2\nThursday, September 10\n10:00\n– 12:00\nPANEL\nGovernment Agency Roundtable"
+    ],
+    "actions": [
+     "\"Agenda\" 누르기"
+    ]
+   },
+   {
+    "id": "I4",
+    "status": "not_verified",
+    "reason": "처음엔 안 되는 것처럼 보였지만 새 브라우저에서 꼼꼼히 다시 해 보니 같은 실패가 나오지 않아 고장으로 치지 않았어요",
+    "reasonCode": "fail_not_reproduced",
+    "evidence": [],
+    "actions": [
+     "\"KO\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 14,
+   "screensBroken": 0,
+   "buttonsChecked": 18,
+   "buttonsNoReaction": 8,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines",
+     "overflowPx": 40
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/companies",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/venue",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/agenda",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/login",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/rsvp",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/companies/nd-market",
+     "overflowPx": 27
+    },
+    {
+     "url": "https://ict-business-summit-z34h.vercel.app/philippines/companies/treasurer",
+     "overflowPx": 27
+    }
+   ],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines",
+     "label": "EN",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines",
+     "label": "KO",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines",
+     "label": "Back to top",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines/companies",
+     "label": "추천순",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines/companies",
+     "label": "Bookmark",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines/agenda",
+     "label": "DAY 1 9월 9일 수요일",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines/agenda",
+     "label": "DAY 2 9월 10일 목요일",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://ict-business-summit-z34h.vercel.app/philippines/login",
+     "label": "매직 링크 받기",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "applywalmart": {
+  "decision": "Conditionally Ready",
+  "oneLine": "확정하신 기준 4개는 모두 기준대로였고 문제를 찾지 못했어요. 다만 입력·제출이 필요한 일은 해 보지 않았어요(시험 데이터 동의 없음) — 그 부분까지 확인한 것은 아니에요.",
+  "usd": 0.314,
+  "seconds": 85,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"신청하기\" 누르기"
+    ]
+   },
+   {
+    "id": "A1",
+    "status": "pass",
+    "reason": "프로세스 화면을 열었고 입점 진행 단계인 01 Online Launch, 02 Performance Review, 03 Store Entry와 세부 단계가 보입니다.",
+    "evidence": [
+     "검증된 3-Phase 시스템\n총 34단계의 정밀 실행"
+    ],
+    "actions": [
+     "\"프로세스\" 누르기"
+    ]
+   },
+   {
+    "id": "A2",
+    "status": "pass",
+    "reason": "신청하기를 누르자 신청 양식의 1단계인 기업 기본 정보 화면이 보였습니다.",
+    "evidence": [
+     "Step 1 / 4\n기업 기본 정보"
+    ],
+    "actions": [
+     "\"신청하기\" 누르기"
+    ]
+   },
+   {
+    "id": "A3",
+    "status": "pass",
+    "reason": "EN을 누른 뒤 제목, 설명, 메뉴 등 화면 글이 영어로 바뀌었습니다.",
+    "evidence": [
+     "We make Walmart entry happen for Korean brands."
+    ],
+    "actions": [
+     "\"EN\" 누르기"
+    ]
+   },
+   {
+    "id": "A4",
+    "status": "pass",
+    "reason": "로그인을 누르자 로그인 화면이 열렸고 이메일과 비밀번호 입력란이 보였습니다.",
+    "evidence": [
+     "Walmart Entry Program 관리 시스템에 접속합니다."
+    ],
+    "actions": [
+     "\"로그인\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 4,
+   "screensBroken": 0,
+   "buttonsChecked": 2,
+   "buttonsNoReaction": 1,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 4,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://applywalmart-v2.vercel.app/",
+     "label": "KO",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "xdigital": {
+  "decision": "Conditionally Ready",
+  "oneLine": "확정하신 기준 4개는 모두 기준대로였고 문제를 찾지 못했어요. 다만 입력·제출이 필요한 일은 해 보지 않았어요(시험 데이터 동의 없음) — 그 부분까지 확인한 것은 아니에요.",
+  "usd": 0.367,
+  "seconds": 180,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"RSVP\" 누르기"
+    ]
+   },
+   {
+    "id": "X1",
+    "status": "pass",
+    "reason": "참가 기업 화면을 열었고 7개 기업 목록이 표시되었습니다.",
+    "evidence": [
+     "7 of 7 companies"
+    ],
+    "actions": [
+     "\"Companies\" 누르기"
+    ]
+   },
+   {
+    "id": "X2",
+    "status": "pass",
+    "reason": "기업 목록에서 3R Innovation Inc.를 열었고, 해당 기업의 소개와 상세 설명이 보였습니다.",
+    "evidence": [
+     "3R builds explainable AI proctoring for digital exams, paper-based exams, and homework."
+    ],
+    "actions": [
+     "\"3R Innovation Inc. 3R Innovation Inc.\" 누르기"
+    ]
+   },
+   {
+    "id": "X3",
+    "status": "pass",
+    "reason": "일정 화면에 날짜와 여러 세션의 시간 및 일정이 실제로 보입니다.",
+    "evidence": [
+     "DAY 1\nMon, Sep 14\nOPEN INNOVATION DAY\n1:1 collaboration rounds between partner companies and participating companies for Open Innovation\nCollapse −\n12:00\n12:05\nKEYNOTE\nOpening · Day 1 — Open Innovation Day"
+    ],
+    "actions": [
+     "\"Agenda\" 누르기",
+     "\"Expand+\" 누르기"
+    ]
+   },
+   {
+    "id": "X4",
+    "status": "pass",
+    "reason": "KO를 누른 뒤 메뉴와 주요 안내 문구가 한국어로 표시되었습니다.",
+    "evidence": [
+     "대한민국 디지털의 궤도, 세계와 만나다"
+    ],
+    "actions": [
+     "\"KO\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 18,
+   "screensBroken": 0,
+   "buttonsChecked": 16,
+   "buttonsNoReaction": 3,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 0,
+   "truncated": {
+    "screens": false,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia",
+     "label": "EN",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/companies",
+     "label": "추천순",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://xdigital-platform.vercel.app/malaysia/companies",
+     "label": "Bookmark",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ },
+ "tribo-admin": {
+  "decision": "Needs Fix",
+  "oneLine": "핵심 기준 1개가 실제로 해 보니 되지 않았어요.",
+  "usd": 0.516,
+  "seconds": 287,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": []
+   },
+   {
+    "id": "T1",
+    "status": "fail",
+    "reason": "현재는 2026년 12월인데 대시보드가 2026년 6월 현황을 표시하여 이번 달 매출과 주문 수로 볼 수 없습니다.",
+    "evidence": [
+     "June 2026 현황",
+     "June 2026 현황"
+    ]
+   },
+   {
+    "id": "T2",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"주문\" 누르기"
+    ]
+   },
+   {
+    "id": "T3",
+    "status": "not_verified",
+    "reason": "상품 목록과 이름·가격·이미지는 보이지만, 상품을 여러 번 눌러도 상세 화면이 열리지 않아 상품을 연 뒤의 결과는 확인하지 못했습니다.",
+    "evidence": [],
+    "actions": [
+     "\"상품\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기",
+     "\"Kill Cover Mesh Glow Cushion\" 누르기"
+    ]
+   },
+   {
+    "id": "T4",
+    "status": "pass",
+    "reason": "캠페인 목록에서 진행 중인 'K-Beauty Glow Essentials' 캠페인과 연결된 상품 3개가 함께 보입니다.",
+    "evidence": [
+     "3 개 상품 4월 9일 – 4월 17일 Advanced Snail 96 Mucin Power Essence 40% Relief Sun: Rice + Probiotics SPF50+ 39% Lip Sleeping Mask - Berry 32%"
+    ],
+    "actions": [
+     "\"캠페인\" 누르기",
+     "\"진행중\" 누르기"
+    ]
+   },
+   {
+    "id": "T5",
+    "status": "pass",
+    "reason": "문의 목록에서 신규 상태의 문의를 열었을 때 고객 문의 내용을 볼 수 있었습니다.",
+    "evidence": [
+     "Can I use the COSRX essence and the Beauty of Joseon sunscreen together for a morning routine?"
+    ],
+    "actions": [
+     "\"문의\" 누르기",
+     "\"Product Question\" 누르기"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "code": "ac_broken",
+    "what": "기준이 지켜지지 않아요: 대시보드에 이번 달 매출과 주문 수가 보인다"
+   },
+   {
+    "code": "page_error_on_screen",
+    "what": "화면은 열리지만 내부 오류가 나는 화면이 9개 있어요"
+   }
+  ],
+  "sweep": {
+   "screensChecked": 25,
+   "screensBroken": 0,
+   "buttonsChecked": 41,
+   "buttonsNoReaction": 14,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 6,
+   "truncated": {
+    "screens": true,
+    "buttons": false,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj2l4ee9b5i9u",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment f"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bxjj147aa",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment f"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bth21jvtc",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bpfmroe5w",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bcwkaidyt",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bla6fwptg",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07bh3lqxf52",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj2l4iot5zocd",
+     "problem": "script_error",
+     "detail": "3 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "screen",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/inquiry",
+     "problem": "script_error",
+     "detail": "2 uncaught error(s): Uncaught TypeError: Cannot read properties of null (reading 'parentNode')"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/admin/campaigns",
+     "label": "새 캠페인",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/admin/campaigns",
+     "label": "전체",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/admin/campaigns",
+     "label": "리포트",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/admin/campaigns",
+     "label": "QR",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise",
+     "label": "All",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise",
+     "label": "Allantoin",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/coral-celine",
+     "label": "Low Molecule HA",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/coral-celine",
+     "label": "Panthenol",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/coral-celine",
+     "label": "Dokdo Water",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/coral-celine",
+     "label": "Close cart",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/coral-celine",
+     "label": "Open cart",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07b8giqf11w",
+     "label": "✏️ Write a Review",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj07b8giqf11w",
+     "label": "Add",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://tribo-store.vercel.app/s/dewy-denise/product/cmnj2l4ee9b5i9u",
+     "label": "1",
+     "problem": "no_reaction"
+    }
+   ]
+  }
+ }
+}

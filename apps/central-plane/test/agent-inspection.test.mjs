@@ -418,3 +418,25 @@ describe("2026-10-19 given 셋업 — 순수 함수(옛 코드에는 없다)", (
     assert.match(lines[1], /Known path to the booking form.*이름 입력 → 예약하기 클릭/);
   });
 });
+
+describe("2026-12-05 실앱 실측 — 보기만 모드에서 확정 기준이 전부 통과하면 '확인 못 했어요'가 아니다", () => {
+  const acs = [ac("CORE-1"), ac("T1"), ac("T2")];
+  const res = (id, status, reasonCode) => ({ id, status, reason: "r", evidence: [], steps: 1, ...(reasonCode ? { reasonCode } : {}) });
+  it("확정 기준 전부 pass + CORE-1은 동의 없어 못 봄 → 문제를 찾지 못했어요(works는 null)", () => {
+    const v = P.decideAgentVerdict({ acs, results: [res("CORE-1", "not_verified", "write_not_allowed"), res("T1", "pass"), res("T2", "pass")] });
+    assert.deepEqual([v.decision, v.works, v.basis], ["Conditionally Ready", null, "confirmed_passed_view_only"]);
+  });
+  it("확정 기준 하나라도 못 봤거나, CORE-1을 다른 이유로 못 봤으면 종전대로 확인 못 함", () => {
+    assert.equal(P.decideAgentVerdict({ acs, results: [res("CORE-1", "not_verified", "write_not_allowed"), res("T1", "pass"), res("T2", "not_verified")] }).decision, "Not Verified");
+    assert.equal(P.decideAgentVerdict({ acs, results: [res("CORE-1", "not_verified", "login_required"), res("T1", "pass"), res("T2", "pass")] }).decision, "Not Verified");
+  });
+  it("실패가 있으면 여전히 고쳐야 해요 · 확정 기준이 없으면(기본 기준뿐) 긍정하지 않는다", () => {
+    assert.equal(P.decideAgentVerdict({ acs, results: [res("CORE-1", "not_verified", "write_not_allowed"), res("T1", "fail"), res("T2", "pass")] }).decision, "Needs Fix");
+    assert.equal(P.decideAgentVerdict({ acs: [ac("CORE-1")], results: [res("CORE-1", "not_verified", "write_not_allowed")] }).decision, "Not Verified");
+  });
+  it("판단할 수 없는 버튼(inconclusive)은 고장 목록에 없다", () => {
+    const sweep = { screens: [], buttons: [{ screen: "u", label: "Sign in", outcome: "inconclusive", detail: "empty_form_submit" }, { screen: "u", label: "죽은 버튼", outcome: "no_reaction" }], truncated: { screens: false, buttons: false, time: false } };
+    const br = P.sweepBreakage(sweep);
+    assert.deepEqual(br.noReaction.map((b) => b.label), ["죽은 버튼"]);
+  });
+});
