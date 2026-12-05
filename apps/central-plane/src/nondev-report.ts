@@ -253,7 +253,9 @@ const NOISE_HOSTS =
  * "작동 안 해요" on exactly this. Narrow class only: the `_rsc` marker.
  * A Potemkin backend call carries no `_rsc` and is still caught.
  */
-const NOISE_PATHS = /[?&]_rsc=/i;
+// (2026-12-05) `/.netlify/scripts/…`은 Netlify가 미리보기·배포 화면에 끼워 넣는 도구 스크립트다(앱의 것이 아니다).
+// s-claude 로컬 실행에서 이 요청 하나가 실패해 "데이터 요청 실패 → 작동 안 해요"의 근거로 실렸다.
+const NOISE_PATHS = /[?&]_rsc=|\/\.netlify\/scripts\//i;
 
 /** True when `url` is a known analytics/ads/fonts/telemetry host, or a
  *  framework prefetch request (i.e. noise). */
