@@ -225,6 +225,19 @@ describe("화면·버튼 점검 — 상한과 안전", () => {
     assert.equal(P.classifyScreen({ status: 200, bodyText: "", newCrashes: 0 }).problem, "blank");
     assert.equal(P.classifyScreen({ status: 200, bodyText: "Application error: a client-side exception", newCrashes: 0 }).problem, "error_text");
     assert.equal(P.classifyScreen({ status: 200, bodyText: "예약", newCrashes: 1 }).problem, "crash");
+    // (2026-12-05 Tribo) 내용이 보이는 화면의 스크립트 오류는 "열리지 않는 화면"이 아니다 — ok는 true, 오류는 따로 적는다.
+    const page = "TORRIDEN Dive-In Low Molecule Hyaluronic Acid Serum Authentic K-Beauty ₱1,099 Quantity: 1 Add to Cart Buy Now Description A lightweight serum";
+    const se = P.classifyScreen({ status: 200, bodyText: page, newCrashes: 3, errorSample: "Uncaught Error: Minified React error #418" });
+    assert.deepEqual([se.ok, se.problem], [true, "script_error"]);
+    assert.match(se.detail, /3 uncaught error\(s\): Uncaught Error: Minified React error #418/);
+    assert.equal(P.classifyScreen({ status: 200, bodyText: "Application error: a client-side exception " + page, newCrashes: 2 }).problem, "error_text", "오류 문구가 보이면 여전히 고장 화면");
+    const sweep = { screens: [{ url: "https://x/p/1", status: 200, ...se }, { url: "https://x/p/2", status: 200, ...se }, { url: "https://x/ok", status: 200, ok: true }], buttons: [], truncated: { screens: false, buttons: false, time: false } };
+    const br = P.sweepBreakage(sweep);
+    assert.equal(br.screens.length, 0, "판정을 뒤집는 목록에는 없다");
+    assert.equal(br.scriptErrors.length, 2);
+    assert.notEqual(P.decideAgentVerdict({ acs: [], results: [], sweep }).basis, "sweep_broken", "스크립트 오류만으로 '작동 안 해요'가 되지 않는다");
+    const crashed = { ...sweep, screens: [{ url: "https://x/dead", status: 200, ok: false, problem: "crash" }] };
+    assert.equal(P.decideAgentVerdict({ acs: [], results: [], sweep: crashed }).basis, "sweep_broken", "내용이 없는 크래시는 그대로 고장");
   });
 });
 

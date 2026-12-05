@@ -518,7 +518,7 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
     async login({ username, password, loginUrl }) {
       try {
         if (loginUrl) await this.goto(loginUrl);
-        // (2026-12-07 Tribo 실측) 서버에서 그려 보낸 로그인 화면은 스크립트가 붙기 전에도 칸이 보인다 — 그때 넣고 누르면
+        // (2026-12-05 Tribo 실측) 서버에서 그려 보낸 로그인 화면은 스크립트가 붙기 전에도 칸이 보인다 — 그때 넣고 누르면
         // 아무 일도 일어나지 않는다(로그인 주소에 그대로 남아 "로그인 실패"가 됐다). 화면이 잠잠해진 뒤에 넣는다.
         await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
         let pass = page.locator("input[type=password]").first();
@@ -543,7 +543,7 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
         if ((await submit.count()) > 0) await submit.click().catch(() => pass.press("Enter"));
         else await pass.press("Enter");
         await page.waitForLoadState("domcontentloaded", { timeout: 8000 }).catch(() => {});
-        // (2026-12-07 Tribo 실측) 로그인에 2~4초가 걸렸는데 2초만 기다려 맞는 계정을 "로그인 실패"로 냈다.
+        // (2026-12-05 Tribo 실측) 로그인에 2~4초가 걸렸는데 2초만 기다려 맞는 계정을 "로그인 실패"로 냈다.
         // 최대 12초까지, 로그인 칸이 사라지거나 주소가 바뀌거나 오류 문구가 뜰 때까지 본다.
         const ERROR_RE = /(잘못|일치하지|올바르지|invalid|incorrect|wrong password|failed)/i;
         const until = Date.now() + 12_000;
