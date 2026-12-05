@@ -440,3 +440,34 @@ describe("2026-12-05 실앱 실측 — 보기만 모드에서 확정 기준이 �
     assert.deepEqual(br.noReaction.map((b) => b.label), ["죽은 버튼"]);
   });
 });
+
+describe("2026-12-05 코스나우 실측 — 보기만 모드로 로그인하면 화면 점검이 단추를 누르지 않는다", async () => {
+  const { runSweep } = await import("../inspector-container/agent-run.mjs");
+  const fake = (pressed) => ({
+    crashCount: () => 0,
+    goto: async () => ({ status: 200 }),
+    bodyText: async () => "리포트 목록 " + "내용 ".repeat(60),
+    observe: async () => ({ consoleErrors: [] }),
+    links: async () => [],
+    buttons: async () => ["도움돼요", "즐겨찾기 추가"],
+    probeButton: async (label) => { pressed.push(label); return { outcome: "ok" }; },
+  });
+  it("maxButtons 0 → 화면은 열어 보고 단추는 하나도 누르지 않는다(잘림 표시도 없다)", async () => {
+    const pressed = [];
+    const r = await runSweep({ driver: fake(pressed), pure: P, startUrl: "https://x.example/", until: Date.now() + 5000, shot: async () => null, maxScreens: 3, maxButtons: 0 });
+    assert.equal(r.screens.length, 1);
+    assert.deepEqual(pressed, []);
+    assert.equal(r.truncated.buttons, false);
+  });
+  it("대조: 한도가 있으면 누른다", async () => {
+    const pressed = [];
+    await runSweep({ driver: fake(pressed), pure: P, startUrl: "https://x.example/", until: Date.now() + 5000, shot: async () => null, maxScreens: 3, maxButtons: 5 });
+    assert.equal(pressed.length > 0, true);
+  });
+  it("러너 배선: 보기만 + 로그인(L1 아님)일 때 한도를 0으로 넘긴다", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../inspector-container/agent-run.mjs", import.meta.url), "utf8");
+    assert.match(src, /const viewOnlyLoggedIn = o\.readOnly === true && loginDepth !== "L1";/);
+    assert.match(src, /maxButtons: viewOnlyLoggedIn \? 0 : /);
+  });
+});

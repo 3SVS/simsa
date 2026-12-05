@@ -212,7 +212,12 @@ export async function runAgentInspection(o) {
 
       // 4) 화면·버튼 점검
       const sweepBudget = Math.min(SWEEP_MAX_MS, Number.isFinite(timeLeft()) ? timeLeft() * SWEEP_TIME_SHARE : SWEEP_MAX_MS);
-      sweep = await runSweep({ driver, pure, startUrl: o.targetUrl, until: Date.now() + sweepBudget, shot, plog, maxScreens: caps.maxScreens, maxButtons: Math.min(pure.SWEEP_MAX_BUTTONS, caps.maxScreens * 6) });
+      // (2026-12-05 코스나우 실측) "보기만"으로 로그인해 돌렸는데 화면 점검이 "도움돼요"와 "즐겨찾기 추가"를 눌렀다 — 실제 사용자
+      // 한 명에게 3포인트와 알림이 갔다. 로그인한 상태의 단추는 눌렀을 때 남의 기록을 바꿀 수 있다(좋아요·팔로우·신청…).
+      // 보기만 모드로 로그인했으면 화면은 열어 보되 단추는 누르지 않는다. 로그인하지 않은 보기만 모드는 종전대로.
+      const viewOnlyLoggedIn = o.readOnly === true && loginDepth !== "L1";
+      if (viewOnlyLoggedIn) plog("sweep:view-only + logged in → buttons not pressed");
+      sweep = await runSweep({ driver, pure, startUrl: o.targetUrl, until: Date.now() + sweepBudget, shot, plog, maxScreens: caps.maxScreens, maxButtons: viewOnlyLoggedIn ? 0 : Math.min(pure.SWEEP_MAX_BUTTONS, caps.maxScreens * 6) });
       plog(`sweep screens=${sweep.screens.length} buttons=${sweep.buttons.length}`);
       syncProgress();
 
@@ -960,7 +965,7 @@ export async function runSweep({ driver, pure, startUrl, until, shot, plog = () 
     screens.push(entry);
     enqueue(await driver.links());
     if (!cls.ok || clicks >= maxButtons) {
-      if (clicks >= maxButtons) truncated.buttons = true;
+      if (clicks >= maxButtons && maxButtons > 0) truncated.buttons = true;
       continue;
     }
     const sel = pure.selectSweepButtons(await driver.buttons(), { alreadyClicked: clicked, remaining: maxButtons - clicks, isSafeText });

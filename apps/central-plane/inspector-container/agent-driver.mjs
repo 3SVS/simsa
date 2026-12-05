@@ -523,6 +523,16 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
         await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
         let pass = page.locator("input[type=password]").first();
         if ((await pass.count()) === 0) {
+          // (2026-12-05 코스나우 실측) 소셜 로그인 단추들 사이에 "이메일로 로그인"이 따로 있고, 그것을 눌러야 비밀번호 칸이 나온다.
+          // 종전엔 "로그인"이라는 글자만 찾아 엉뚱한 것을 누르거나 못 찾아 맞는 계정이 "로그인 실패"가 됐다. 이메일 입구를 먼저 찾는다.
+          const emailEntry = page.getByText(/이메일(로|으로)?\s*(로그인|계속|시작)|이메일\s*로그인|(sign|log)\s*in with e-?mail|continue with e-?mail|use e-?mail/i).first();
+          if ((await emailEntry.count()) > 0) {
+            await emailEntry.click({ timeout: 5000 }).catch(() => {});
+            await page.waitForTimeout(1200);
+            pass = page.locator("input[type=password]").first();
+          }
+        }
+        if ((await pass.count()) === 0) {
           const entry = await locateByName(locale === "en" ? "Log in" : "로그인");
           if (entry) {
             await entry.click().catch(() => {});
