@@ -261,6 +261,16 @@ const NOISE_PATHS = /[?&]_rsc=|\/\.netlify\/scripts\//i;
 
 /** True when `url` is a known analytics/ads/fonts/telemetry host, or a
  *  framework prefetch request (i.e. noise). */
+/**
+ * 화면을 떠나거나 다시 열면서 **취소된** 요청인가. 고장이 아니다 — 보내던 쪽(브라우저)이 그만둔 것이다.
+ * (2026-12-06 프로덕션 s-lovable) 예약이 끝까지 된 정상 앱이 "작동 안 해요"가 됐다: 양식 확인 뒤 러너가 화면을 다시 여는 순간
+ * 앱의 추적 요청(POST …/trackevents)이 취소됐고(net::ERR_ABORTED), 그것이 "데이터 요청 실패"로 세어졌다.
+ * agent 드라이버는 처음부터 걸러 왔고 기본 검사 러너만 빠져 있었다.
+ */
+export function isAbortedRequest(errorText: string | null | undefined): boolean {
+  return /ERR_ABORTED|NS_BINDING_ABORTED|NS_ERROR_ABORT/i.test(errorText ?? "");
+}
+
 export function isNoiseResource(url: string | null | undefined): boolean {
   if (!url) return false;
   if (NOISE_PATHS.test(url)) return true;
