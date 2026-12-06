@@ -472,5 +472,7 @@ describe("2026-12-06 프로덕션 s-lovable — 화면 이동으로 취소된 �
   it("러너 배선: 두 곳의 requestfailed 모두 취소를 거른다", () => {
     const src = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
     assert.equal((src.match(/isAbortedRequest\(r\.failure\(\)\?\.errorText\)/g) ?? []).length, 2);
+    // 같은 오류 이름이 404로 답한 스크립트·스타일에도 붙는다(p-gemini2) — 응답이 400 이상이면 여전히 센다.
+    assert.equal((src.match(/resp && resp\.status\(\) >= 400/g) ?? []).length, 2);
   });
 });
