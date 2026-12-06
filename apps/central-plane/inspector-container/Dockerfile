@@ -56,6 +56,8 @@ RUN npx tsc src/visual-flow-plan.ts src/nondev-report.ts src/signup-plan.ts src/
 
 # Runner scripts (plain .mjs — no TS build step for the runtime shell).
 COPY apps/central-plane/inspector-container/server.mjs ./server.mjs
+# 2026-12-06: 실행 중인 코드의 지문(검수 기록에 남는다).
+COPY apps/central-plane/inspector-container/build-fingerprint.mjs ./build-fingerprint.mjs
 COPY apps/central-plane/inspector-container/inspector-run.mjs ./inspector-run.mjs
 COPY apps/central-plane/inspector-container/safety.mjs ./safety.mjs
 # 일회용 계정으로 로그인 뒤까지 들어가는 실행 모듈(판단은 dist/signup-plan.js에 있다).
