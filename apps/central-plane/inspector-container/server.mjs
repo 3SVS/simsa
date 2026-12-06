@@ -20,7 +20,17 @@ import { promises as fs } from "node:fs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { containerFingerprint } from "./build-fingerprint.mjs";
+
 const PORT = Number(process.env.PORT ?? 8080);
+/** 이 컨테이너가 돌리는 코드의 지문 — 검수 기록(report.runner.build)에 남긴다. 계산 실패는 검수를 막지 않는다. */
+const RUNNER_BUILD = (() => {
+  try {
+    return containerFingerprint(path.dirname(new URL(import.meta.url).pathname));
+  } catch {
+    return "unknown";
+  }
+})();
 const WORK_ROOT = process.env.WORK_ROOT ?? "/var/lib/simsa";
 /** Hard safety rail: kills a truly hung Chromium (last resort). */
 const INSPECTION_TIMEOUT_MS = 4 * 60 * 1000;
@@ -313,6 +323,8 @@ async function runJob(payload) {
       const extra = payload.serverNotes.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 400).slice(0, 5);
       if (extra.length) result.report.notes = [...extra, ...(Array.isArray(result.report.notes) ? result.report.notes : [])];
     }
+    // 어느 코드가 이 검수를 처리했는지 남긴다(배포 직후 옛 컨테이너가 받았는지 가리려고 — build-fingerprint.mjs 머리말).
+    if (result.report && typeof result.report === "object") result.report.runner = { build: RUNNER_BUILD };
     await postJson(callbackUrl, callbackToken, {
       runId,
       ok: true,

@@ -476,3 +476,27 @@ describe("2026-12-06 프로덕션 s-lovable — 화면 이동으로 취소된 �
     assert.equal((src.match(/resp && resp\.status\(\) >= 400/g) ?? []).length, 2);
   });
 });
+
+describe("2026-12-06 — 검수 기록에 실행 코드의 지문을 남긴다", async () => {
+  const B = await import("../inspector-container/build-fingerprint.mjs");
+  const { existsSync } = await import("node:fs");
+  const cp = new URL("..", import.meta.url).pathname;
+  it("지문은 12자 · 내용이 바뀌면 달라지고 · 순서에는 흔들리지 않는다", () => {
+    const a = B.fingerprintOf([{ name: "a.mjs", bytes: Buffer.from("1") }, { name: "b.ts", bytes: Buffer.from("2") }]);
+    assert.match(a, /^[0-9a-f]{12}$/);
+    assert.equal(B.fingerprintOf([{ name: "b.ts", bytes: Buffer.from("2") }, { name: "a.mjs", bytes: Buffer.from("1") }]), a);
+    assert.notEqual(B.fingerprintOf([{ name: "a.mjs", bytes: Buffer.from("1!") }, { name: "b.ts", bytes: Buffer.from("2") }]), a);
+  });
+  it("저장소 지문: Dockerfile이 복사하는 파일을 모두 읽는다(없는 파일이면 던진다)", () => {
+    assert.match(B.repoFingerprint(cp), /^[0-9a-f]{12}$/);
+  });
+  it("이미지에 지문 모듈이 들어가고 · 서버가 리포트에 싣는다 · 러너 스크립트는 전부 Dockerfile에 있다", () => {
+    const docker = readFileSync(new URL("../inspector-container/Dockerfile", import.meta.url), "utf8");
+    assert.match(docker, /COPY apps\/central-plane\/inspector-container\/build-fingerprint\.mjs \.\/build-fingerprint\.mjs/);
+    const server = readFileSync(new URL("../inspector-container/server.mjs", import.meta.url), "utf8");
+    assert.match(server, /result\.report\.runner = \{ build: RUNNER_BUILD \}/);
+    // 서버가 불러오는 러너 모듈이 이미지에 빠지면 컨테이너가 뜨지 못한다 — 여기서 먼저 잡는다.
+    for (const m of server.matchAll(/from "\.\/([\w-]+\.mjs)"/g)) assert.ok(docker.includes(`inspector-container/${m[1]} `), `Dockerfile에 ${m[1]} 없음`);
+    assert.ok(existsSync(new URL("../inspector-container/build-fingerprint.mjs", import.meta.url)));
+  });
+});
