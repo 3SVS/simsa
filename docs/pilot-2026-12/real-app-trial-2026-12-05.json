@@ -1298,5 +1298,136 @@
     }
    ]
   }
+ },
+ "golf-now-login": {
+  "decision": "Conditionally Ready",
+  "oneLine": "확정하신 기준 5개는 모두 기준대로였고 문제를 찾지 못했어요. 다만 입력·제출이 필요한 일은 해 보지 않았어요(시험 데이터 동의 없음) — 그 부분까지 확인한 것은 아니에요.",
+  "usd": 0.558,
+  "seconds": 314,
+  "acTable": [
+   {
+    "id": "CORE-1",
+    "status": "not_verified",
+    "reason": "시험 데이터를 만들어도 된다는 동의가 없어 입력·제출은 하지 않았어요 — 확인 요청에서 동의해 주시면 끝까지 해 봐요",
+    "reasonCode": "write_not_allowed",
+    "evidence": [],
+    "actions": [
+     "\"리포트 작성\" 누르기"
+    ]
+   },
+   {
+    "id": "C1",
+    "status": "pass",
+    "reason": "MY 화면에 내 프로필명과 보유 크레딧 10P가 함께 보입니다.",
+    "evidence": [
+     "[닉네임]\n[REDACTED]\n안내 ⓘ\n🌱 Lv.1 루키 티\n⚪ 화이트 티까지 990 XP\n보유 크레딧\n10 P"
+    ],
+    "actions": [
+     "\"MY\" 누르기",
+     "1000ms 기다리기"
+    ]
+   },
+   {
+    "id": "C2",
+    "status": "pass",
+    "reason": "작성 화면에서 골프장을 고른 뒤 날씨·필드 상태·혼잡도와 사진을 입력하는 양식이 보입니다.",
+    "evidence": [
+     "사진 (선택 사항)\n최대 10장 · 코스/클럽하우스/식당 등 분류는 AI가 자동으로 해드려요\n사진 촬영\n갤러리에서 선택"
+    ],
+    "actions": [
+     "\"작성\" 누르기",
+     "2000ms 기다리기",
+     "\"골프장을 선택해주세요\" 누르기",
+     "\"123골프클럽 경기 고양\" 누르기"
+    ]
+   },
+   {
+    "id": "C3",
+    "status": "pass",
+    "reason": "즐겨찾기 화면이 열렸고, 즐겨찾기한 골프장 1개의 목록이 보입니다.",
+    "evidence": [
+     "1개의 골프장을 즐겨찾기했습니다"
+    ],
+    "actions": [
+     "\"즐겨찾기\" 누르기"
+    ]
+   },
+   {
+    "id": "C4",
+    "status": "pass",
+    "reason": "내 크레딧이 10P로 표시되고, 각 상품에 크레딧 부족 또는 인증 필요 안내가 보여 현재 교환 가능 여부를 알 수 있습니다.",
+    "evidence": [
+     "내 크레딧 10P"
+    ],
+    "actions": [
+     "\"포인트샵\" 누르기"
+    ]
+   },
+   {
+    "id": "C5",
+    "status": "pass",
+    "reason": "예약 화면에 내 라운딩 일정과 예약이 아직 없다는 안내가 보입니다.",
+    "evidence": [
+     "예정 라운딩이 없습니다"
+    ],
+    "actions": [
+     "\"예약\" 누르기"
+    ]
+   }
+  ],
+  "findings": [],
+  "sweep": {
+   "screensChecked": 25,
+   "screensBroken": 0,
+   "buttonsChecked": 45,
+   "buttonsNoReaction": 6,
+   "buttonErrors": 0,
+   "buttonsSkippedUnsafe": 4,
+   "truncated": {
+    "screens": true,
+    "buttons": true,
+    "time": false
+   },
+   "mobileChecked": 8,
+   "mobileOverflow": [],
+   "problems": [
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/advertise",
+     "label": "배너 광고 홈 광고 캐러셀·코스 상세 노출",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses",
+     "label": "전체",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=rain",
+     "label": "즐겨찾기 추가",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "063-563-0500",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/courses?filter=sun",
+     "label": "063-462-0500",
+     "problem": "no_reaction"
+    },
+    {
+     "kind": "button",
+     "where": "https://golf-now.vercel.app/reports",
+     "label": "리포트 새로고침",
+     "problem": "no_reaction"
+    }
+   ]
+  }
  }
 }

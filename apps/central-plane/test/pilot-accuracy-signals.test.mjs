@@ -463,3 +463,16 @@ describe("2026-12-05 — 호스팅 도구 스크립트 실패는 앱의 실패�
     assert.equal(R.isNoiseResource("https://dreamy-babka-5f07cd.netlify.app/.netlify/functions/book"), false, "함수는 앱의 백엔드다");
   });
 });
+
+describe("2026-12-06 프로덕션 s-lovable — 화면 이동으로 취소된 요청은 실패가 아니다", () => {
+  it("취소 오류를 알아본다 · 진짜 실패는 그대로", () => {
+    for (const t of ["net::ERR_ABORTED", "NS_BINDING_ABORTED"]) assert.equal(R.isAbortedRequest(t), true, t);
+    for (const t of ["net::ERR_CONNECTION_REFUSED", "net::ERR_NAME_NOT_RESOLVED", "failed", "", null]) assert.equal(R.isAbortedRequest(t), false, String(t));
+  });
+  it("러너 배선: 두 곳의 requestfailed 모두 취소를 거른다", () => {
+    const src = readFileSync(new URL("../inspector-container/inspector-run.mjs", import.meta.url), "utf8");
+    assert.equal((src.match(/isAbortedRequest\(r\.failure\(\)\?\.errorText\)/g) ?? []).length, 2);
+    // 같은 오류 이름이 404로 답한 스크립트·스타일에도 붙는다(p-gemini2) — 응답이 400 이상이면 여전히 센다.
+    assert.equal((src.match(/resp && resp\.status\(\) >= 400/g) ?? []).length, 2);
+  });
+});

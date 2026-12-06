@@ -37,6 +37,7 @@ import {
   detectOutputLanguageMismatch,
   detectCredentialGate,
   detectErrorNotice,
+  isAbortedRequest,
   addedLines,
   looksLikeMissingIndexFile,
 } from "./dist/nondev-report.js";
@@ -54,7 +55,7 @@ import { intentNeedsSharing } from "./dist/visual-flow-plan.js";
  * whether the container rollout actually picked up the new image (the #412~
  * #418 train could never rule out "old image still serving").
  */
-export const RUNNER_REV = "pilot-accuracy-4";
+export const RUNNER_REV = "pilot-accuracy-5";
 
 /** Forbidden action words handed to the planner (mirrors visual-run.mjs). */
 export const FORBIDDEN_ACTIONS = [
@@ -190,9 +191,14 @@ export async function runInspection({ targetUrl, intent, outDir, sampleQuery, lo
   // consoleErrors empty and the D9 crash conjunction could never fire
   // (2026-07-17 eval F4: js-crash fixture read as "확인 필요" instead of broken).
   page.on("pageerror", (err) => consoleErrors.push(`Uncaught ${String(err).slice(0, 300)}`));
-  page.on("requestfailed", (r) =>
-    recordNet(r.url(), `${r.method()} ${r.url().slice(0, 200)} (${r.failure()?.errorText ?? "failed"})`),
-  );
+  page.on("requestfailed", (r) => {
+    const line = `${r.method()} ${r.url().slice(0, 200)} (${r.failure()?.errorText ?? "failed"})`;
+    // 화면 이동으로 취소된 요청은 실패가 아니다(2026-12-06 — isAbortedRequest 머리말). 단, 같은 오류 이름(ERR_ABORTED)이
+    // **서버가 4xx·5xx로 답한 스크립트·스타일**에도 붙는다(실측 p-gemini2: 앱의 tailwind·아이콘 파일이 404 → ERR_ABORTED).
+    // 그것은 진짜 실패다 — 응답이 있었고 400 이상이면 센다. 응답 없이 끊긴 것만 "취소"로 본다.
+    if (!isAbortedRequest(r.failure()?.errorText)) return recordNet(r.url(), line);
+    r.response().then((resp) => { if (resp && resp.status() >= 400) recordNet(r.url(), line); }).catch(() => {});
+  });
   page.on("response", (r) => r.status() >= 500 && recordNet(r.url(), `HTTP ${r.status()} ${r.url().slice(0, 200)}`));
   // H2 (2026-10-04): 앱이 **처리를 위해** 보낸 요청 수(데이터 요청·소켓·GET이 아닌 문서 제출). 분석·광고·폰트는 뺀다.
   let processingRequests = 0;
@@ -818,7 +824,12 @@ async function runAcceptanceScenario({ context, targetUrl, sc, locale, deadline,
     page.setDefaultTimeout(Math.max(3000, Math.min(8000, budget)));
     page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text().slice(0, 200)));
     page.on("pageerror", (err) => consoleErrors.push(`Uncaught ${String(err).slice(0, 200)}`));
-    page.on("requestfailed", (r) => !isNoiseResource(r.url()) && netFailures.push(`${r.method()} ${r.url().slice(0, 160)} (${r.failure()?.errorText ?? "failed"})`));
+    page.on("requestfailed", (r) => {
+      if (isNoiseResource(r.url())) return;
+      const line = `${r.method()} ${r.url().slice(0, 160)} (${r.failure()?.errorText ?? "failed"})`;
+      if (!isAbortedRequest(r.failure()?.errorText)) return void netFailures.push(line);
+      r.response().then((resp) => { if (resp && resp.status() >= 400) netFailures.push(line); }).catch(() => {});
+    });
     page.on("response", (r) => r.status() >= 500 && !isNoiseResource(r.url()) && netFailures.push(`HTTP ${r.status()} ${r.url().slice(0, 160)}`));
     plog(`acceptance:${tag} goto`);
     await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: Math.max(5000, Math.min(20000, budget - 3000)) });
