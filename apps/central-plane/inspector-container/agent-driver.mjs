@@ -71,7 +71,8 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
 
   function wire(p) {
     p.on("console", (m) => {
-      if (m.type() === "error") consoleErrors.push(m.text().slice(0, 300));
+      // 우리가 끊은 쓰기 요청이 남기는 콘솔 줄은 앱의 오류가 아니다(쓰기 막기).
+      if (m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT/.test(m.text())) consoleErrors.push(m.text().slice(0, 300));
     });
     p.on("pageerror", (e) => {
       crashes += 1;
@@ -80,7 +81,8 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
     p.on("requestfailed", (r) => {
       const t = r.failure()?.errorText ?? "failed";
       // 사용자가 화면을 떠나며 취소된 요청(ERR_ABORTED)은 고장이 아니다.
-      if (/ERR_ABORTED|NS_BINDING_ABORTED/i.test(t) || isNoiseResource(r.url())) return;
+      // 우리가 끊은 쓰기 요청(ERR_BLOCKED_BY_CLIENT)도 앱의 실패가 아니다.
+      if (/ERR_ABORTED|NS_BINDING_ABORTED|ERR_BLOCKED_BY_CLIENT/i.test(t) || isNoiseResource(r.url())) return;
       networkErrors.push(`${r.method()} ${r.url().slice(0, 160)} (${t})`);
     });
     p.on("response", (r) => {
@@ -126,9 +128,32 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
     );
   }
 
+  /**
+   * 쓰기 막기 (2026-12-07, 로그인 뒤 "보기만" 검수의 안전 장치).
+   * 코스나우 실측(12-05): 보기만 모드인데 로그인 상태에서 "도움돼요"를 눌러 실제 사용자에게 포인트와 알림이 갔다.
+   * 무엇을 누를지 하나하나 가려내는 대신, 켜져 있는 동안 앱이 서버로 보내는 **바꾸는 요청**(GET·HEAD·OPTIONS가 아닌 것)을
+   * 브라우저에서 끊는다 — 무엇을 누르든 서버의 기록은 바뀌지 않는다. 로그인 유지에 필요한 요청(토큰 갱신 등)과
+   * 분석·추적 요청은 그대로 둔다. 끊은 수는 세어 두고, 그 사이의 판정은 "동의가 없어 확인 못 함"으로 낮춘다(agent-run).
+   * 한계: GET으로 기록을 바꾸는 앱, 웹소켓으로 바꾸는 앱은 막지 못한다.
+   */
+  let writeBlock = false;
+  let blockedWrites = 0;
+  const WRITE_ALLOW_RE = /\/auth\/v1\/(token|logout)|\/api\/auth\/|\/oauth\/token|refresh[-_]?token/i;
+  async function applyWriteBlock(ctx) {
+    await ctx.route("**/*", (route) => {
+      const rq = route.request();
+      const m = rq.method();
+      if (!writeBlock || m === "GET" || m === "HEAD" || m === "OPTIONS") return route.fallback();
+      if (isNoiseResource(rq.url()) || WRITE_ALLOW_RE.test(rq.url())) return route.fallback();
+      blockedWrites += 1;
+      return route.abort("blockedbyclient");
+    });
+  }
+
   async function openContext(storageState) {
     if (context) await context.close().catch(() => {});
     context = await browser.newContext({ ...ctxOpts, ...(storageState ? { storageState } : {}) });
+    await applyWriteBlock(context);
     await applyOverride(context);
     page = await context.newPage();
     wire(page);
@@ -308,6 +333,11 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
     },
     bodyText,
     crashCount: () => crashes,
+    /** 쓰기 막기 켜기·끄기와 지금까지 끊은 요청 수(위 applyWriteBlock 머리말). */
+    setWriteBlock: (on) => {
+      writeBlock = on === true;
+    },
+    blockedWriteCount: () => blockedWrites,
     async observe() {
       const aria = await page.locator("body").ariaSnapshot({ timeout: 5000 }).catch(() => "");
       const hasPasswordField = (await page.locator("input[type=password]").count().catch(() => 0)) > 0;
@@ -516,6 +546,16 @@ export async function createPlaywrightDriver({ outDir, locale = "ko", isNoiseRes
     },
     /** 시험 계정 로그인. 성공 = 비밀번호 칸이 사라졌거나 주소가 바뀌고 오류 문구가 없음. */
     async login({ username, password, loginUrl }) {
+      // 로그인 자체는 쓰기 요청이다 — 막기가 켜져 있어도 이 동안은 푼다(끝나면 되돌린다).
+      const wasBlocking = writeBlock;
+      writeBlock = false;
+      try {
+        return await this.loginInner({ username, password, loginUrl });
+      } finally {
+        writeBlock = wasBlocking;
+      }
+    },
+    async loginInner({ username, password, loginUrl }) {
       try {
         if (loginUrl) await this.goto(loginUrl);
         // (2026-12-05 Tribo 실측) 서버에서 그려 보낸 로그인 화면은 스크립트가 붙기 전에도 칸이 보인다 — 그때 넣고 누르면
