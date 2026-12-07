@@ -54,3 +54,4 @@ export function inspectionDepth(facts: {
   hasRepoSource?: boolean | null;
   hasDeployUrl?: boolean | null;
 }): { level: 1 | 2; hasUrl: boolean; hasRepo: boolean; nextStep: "add_url" | "add_repo" | null };
+export function isInterruptedCheck(report: unknown): boolean;

@@ -386,6 +386,22 @@ export async function consumeDailyCaps(
   return { limited: false, dayUtc, resetAt, refund: giveBack };
 }
 
+/**
+ * 이미 시작된 일의 몫을 나중에 돌려준다(2026-12-07). consumeDailyCaps의 refund()는 요청 안에서만 쓸 수 있는데,
+ * 컨테이너가 배포 교체로 죽어 검수가 끊긴 것은 **나중에 콜백으로** 알게 된다 — 그때는 그 몫이 나온 날(`at`)의
+ * 칸으로 돌려준다(자정을 넘겼어도 새 날의 칸을 건드리지 않는다). 0 아래로는 내려가지 않고, D1 오류는 기록만 한다.
+ */
+export async function returnDailyCaps(env: Env, caps: readonly DailyCap[], at: Date): Promise<number> {
+  const dayUtc = currentDayUtc(at);
+  const monthUtc = currentMonthUtc(at);
+  let n = 0;
+  for (const slot of await dailySlotsFor(env, caps)) {
+    await returnDailySlot(env.DB, slot.hash, slot.period === "month" ? monthUtc : dayUtc);
+    n += 1;
+  }
+  return n;
+}
+
 export type DailyCapsPeek = {
   /** The smallest headroom across the caps (0 = the next consume is refused). */
   remaining: number;

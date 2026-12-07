@@ -2485,6 +2485,8 @@ export type Dictionary = {
     progressBodyQueued: string;
     failedTitle: string;
     failedBody: string;
+    interruptedTitle: string;
+    interruptedBody: string;
     runErrors: {
       websiteSourceRequired: string;
       runAlreadyActive: string;

@@ -125,6 +125,8 @@ async function gracefulShutdown(sig) {
     postJson(p.callbackUrl, p.callbackToken, {
       runId: p.runId,
       ok: false,
+      // 2026-12-07: 서버가 이 실패를 "우리 쪽 교체로 끊긴 것"으로 알아보고 한도를 돌려주게 코드를 함께 보낸다.
+      errorCode: "interrupted",
       error: `inspector container was killed by ${sig} mid-run (deploy rollout or sleepAfter)`,
     }).catch((cbErr) => {
       console.error(`[shutdown] callback failed for ${p.runId}:`, cbErr);

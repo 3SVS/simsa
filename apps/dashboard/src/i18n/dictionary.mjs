@@ -2741,6 +2741,8 @@ const EN = {
       "Starting the check. From request to report usually takes 1–4 minutes. This page updates automatically.",
     failedTitle: "This inspection could not be completed",
     failedBody: "Something went wrong while inspecting the app. Please run a new inspection.",
+    interruptedTitle: "The check was cut off on our side",
+    interruptedBody: "Our inspection server was being updated and this check stopped midway. It did not count against today's checks — please start it again in a few minutes.",
     runErrors: {
       websiteSourceRequired: "Add your app's address first.",
       runAlreadyActive: "An inspection is already in progress.",
@@ -5938,6 +5940,8 @@ const KO = {
     progressBodyQueued: "확인을 시작하고 있어요. 요청부터 리포트까지 보통 1~4분 걸리고, 이 화면은 자동으로 갱신돼요.",
     failedTitle: "검수를 마치지 못했어요",
     failedBody: "앱을 검수하는 중에 문제가 생겼어요. 새 검수를 다시 실행해주세요.",
+    interruptedTitle: "저희 쪽 사정으로 검수가 중간에 끊겼어요",
+    interruptedBody: "검사 서버를 업데이트하는 중이라 이 검수가 도중에 멈췄어요. 오늘 횟수에서는 빼지 않았어요 — 몇 분 뒤에 다시 시작해 주세요.",
     runErrors: {
       websiteSourceRequired: "먼저 앱 주소를 넣어 주세요.",
       runAlreadyActive: "이미 검수가 진행 중이에요.",

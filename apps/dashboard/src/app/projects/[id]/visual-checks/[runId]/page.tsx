@@ -61,6 +61,7 @@ import { isActiveStatus, isPlanCapKey, runErrorNotice, runErrorTone, RUN_POLL_IN
 import { PlanCapHint } from "@/components/PlanCapHint";
 import { AgentReportSections } from "@/components/AgentReportSections";
 import { RECHECK_WITH_CONSENT, hasStoredWriteConsent, reportNeedsWriteConsent, writeConsentPatch } from "@/lib/write-consent.mjs";
+import { isInterruptedCheck } from "@/lib/visual-check-view.mjs";
 import type { RunErrorKey } from "@/lib/visual-check-run-state.mjs";
 import { errorNoticeText } from "@/lib/daily-limit.mjs";
 import { buildRecheckBody, confirmedIntentAtOf } from "@/lib/visual-check-recheck.mjs";
@@ -1046,10 +1047,18 @@ export default function VisualCheckDetailPage() {
 
       {/* Stage 264 — terminal failure */}
       {phase === "done" && check && check.status === "failed" && (
-        <div className="callout callout-error">
-          <p className="text-sm font-medium">{t.visualChecks.failedTitle}</p>
-          <p className="mt-1 text-sm leading-relaxed">{t.visualChecks.failedBody}</p>
-        </div>
+        // 2026-12-07: 배포 교체로 끊긴 검수는 사용자 잘못이 아니다 — 빨간 오류가 아니라 안내로, 횟수를 빼지 않았다고 말한다.
+        isInterruptedCheck(check.report) ? (
+          <div className="callout callout-info" data-testid="check-interrupted">
+            <p className="text-sm font-medium">{t.visualChecks.interruptedTitle}</p>
+            <p className="mt-1 text-sm leading-relaxed">{t.visualChecks.interruptedBody}</p>
+          </div>
+        ) : (
+          <div className="callout callout-error">
+            <p className="text-sm font-medium">{t.visualChecks.failedTitle}</p>
+            <p className="mt-1 text-sm leading-relaxed">{t.visualChecks.failedBody}</p>
+          </div>
+        )
       )}
 
       {phase === "done" && check && verdict && !isActiveStatus(check.status) && check.status !== "failed" && (

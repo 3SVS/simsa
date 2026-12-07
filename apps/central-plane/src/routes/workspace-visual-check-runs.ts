@@ -81,7 +81,7 @@ import { opsMetaAllowedForRun, opsMetaRecordingAllowed } from "../workspace/priv
 import { insertUsageEvent } from "../workspace/usage-events-db.js";
 import { resolveRepairJobsByVerifyCheck } from "../workspace/repair-job-db.js";
 import { INSPECTION_DISABLED, inspectionEnabled } from "../workspace/service-switches.js";
-import { consumeDailyCaps } from "../workspace/rate-limit.js";
+import { consumeDailyCaps, returnDailyCaps } from "../workspace/rate-limit.js";
 import { clientNetworkKey, dailyCapRejection, dailyCapsFor } from "../workspace/beta-limits.js";
 import { entitlementsFor, type Entitlements } from "../workspace/entitlements.js";
 import { resolveTier } from "../workspace/tier-resolve.js";
@@ -555,6 +555,19 @@ async function requireOwnedRun(
     return { ok: false, status: 404, error: "run_not_found" };
   }
   return { ok: true, run };
+}
+
+/** 저장되는 오류 문장의 머리말 — 화면이 "우리 쪽 교체로 끊긴 검수"를 알아보는 표지(문장은 바뀌어도 이 머리말은 그대로). */
+export const INTERRUPTED_ERROR_PREFIX = "[interrupted]";
+
+/** 컨테이너가 교체·종료로 죽어 끊긴 실패인가. 코드가 우선, 옛 컨테이너(코드 없음)는 문장으로 알아본다. */
+export function isInterruptedFailure(errorCode: unknown, error: unknown): boolean {
+  if (errorCode === "interrupted") return true;
+  return typeof error === "string" && /killed by SIG(TERM|INT) mid-run/.test(error);
+}
+
+function isActiveVisualCheckStatus(status: string): boolean {
+  return status === "queued" || status === "running" || status === "uploaded";
 }
 
 export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
@@ -1134,6 +1147,7 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
           report?: unknown;
           agentPrompt?: string;
           error?: string;
+          errorCode?: string;
         }
       | null;
     if (!body || typeof body.runId !== "string" || !body.runId || typeof body.ok !== "boolean") {
@@ -1145,6 +1159,16 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
 
     if (!body.ok) {
       const error = typeof body.error === "string" && body.error ? body.error : "inspection failed";
+      // 2026-12-07 (프로덕션 12-06 실측): 배포 교체로 컨테이너가 죽으면 돌던 검수가 끊긴다 — 사용자 잘못이 아닌데
+      // 하루 횟수는 그대로 깎였다. 그 경우 몫을 돌려주고, 화면이 "다시 시도" 안내를 하도록 표지를 남긴다.
+      // 아직 진행 중인 런일 때만(같은 콜백이 두 번 와도 한 번만 돌려준다).
+      if (isInterruptedFailure(body.errorCode, error) && isActiveVisualCheckStatus(run.status)) {
+        await markVisualCheckFailed(c.env, body.runId, `${INTERRUPTED_ERROR_PREFIX} ${error}`.slice(0, MAX_ERROR_CHARS));
+        // 네트워크 몫은 돌려주지 못한다(그 요청의 네트워크 키를 런에 저장하지 않는다) — 사용자 몫과 서비스 몫만.
+        const returned = await returnDailyCaps(c.env, dailyCapsFor("inspection", c.env, run.userKey, null), new Date(run.createdAt)).catch(() => 0);
+        console.log(JSON.stringify({ at: "visual-check-done", runId: body.runId, note: "interrupted: daily slots returned", returned }));
+        return c.json({ ok: true, status: "failed", interrupted: true });
+      }
       await markVisualCheckFailed(c.env, body.runId, error.slice(0, MAX_ERROR_CHARS));
       return c.json({ ok: true, status: "failed" });
     }
