@@ -70,7 +70,9 @@ export const ENTITLEMENTS: Readonly<Record<Tier, Entitlements>> = {
     inspectionsPerDay: 5,
     repairsPerMonth: 3,
     devSpecsPerDay: 2,
-    loginBehindInspection: false,
+    // [정정 2026-12-07, D-24.4 PILOT] false → true. Bae "무료 포함 전부에게 열어야지": 실제 앱 시험(12-05)에서 가치가 가장 분명했던 곳이
+    // 로그인 뒤 업무 화면이었다 — 이것이 없으면 무료 사용자는 로그인 없는 단순한 앱에서만 쓸모가 있다. 횟수는 검수 하루 5회 안에서 센다.
+    loginBehindInspection: true,
     agentRun: { maxAcs: 5, maxScreens: 10, maxActions: 40, maxMinutes: 8, budgetUsd: 0.6 },
   },
   basic: {

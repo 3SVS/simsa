@@ -292,6 +292,8 @@ export type ExtendedProjectData = {
   intentDraft?: { locale: "ko" | "en"; savedAt: string; data: unknown };
   /** 2026-12-04: 이 앱에 시험 데이터를 만들어도 된다는 동의(체크박스·"허용하고 다시 확인"). 다시 확인이 이 동의를 이어 쓴다. */
   writeConsent?: { given: true; at: string };
+  /** 2026-12-07: "이 앱은 로그인해야 쓸 수 있나요?"의 답. 다음에 미리 채운다. 계정 값은 저장하지 않는다. */
+  loginProfile?: { hasLogin: "no" | "open" | "admin" };
   /** C-A7 검증 P2-5: 인터뷰("내 AI에게 물어보기")로 확정 의도 문장(productSpec.oneLine)이 바뀐 시각.
    *  intentConfirmedAt은 첫 확정 시각이라 그대로 둔다. 원 런보다 이 시각이 뒤면 그 런의 '다시 확인'은
    *  원 런 intent 대신 확정 의도를 쓴다(visual-check-recheck.mjs confirmedIntentAtOf·buildRecheckBody). */

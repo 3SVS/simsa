@@ -41,11 +41,12 @@ describe("첫 자동 검사에도 동의 · 읽기 전용 결과에서 한 번 �
   it("주소 입력(새 프로젝트 · 주소 상자) 둘 다 체크박스(기본 꺼짐)를 두고 첫 런에 넘긴다", () => {
     const np = read("src", "app", "projects", "new", "page.tsx");
     assert.match(np, /const \[writeConsent, setWriteConsent\] = useState\(false\);/);
-    assert.ok(np.includes("runVisualCheck(id, { userKey, locale, ...(writeConsent ? { writeConsent: true as const } : {}) })"));
+    // 2026-12-07: 로그인 질문의 답(loginIntakeBody)이 뒤에 붙는다 — 동의는 여전히 체크했을 때만 간다.
+    assert.ok(np.includes("runVisualCheck(id, { userKey, locale, ...(writeConsent ? { writeConsent: true as const } : {}), ...loginIntakeBody(loginIntake) })"));
     assert.ok(np.includes("<WriteConsentCheckbox checked={writeConsent}"));
     const box = read("src", "components", "AppAddressStart.tsx");
     assert.match(box, /const \[writeConsent, setWriteConsent\] = useState\(false\);/);
-    assert.ok(box.includes("runVisualCheck(projectId, { userKey, locale, sourceId, ...(writeConsent ? { writeConsent: true as const } : {}) })"));
+    assert.ok(box.includes("runVisualCheck(projectId, { userKey, locale, sourceId, ...(writeConsent ? { writeConsent: true as const } : {}), ...loginIntakeBody(loginIntake) })"));
   });
   it("읽기 전용 결과를 알아보고, 같은 기준으로 동의해서 다시", async () => {
     const { reportNeedsWriteConsent, RECHECK_WITH_CONSENT } = await import("../src/lib/write-consent.mjs");
@@ -125,5 +126,49 @@ describe("2026-12-07 다시 확인을 누른 뒤의 기다림 — 무엇을 하�
     const dict = readFileSync(new URL("../src/i18n/dictionary.mjs", import.meta.url), "utf8");
     assert.match(dict, /rulerWaiting: "확정하신 기준을 검수용으로 정리하고 있어요[^"]*자동으로 시작돼요\. \(\{seconds\}초째\)"/);
     assert.match(dict, /rulerWaiting: "Getting your criteria ready[^"]*\(\{seconds\}s so far\)"/);
+  });
+});
+
+describe("2026-12-07 시작할 때 묻는다 — 로그인해야 쓰는 앱인가", () => {
+  const opts = (o = {}) => ({ loginMode: "none", username: "", password: "", loginUrl: "", consent: false, ...o });
+  it("로그인이 없거나 '지금은 공개 화면만'이면 요청에 아무것도 싣지 않는다(종전 검수 그대로)", async () => {
+    const { loginIntakeBody, loginIntakeReady, DEFAULT_LOGIN_INTAKE } = await import("../src/lib/login-intake.mjs");
+    assert.deepEqual(loginIntakeBody(DEFAULT_LOGIN_INTAKE), {});
+    assert.deepEqual(loginIntakeBody({ hasLogin: "admin", opts: opts() }), {});
+    assert.equal(loginIntakeReady(DEFAULT_LOGIN_INTAKE), true);
+    assert.equal(loginIntakeReady({ hasLogin: "admin", opts: opts() }), true, "공개 화면만 고른 것은 시작할 수 있다");
+  });
+  it("시험 계정: 동의와 값이 있어야 실리고, 없으면 시작 버튼이 꺼진다", async () => {
+    const { loginIntakeBody, loginIntakeReady } = await import("../src/lib/login-intake.mjs");
+    const noConsent = { hasLogin: "admin", opts: opts({ loginMode: "credentials", username: "tester@example.com", password: "pw-1234" }) };
+    assert.deepEqual(loginIntakeBody(noConsent), {});
+    assert.equal(loginIntakeReady(noConsent), false);
+    const ok = { hasLogin: "admin", opts: opts({ loginMode: "credentials", username: "tester@example.com", password: "pw-1234", consent: true }) };
+    assert.deepEqual(loginIntakeBody(ok), { engine: "agent", loginMode: "credentials", testCredentials: { username: "tester@example.com", password: "pw-1234", consent: true } });
+    assert.equal(loginIntakeReady(ok), true);
+    // 답을 "아니요"로 바꾸면 적어 둔 계정이 있어도 싣지 않는다.
+    assert.deepEqual(loginIntakeBody({ ...ok, hasLogin: "no" }), {});
+  });
+  it("저장하는 것은 답뿐이다 — 계정 값은 절대 저장하지 않는다", async () => {
+    const { loginIntakeToStore, loginIntakeFromStore } = await import("../src/lib/login-intake.mjs");
+    const stored = loginIntakeToStore({ hasLogin: "admin", opts: opts({ loginMode: "credentials", username: "tester@example.com", password: "pw-1234", consent: true }) });
+    assert.deepEqual(stored, { hasLogin: "admin" });
+    const back = loginIntakeFromStore(stored);
+    assert.deepEqual(back, { hasLogin: "admin", opts: opts() });
+    assert.equal(loginIntakeFromStore(undefined).hasLogin, "no");
+    assert.equal(loginIntakeFromStore({ hasLogin: "weird" }).hasLogin, "no");
+  });
+  it("세 시작 화면 모두 질문을 보여 주고 요청에 싣는다 · 준비되지 않으면 시작 버튼이 꺼진다", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["../src/app/projects/new/page.tsx", "../src/components/AppAddressStart.tsx", "../src/app/projects/[id]/visual-checks/page.tsx"]) {
+      const src = readFileSync(new URL(f, import.meta.url), "utf8");
+      assert.match(src, /<LoginIntake value=\{loginIntake\} onChange=\{setLoginIntake\}/, f);
+      assert.match(src, /loginIntakeBody\(loginIntake\)/, f);
+      assert.match(src, /!loginIntakeReady\(loginIntake\)/, f);
+      assert.match(src, /loginProfile: loginIntakeToStore\(loginIntake\)/, f);
+    }
+    const intake = readFileSync(new URL("../src/components/LoginIntake.tsx", import.meta.url), "utf8");
+    assert.match(intake, /이 앱은 로그인해야 쓸 수 있나요\?/);
+    assert.match(intake, /관리자·직원만 로그인해요/);
   });
 });
