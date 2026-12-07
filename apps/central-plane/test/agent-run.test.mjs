@@ -537,7 +537,8 @@ describe("agent 실행기 — 시험 계정 로그인 + 점검 + AC", () => {
     assert.equal(out.report.acTable.find((r) => r.id === "R-1").confirmed, false);
     assert.equal(out.report.acTable.find((r) => r.id === "CORE-1").priority, "should", "사용자 must가 없으면 기본 기준도 must가 아니다");
     assert.equal(out.decision, "Not Verified");
-    assert.match(out.report.oneLine, /꼭 되어야 하는 것으로 체크하신 항목이 없어서/);
+    // 2026-12-07: 판정은 그대로 '확인 못 함'이고, 한 줄은 본 것(추정 기준 n개 문제 없음)과 체크 안내를 함께 말한다.
+    assert.match(out.report.oneLine, /추정한 기준 \d+개는 확인해 보니 문제가 없었어요.*판정하지 않았어요.*'맞나요\?'에서 체크/);
   });
 
   it("되돌릴 수 없는 클릭은 막고, 내가 만든 기록의 취소만 허용", async () => {

@@ -822,6 +822,18 @@ export interface AgentSignals {
   networkFailures?: string[];
 }
 
+/** 보기만 모드로 돈 확인의 안내 — 입력·제출을 하지 않았다는 사실만 말한다. 로그인 상태에서 쓰기 요청을 끊었으면 그것도. */
+export function viewOnlyNote(writeBlocked: boolean, locale: "ko" | "en"): string {
+  if (locale === "en") {
+    return writeBlocked
+      ? "This was a look-only check: we did not type or submit anything, and requests that would change data on your server were blocked while signed in."
+      : "This was a look-only check: we did not type or submit anything in your app.";
+  }
+  return writeBlocked
+    ? "보기만 한 확인이에요: 아무것도 입력·제출하지 않았고, 로그인한 동안 서버의 기록을 바꾸는 요청은 막아 두었어요."
+    : "보기만 한 확인이에요: 앱에 아무것도 입력·제출하지 않았어요.";
+}
+
 export function sweepBreakage(s: SweepResult | null | undefined): { screens: SweepScreen[]; scriptErrors: SweepScreen[]; buttonErrors: SweepButton[]; noReaction: SweepButton[] } {
   return {
     screens: (s?.screens ?? []).filter((x) => !x.ok),
@@ -955,6 +967,7 @@ const RSTR = {
       sweep: "기준은 통과했거나 확인 전이지만, 열리지 않는 화면이나 오류가 나는 버튼이 있어요.",
       appMissing: "앱 첫 화면이 열리지 않아요.",
       notVerified: (n: number) => `핵심 기준 중 ${n}개를 확인하지 못해 아직 "작동한다"고 말할 수 없어요.`,
+      inferredPassed: (n: number) => `앱을 보고 추정한 기준 ${n}개는 확인해 보니 문제가 없었어요. 다만 '꼭 되어야 하는 것'으로 확정하신 기준이 없어서 된다·안 된다는 판정하지 않았어요 — '맞나요?'에서 체크하시면 그 기준으로 판단해 드려요.`,
       noMust: "꼭 되어야 하는 것으로 체크하신 항목이 없어서, 핵심 기능이 된다·안 된다를 판단하지 않았어요. '맞나요?'에서 꼭 되어야 하는 것에 체크하시면 그 기준으로 판단해 드려요.",
       publicOnly: "로그인 없이 할 수 있는 핵심 일은 실제로 해 봤고 문제를 찾지 못했어요. 로그인 뒤 화면은 확인하지 못했어요 — 시험 계정을 주시면 들어가서 확인해요.",
       viewOnlyPassed: (n: number) => `확정하신 기준 ${n}개는 모두 기준대로였고 문제를 찾지 못했어요. 다만 입력·제출이 필요한 일은 해 보지 않았어요(시험 데이터 동의 없음) — 그 부분까지 확인한 것은 아니에요.`,
@@ -1001,6 +1014,7 @@ const RSTR = {
       sweep: "The criteria passed or weren't verified, but some screens don't open or some buttons throw errors.",
       appMissing: "The app's first screen does not open.",
       notVerified: (n: number) => `We couldn't verify ${n} core criteria, so we can't say it works yet.`,
+      inferredPassed: (n: number) => `The ${n} criteria we inferred from your app showed no problem. But you haven't confirmed any as must-work, so we did not judge whether it works — check them in 'Is this right?' and we'll judge against those.`,
       noMust: "You didn't check anything as must-work, so we didn't judge whether the core works or is broken. Check the things that must work in 'Is this right?' and we'll judge against them.",
       publicOnly: "We performed the main job that works without signing in and found no problem. Screens behind sign-in were not checked — give us a test account and we'll check them.",
       viewOnlyPassed: (n: number) => `All ${n} criteria you confirmed matched and we found no problem. We did not do anything that needs typing or submitting (no test-data consent), so that part is not confirmed.`,
@@ -1142,6 +1156,7 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
   const mobileBad = (input.sweep?.screens ?? []).filter((x) => typeof x.mobileOverflowPx === "number" && x.mobileOverflowPx > MOBILE_OVERFLOW_TOLERANCE_PX).length;
   if (mobileBad > 0) notes.push(s.mobileNote(mobileBad));
 
+  const inferredPassCount = acTable.filter((r) => r.status === "pass").length;
   const mustFailed = must.filter((r) => r.status === "fail").length;
   const mustNotVerified = must.filter((r) => r.status === "not_verified").length;
   const oneLine =
@@ -1152,6 +1167,9 @@ export function buildAgentReport(input: AgentReportInput, locale: ReportLocale =
     : v.basis === "confirmed_passed_view_only" ? s.oneLine.viewOnlyPassed(must.filter((r) => r.status === "pass").length)
     : v.decision === "Ready" ? s.oneLine.Ready(must.length)
     : v.decision === "Conditionally Ready" ? s.oneLine["Conditionally Ready"](must.length)
+    // (2026-12-07 프로덕션 Tribo) 추정 기준 4개가 전부 통과했는데 한 줄은 "판단하지 않았어요"뿐이라 아무것도 못 본 것처럼 읽혔다.
+    // 판정은 그대로 "확인 못 함"이다(추정 기준의 통과로 긍정 판정을 내지 않는다 — 벤치마크 #1의 반대 판정을 막은 규칙). 본 것은 말한다.
+    : v.basis === "no_must_criteria" && inferredPassCount > 0 && !acTable.some((r) => r.status === "fail") ? s.oneLine.inferredPassed(inferredPassCount)
     : v.basis === "no_must_criteria" ? s.oneLine.noMust
     : v.basis === "core_goal_not_exercised" ? s.oneLine.notExercised
     : s.oneLine.notVerified(mustNotVerified);

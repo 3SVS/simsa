@@ -464,6 +464,9 @@ export async function runAgentInspection(o) {
       : { created: 0, cleaned: 0, leftover: 0 });
     report.agent.testData = { names: [usedTestData.name, usedTestData.altName], phone: usedTestData.phone, memo: usedTestData.memo, runTag: usedTestData.runTag, ...td };
     if (td.leftover > 0) report.notes.push(pure.testDataLeftoverNote(td.leftover, usedTestData, locale));
+    // (2026-12-07 프로덕션 Tribo) 보기만 모드라 아무것도 입력·제출하지 않았는데 "시험 기록을 남겼을 수 있어요"가 붙었다 — 틀린 말이다.
+    // 보기만이면 한 일을 그대로 말한다. 쓰기 요청까지 끊었으면 그것도 말한다(남기지 않았다고 단정하지는 않는다 — GET·웹소켓은 못 막는다).
+    else if (o.readOnly === true) report.notes.push(pure.viewOnlyNote(writeBlockOn, locale));
     else report.notes.push(locale === "en" ? `This check may have created test records in your app (names ${usedTestData.name}/${usedTestData.altName}, phone ${usedTestData.phone}). You can delete them.` : `이번 확인이 앱에 시험 기록을 남겼을 수 있어요(이름 ${usedTestData.name}/${usedTestData.altName}, 번호 ${usedTestData.phone}). 지우셔도 돼요.`);
   }
   if (o.trace === true) report.agent.trace = acTraces;
