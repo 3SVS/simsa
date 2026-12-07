@@ -83,6 +83,9 @@ type RecheckNotice =
   | { kind: "queuedOnly" }
   | { kind: "error"; errorKey: RunErrorKey; resetAt: string | null; receivedAt: number };
 
+/** 기준 정리를 기다리는 최대 시간 — 넘기면 확정한 문장만으로 검수를 시작한다(멈춰 있는 것보다 낫다). */
+const RULER_WAIT_MAX_MS = 150_000;
+
 export function IntentConfirmCard({ projectId }: { projectId: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -116,6 +119,11 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
   // 확정한 기준을 서버에 옮기고 지시서(판정의 자)를 만드는 일 — 재확인은 이것이 끝난 뒤에 나간다.
   // 끝나기 전에 나가면 기준 없이 돌아, 방금 확정한 것이 결과에 반영되지 않는다.
   const rulerRef = useRef<Promise<unknown> | null>(null);
+  // 2026-12-07 라이브 실측: "이 기준으로 다시 확인하기"를 누른 뒤 검수가 시작되기까지 84초가 걸렸다 — 그동안 꺼진 버튼뿐이라
+  // 멈춘 것처럼 보였다. 기다리는 것은 확정한 기준을 검수용으로 정리하는 일(지시서 생성)이다. 그 상태를 보여 주고,
+  // 누른 뒤에는 몇 초째인지와 "끝나면 자동으로 시작한다"를 말한다. 2분 30초를 넘기면 더 기다리지 않고 시작한다.
+  const [rulerState, setRulerState] = useState<"idle" | "preparing" | "ready">("idle");
+  const [waitSeconds, setWaitSeconds] = useState(0);
 
   const infer = useCallback(async () => {
     const seq = ++inferSeq.current;
@@ -242,7 +250,8 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
     // "맞나요?"에 답해도 검수 기준은 바뀌지 않았다. 로컬이 정본이므로 미러는
     // 뒤에, 그리고 실패해도 조용히(확정 자체를 막지 않는다).
     // C-A7: 미러가 끝난 **뒤** kept id를 동봉해 역추론 지시서를 만든다 → 다음 검수에 must AC가 들어간다.
-    rulerRef.current = mirrorThenBuildIntentRuler(projectId, locale === "en" ? "en" : "ko", kept.map((i) => i.id)).catch(() => undefined);
+    setRulerState("preparing");
+    rulerRef.current = mirrorThenBuildIntentRuler(projectId, locale === "en" ? "en" : "ko", kept.map((i) => i.id)).catch(() => undefined).finally(() => setRulerState("ready"));
     // PR #571 검증 결함 3: 문 (c)는 카드를 조용히 없애지 않고 "이 기준으로 다시 확인"을 권한다.
     // 2026-11-29: 다른 문도 확정한 항목이 있으면 같은 안내 — 기준 없이 돈 첫 결과가 그대로 남지 않게.
     setPhase(intentCardAfterConfirm(entryDoor, kept.length) === "recheck" ? "confirmed" : "done");
@@ -255,7 +264,12 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
     setRechecking(true);
     setRecheckNotice(null);
     // 기준 정리가 끝난 뒤에 보낸다(실패해도 막지 않는다 — 확정한 문장은 아래 의도로 함께 간다).
-    if (rulerRef.current) await rulerRef.current;
+    if (rulerRef.current) {
+      setWaitSeconds(0);
+      const tick = setInterval(() => setWaitSeconds((s) => s + 1), 1000);
+      await Promise.race([rulerRef.current, new Promise((resolve) => setTimeout(resolve, RULER_WAIT_MAX_MS))]);
+      clearInterval(tick);
+    }
     saveExtendedProjectData(projectId, writeConsentPatch(writeConsent, new Date().toISOString()));
     const res = await runVisualCheck(projectId, intentRecheckBody(oneLine, getUserKey(), locale, { writeConsent }));
     if (res.ok && res.dispatched) {
@@ -411,6 +425,13 @@ export function IntentConfirmCard({ projectId }: { projectId: string }) {
         {phase === "confirmed" && (
           <>
             <p className="text-sm text-gray-700">{c.differsRecheckLead}</p>
+            {rechecking && rulerState === "preparing" ? (
+              <p className="mt-2 text-sm text-gray-700" data-testid="ruler-waiting" role="status">
+                {c.rulerWaiting.replace("{seconds}", String(waitSeconds))}
+              </p>
+            ) : rulerState === "preparing" ? (
+              <p className="mt-2 text-xs text-gray-500" data-testid="ruler-preparing">{c.rulerPreparing}</p>
+            ) : null}
             {recheckNotice?.kind !== "queuedOnly" && (
               <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />
             )}

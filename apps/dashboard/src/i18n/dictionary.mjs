@@ -3092,6 +3092,8 @@ const EN = {
     // the question, so the result reflects what they meant only after checking again.
     differsRecheckLead: "Saved. Your results reflect it once you check again against it.",
     differsRecheckButton: "Check again against this",
+    rulerPreparing: "Getting your criteria ready for the check (usually about a minute)…",
+    rulerWaiting: "Getting your criteria ready for the check — usually 1–2 minutes. The check starts by itself when this is done. ({seconds}s so far)",
     differsRecheckBusy: "An earlier check is still running. Press this again once it finishes.",
   },
   // C-A7 (door c, "it works but not the way I meant"): the interview pack — the user's own AI
@@ -6286,6 +6288,8 @@ const KO = {
     // 다시 확인해야 원래 의도가 결과에 반영된다.
     differsRecheckLead: "저장했어요. 이 기준으로 다시 확인해야 결과에 반영돼요.",
     differsRecheckButton: "이 기준으로 다시 확인하기",
+    rulerPreparing: "확정하신 기준을 검수용으로 정리하고 있어요(보통 1분쯤)…",
+    rulerWaiting: "확정하신 기준을 검수용으로 정리하고 있어요 — 보통 1~2분 걸려요. 끝나면 검수가 자동으로 시작돼요. ({seconds}초째)",
     differsRecheckBusy: "앞선 확인이 아직 진행 중이에요. 끝나면 이 버튼을 다시 눌러 주세요.",
   },
   // C-A7 (문 c, "만들었는데 생각과 달라요"): 인터뷰 질문 묶음 — 유저가 쓰는 AI 채팅이 원래 의도를
