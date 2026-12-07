@@ -113,3 +113,17 @@ describe("2026-12-07 배포 교체로 끊긴 검수 — 안내로 보여 준다"
     assert.ok(dictionary);
   });
 });
+
+describe("2026-12-07 다시 확인을 누른 뒤의 기다림 — 무엇을 하는지 보여 준다", () => {
+  it("기준 정리 중 표시 · 누른 뒤에는 몇 초째인지 · 상한을 넘기면 더 기다리지 않는다", async () => {
+    const { readFileSync } = await import("node:fs");
+    const card = readFileSync(new URL("../src/components/IntentConfirmCard.tsx", import.meta.url), "utf8");
+    assert.match(card, /const RULER_WAIT_MAX_MS = 150_000;/);
+    assert.match(card, /await Promise\.race\(\[rulerRef\.current, new Promise\(\(resolve\) => setTimeout\(resolve, RULER_WAIT_MAX_MS\)\)\]\);/);
+    assert.match(card, /data-testid="ruler-waiting" role="status"/);
+    assert.match(card, /c\.rulerWaiting\.replace\("\{seconds\}", String\(waitSeconds\)\)/);
+    const dict = readFileSync(new URL("../src/i18n/dictionary.mjs", import.meta.url), "utf8");
+    assert.match(dict, /rulerWaiting: "확정하신 기준을 검수용으로 정리하고 있어요[^"]*자동으로 시작돼요\. \(\{seconds\}초째\)"/);
+    assert.match(dict, /rulerWaiting: "Getting your criteria ready[^"]*\(\{seconds\}s so far\)"/);
+  });
+});

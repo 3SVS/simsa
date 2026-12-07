@@ -323,7 +323,9 @@ describe("결함 3 — 문 (c)에서 확정한 뒤 '이 기준으로 다시 확�
   test("2026-11-29: 재확인은 기준 정리(미러 → 지시서)가 끝난 뒤에 나간다", () => {
     assert.match(cardSrc, /rulerRef\.current = mirrorThenBuildIntentRuler\(/);
     const re = cardSrc.slice(cardSrc.indexOf("async function recheckWithIntent()"));
-    assert.ok(re.indexOf("await rulerRef.current") > 0 && re.indexOf("await rulerRef.current") < re.indexOf("runVisualCheck("));
+    // 2026-12-07: 기다리되 상한(2분 30초)을 둔다 — 여전히 검수 요청보다 먼저다.
+    const waitAt = re.indexOf("await Promise.race([rulerRef.current,");
+    assert.ok(waitAt > 0 && waitAt < re.indexOf("runVisualCheck("));
   });
 
   test("안내 문구·버튼·진행 중 문구가 KO/EN 모두 있고, 개발 용어·숫자 점수가 없다", () => {
