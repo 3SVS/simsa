@@ -499,3 +499,30 @@ describe("2026-12-07 쓰기 막기 — 끊은 요청이 있었던 판정은 앱�
     assert.match(drv, /ERR_BLOCKED_BY_CLIENT/);
   });
 });
+
+describe("2026-12-07 프로덕션 Tribo — 추정 기준이 통과했으면 본 것을 말한다(판정은 그대로)", () => {
+  const should = (id) => ({ ...ac(id, "should", false) });
+  const res = (id, status, reasonCode) => ({ id, status, reason: "r", evidence: [], steps: 1, ...(reasonCode ? { reasonCode } : {}) });
+  it("판정은 그대로 확인 못 함이다 — 추정 기준의 통과로 긍정 판정을 내지 않는다(벤치마크 #1 규칙 유지)", () => {
+    const acs = [should("CORE-1"), should("R-1"), should("R-2")];
+    const v = P.decideAgentVerdict({ acs, results: [res("CORE-1", "not_verified", "write_not_allowed"), res("R-1", "pass"), res("R-2", "pass")] });
+    assert.deepEqual([v.decision, v.works, v.basis], ["Not Verified", null, "no_must_criteria"]);
+  });
+  it("리포트 한 줄이 '추정한 기준 n개'와 확정 권유를 말한다(KO/EN)", () => {
+    const acs = [should("R-1"), should("R-2")];
+    const input = { targetUrl: "https://x.example/", intent: "관리 화면", acs, acSource: "inferred_at_run", results: [res("R-1", "pass"), res("R-2", "pass")], sweep: null, signals: {}, loginDepth: "L3", loginMethod: "credentials" };
+    assert.match(P.buildAgentReport(input, "ko").oneLine, /추정한 기준 2개는 확인해 보니 문제가 없었어요.*판정하지 않았어요.*'맞나요\?'에서 체크/);
+    assert.match(P.buildAgentReport(input, "en").oneLine, /The 2 criteria we inferred from your app showed no problem/);
+    // 통과가 없거나 실패가 섞이면 종전 문장.
+    const none = { ...input, results: [res("R-1", "not_verified"), res("R-2", "not_verified")] };
+    assert.match(P.buildAgentReport(none, "ko").oneLine, /체크하신 항목이 없어서/);
+  });
+  it("보기만 확인의 안내: 한 일을 그대로 말한다 — '시험 기록을 남겼을 수 있어요'가 아니다", async () => {
+    assert.match(P.viewOnlyNote(true, "ko"), /아무것도 입력·제출하지 않았고.*바꾸는 요청은 막아/);
+    assert.match(P.viewOnlyNote(false, "ko"), /아무것도 입력·제출하지 않았어요/);
+    assert.doesNotMatch(P.viewOnlyNote(true, "ko") + P.viewOnlyNote(false, "en"), /남겼을 수|may have created/);
+    const { readFileSync } = await import("node:fs");
+    const run = readFileSync(new URL("../inspector-container/agent-run.mjs", import.meta.url), "utf8");
+    assert.match(run, /else if \(o\.readOnly === true\) report\.notes\.push\(pure\.viewOnlyNote\(writeBlockOn, locale\)\);/);
+  });
+});
