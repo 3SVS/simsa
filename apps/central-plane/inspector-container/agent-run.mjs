@@ -98,6 +98,7 @@ export async function runAgentInspection(o) {
 
   const signals = {};
   let loginDepth = "L1";
+  let writeBlockOn = false;
   let loginMethod = "none";
   let loginFailed = false;
   let handoverState = null;
@@ -184,6 +185,13 @@ export async function runAgentInspection(o) {
         await driver.goto(o.targetUrl);
       }
     }
+    // (2026-12-07) 보기만 모드로 로그인했으면 여기서부터 쓰기 요청을 브라우저에서 끊는다(agent-driver applyWriteBlock 머리말).
+    // 화면 점검이 건너뛰어져도 기준 확인 단계까지 걸려 있도록 로그인 직후에 켠다.
+    if (o.readOnly === true && loginDepth !== "L1" && typeof driver.setWriteBlock === "function") {
+      driver.setWriteBlock(true);
+      writeBlockOn = true;
+      plog("view-only + logged in → write requests blocked");
+    }
 
     // 실행 예산은 로그인(사람 대기) 뒤부터.
     deadline = o.budgetMs && o.budgetMs > 0 ? Date.now() + o.budgetMs : Infinity;
@@ -216,8 +224,12 @@ export async function runAgentInspection(o) {
       // 한 명에게 3포인트와 알림이 갔다. 로그인한 상태의 단추는 눌렀을 때 남의 기록을 바꿀 수 있다(좋아요·팔로우·신청…).
       // 보기만 모드로 로그인했으면 화면은 열어 보되 단추는 누르지 않는다. 로그인하지 않은 보기만 모드는 종전대로.
       const viewOnlyLoggedIn = o.readOnly === true && loginDepth !== "L1";
-      if (viewOnlyLoggedIn) plog("sweep:view-only + logged in → buttons not pressed");
-      sweep = await runSweep({ driver, pure, startUrl: o.targetUrl, until: Date.now() + sweepBudget, shot, plog, maxScreens: caps.maxScreens, maxButtons: viewOnlyLoggedIn ? 0 : Math.min(pure.SWEEP_MAX_BUTTONS, caps.maxScreens * 6) });
+      // (2026-12-07) 그 조합에서는 쓰기 요청을 브라우저에서 끊는다 — 그러면 단추를 눌러도 서버의 기록은 바뀌지 않으므로
+      // 화면 점검이 다시 단추를 눌러 볼 수 있다(장바구니 같은 브라우저 안의 변화는 그대로 본다). 드라이버가 막기를 지원하지
+      // 않으면(옛 가짜 드라이버) 종전대로 단추를 누르지 않는다.
+      const writeBlocked = viewOnlyLoggedIn && writeBlockOn;
+      if (viewOnlyLoggedIn && !writeBlocked) plog("sweep:view-only + logged in → buttons not pressed");
+      sweep = await runSweep({ driver, pure, startUrl: o.targetUrl, until: Date.now() + sweepBudget, shot, plog, maxScreens: caps.maxScreens, maxButtons: viewOnlyLoggedIn && !writeBlocked ? 0 : Math.min(pure.SWEEP_MAX_BUTTONS, caps.maxScreens * 6) });
       plog(`sweep screens=${sweep.screens.length} buttons=${sweep.buttons.length}`);
       syncProgress();
 
@@ -278,6 +290,7 @@ export async function runAgentInspection(o) {
         syncProgress();
       };
       for (const ac of acs) {
+        const blockedAtAcStart = driver.blockedWriteCount?.() ?? 0;
         // (H3) 남은 예산(행동·시간)이 40% 아래면 should 기준은 건너뛴다 — must 기준과 핵심 탐침에 예산을 쓴다.
         const budgetLeft = Math.min(1 - actionsUsed / Math.max(1, caps.maxActions), Number.isFinite(timeLeft()) ? timeLeft() / Math.max(1, runBudgetMs) : 1);
         if (ac.priority !== "must" && budgetLeft < 0.4) {
@@ -372,6 +385,13 @@ export async function runAgentInspection(o) {
           keepTrace(v, `${ac.id}#clock`);
           r = pure.mergeClockVariant(r, v, iso, locale);
           plog(`ac ${ac.id} clock-variant → ${v.status}`);
+        }
+        // (2026-12-07) 이 기준을 확인하는 동안 쓰기 요청을 끊었으면, 그 결과(통과든 실패든)는 앱의 실제 동작이 아니다 —
+        // "동의가 없어 확인 못 함"으로 둔다(통과로도 고장으로도 세지 않는다).
+        const blockedDuringAc = (driver.blockedWriteCount?.() ?? 0) - blockedAtAcStart;
+        if (blockedDuringAc > 0 && r.status !== "not_verified") {
+          plog(`ac ${ac.id} ${r.status} → not_verified(write_not_allowed): ${blockedDuringAc} write request(s) blocked`);
+          r = { ...r, status: "not_verified", reason: pure.reasonText("write_not_allowed", locale), reasonCode: "write_not_allowed", evidence: [] };
         }
         results.push(strip(r));
         syncProgress();
@@ -981,7 +1001,10 @@ export async function runSweep({ driver, pure, startUrl, until, shot, plog = () 
       }
       clicked.add(label);
       clicks += 1;
-      const p = await driver.probeButton(label, url);
+      const blockedBefore = driver.blockedWriteCount?.() ?? 0;
+      const p0 = await driver.probeButton(label, url);
+      // 이 단추가 보낸 쓰기 요청을 우리가 끊었으면, 반응이 없거나 오류가 난 것은 앱 탓이 아니다 — 판단하지 않는다.
+      const p = (driver.blockedWriteCount?.() ?? 0) > blockedBefore ? { outcome: "inconclusive", detail: "write_blocked" } : p0;
       buttons.push({ screen: url, label, outcome: p.outcome, ...(p.detail ? { detail: String(p.detail).slice(0, 200) } : {}) });
     }
   }

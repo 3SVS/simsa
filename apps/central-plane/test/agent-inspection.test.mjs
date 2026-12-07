@@ -468,6 +468,34 @@ describe("2026-12-05 코스나우 실측 — 보기만 모드로 로그인하면
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("../inspector-container/agent-run.mjs", import.meta.url), "utf8");
     assert.match(src, /const viewOnlyLoggedIn = o\.readOnly === true && loginDepth !== "L1";/);
-    assert.match(src, /maxButtons: viewOnlyLoggedIn \? 0 : /);
+    // 2026-12-07: 드라이버가 쓰기 막기를 지원하면 단추를 다시 누른다(서버의 기록은 바뀌지 않는다). 지원하지 않으면 종전대로 0.
+    assert.match(src, /maxButtons: viewOnlyLoggedIn && !writeBlocked \? 0 : /);
+    assert.match(src, /if \(o\.readOnly === true && loginDepth !== "L1" && typeof driver\.setWriteBlock === "function"\) \{\s*driver\.setWriteBlock\(true\);/);
+  });
+});
+
+describe("2026-12-07 쓰기 막기 — 끊은 요청이 있었던 판정은 앱의 동작이 아니다", async () => {
+  const { runSweep } = await import("../inspector-container/agent-run.mjs");
+  it("화면 점검: 단추가 보낸 쓰기 요청을 끊었으면 그 단추는 판단하지 않는다(inconclusive)", async () => {
+    let blocked = 0;
+    const driver = {
+      crashCount: () => 0, goto: async () => ({ status: 200 }), bodyText: async () => "목록 " + "내용 ".repeat(60), observe: async () => ({ consoleErrors: [] }), links: async () => [],
+      buttons: async () => ["도움돼요", "펼치기"],
+      probeButton: async (label) => { if (label === "도움돼요") blocked += 1; return { outcome: label === "도움돼요" ? "no_reaction" : "ok" }; },
+      blockedWriteCount: () => blocked,
+    };
+    const r = await runSweep({ driver, pure: P, startUrl: "https://x.example/", until: Date.now() + 5000, shot: async () => null, maxScreens: 2, maxButtons: 5 });
+    assert.deepEqual(r.buttons.map((b) => [b.label, b.outcome, b.detail ?? null]), [["도움돼요", "inconclusive", "write_blocked"], ["펼치기", "ok", null]]);
+    assert.equal(P.sweepBreakage(r).noReaction.length, 0);
+  });
+  it("러너 배선: 기준을 확인하는 동안 끊은 요청이 있으면 통과·실패를 '동의가 없어 확인 못 함'으로 낮춘다 · 로그인은 막지 않는다", async () => {
+    const { readFileSync } = await import("node:fs");
+    const run = readFileSync(new URL("../inspector-container/agent-run.mjs", import.meta.url), "utf8");
+    assert.match(run, /const blockedAtAcStart = driver\.blockedWriteCount\?\.\(\) \?\? 0;/);
+    assert.match(run, /if \(blockedDuringAc > 0 && r\.status !== "not_verified"\) \{[\s\S]{0,260}reasonCode: "write_not_allowed"/);
+    const drv = readFileSync(new URL("../inspector-container/agent-driver.mjs", import.meta.url), "utf8");
+    assert.match(drv, /if \(!writeBlock \|\| m === "GET" \|\| m === "HEAD" \|\| m === "OPTIONS"\) return route\.fallback\(\);/);
+    assert.match(drv, /const wasBlocking = writeBlock;\s*writeBlock = false;\s*try \{\s*return await this\.loginInner\(/);
+    assert.match(drv, /ERR_BLOCKED_BY_CLIENT/);
   });
 });
