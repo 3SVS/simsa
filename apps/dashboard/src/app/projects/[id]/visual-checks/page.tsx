@@ -16,6 +16,8 @@ import Link from "next/link";
 import { getProject } from "@/lib/mock-data";
 import { getLocalProject, getUserKey, loadExtendedProjectData, saveExtendedProjectData } from "@/lib/workflow-store";
 import { hasStoredWriteConsent, writeConsentPatch } from "@/lib/write-consent.mjs";
+import { LoginIntake } from "@/components/LoginIntake";
+import { DEFAULT_LOGIN_INTAKE, loginIntakeBody, loginIntakeFromStore, loginIntakeReady, loginIntakeToStore, type LoginIntakeValue } from "@/lib/login-intake.mjs";
 import { AppAddressStart } from "@/components/AppAddressStart";
 import { navLabelKey, screenAppView, sourceFacts } from "@/lib/project-steps.mjs";
 import { useAppPresence } from "@/lib/use-app-presence";
@@ -126,15 +128,20 @@ export default function VisualChecksPage() {
   // D-24 T-5: login-behind inspection is Basic+. Known free → the option says so before the
   // click (disabled + "See plans"); unknown (lookup failed) → the server's 402 answers.
   const [tier, setTier] = useState<"free" | "basic" | "pro" | "staff" | null>(null);
-  const signupNeedsPlan = tier === "free";
+  // [정정 2026-12-07] 로그인 뒤 검수는 무료 포함 모두에게 연다 — 플랜 안내로 막지 않는다.
+  const signupNeedsPlan = false;
   // 2026-10-05 agent 엔진 — 지금은 스태프 티어에만(서버도 스태프만 받는다). 로그인 갈래는 동의 체크 뒤에만 보낸다.
   const [agentOpts, setAgentOpts] = useState<AgentRunOptionsValue>(DEFAULT_AGENT_OPTIONS);
   // 오픈 베타 S2-min: 시험 데이터 동의(기본 꺼짐 — 서버가 없으면 읽기 전용으로 돈다).
   const [writeConsent, setWriteConsent] = useState(false);
   const [engineNotice, setEngineNotice] = useState<string | null>(null);
+  // 2026-12-07: 로그인해야 쓰는 앱인가 — 일반 사용자에게도 묻는다(전에 답한 것이 있으면 미리 채운다).
+  const [loginIntake, setLoginIntake] = useState<LoginIntakeValue>(DEFAULT_LOGIN_INTAKE);
   // 2026-12-04: 이 프로젝트에서 이미 동의했으면 체크된 채로 보인다(풀 수 있다).
   useEffect(() => {
-    setWriteConsent(hasStoredWriteConsent(loadExtendedProjectData(id)));
+    const ext = loadExtendedProjectData(id);
+    setWriteConsent(hasStoredWriteConsent(ext));
+    setLoginIntake(loginIntakeFromStore(ext?.loginProfile));
   }, [id]);
   const [live, setLive] = useState<{ runId: string; token: string } | null>(null);
   const isStaff = tier === "staff";
@@ -221,7 +228,7 @@ export default function VisualChecksPage() {
     setSubmitting(true);
     setNotice(null);
     const trimmedIntent = intent.trim();
-    if (!isStaff) saveExtendedProjectData(id, writeConsentPatch(writeConsent, new Date().toISOString()));
+    if (!isStaff) saveExtendedProjectData(id, { ...writeConsentPatch(writeConsent, new Date().toISOString()), loginProfile: loginIntakeToStore(loginIntake) });
     const res = await runVisualCheck(id, {
       userKey,
       locale,
@@ -229,6 +236,7 @@ export default function VisualChecksPage() {
       ...(withSignup && signupAvailable && !signupNeedsPlan ? { withSignup: true } : {}),
       ...(isStaff ? agentRunBody(agentOpts) : {}),
       ...(!isStaff && writeConsent ? { writeConsent: true as const } : {}),
+      ...(!isStaff ? loginIntakeBody(loginIntake) : {}),
     });
     setSubmitting(false);
     if (res.ok) {
@@ -325,12 +333,13 @@ export default function VisualChecksPage() {
         )}
 
         {isStaff && <AgentRunOptions value={agentOpts} onChange={setAgentOpts} locale={locale === "en" ? "en" : "ko"} />}
+        {!isStaff && <LoginIntake value={loginIntake} onChange={setLoginIntake} locale={locale === "en" ? "en" : "ko"} allowHandover />}
         {!isStaff && <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />}
         {engineNotice && <div className="callout callout-info mt-3">{engineNotice}</div>}
 
         <button
           onClick={handleRun}
-          disabled={submitting || buttonState.disabled || (isStaff && !agentOptionsReady(agentOpts))}
+          disabled={submitting || buttonState.disabled || (isStaff && !agentOptionsReady(agentOpts)) || (!isStaff && !loginIntakeReady(loginIntake))}
           // 2026-10-04 여정 감사 P2: 꺼지는 경우는 "보내는 중"이거나 "앞선 검수가 도는 중" — 둘 다 일하는 중이다(aria-busy).
           // 이유 문장(runActiveNotice)을 버튼에 묶어 둔다 — 왜 안 눌리는지 모르는 버튼을 남기지 않는다(#588과 같은 원칙).
           aria-busy={submitting || hasActiveRun}

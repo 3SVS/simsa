@@ -57,14 +57,36 @@ export const AGENT_COPY = {
 /** 요청 본문·실행 가능 여부 — 순수 함수는 lib(테스트 고정). 동의가 없으면 로그인 갈래를 보내지 않는다. */
 export { agentRunBody, agentOptionsReady } from "@/lib/agent-run-body.mjs";
 
-export function AgentRunOptions({ value, onChange, locale }: { value: AgentRunOptionsValue; onChange: (v: AgentRunOptionsValue) => void; locale: "ko" | "en" }) {
-  const c = AGENT_COPY[locale === "en" ? "en" : "ko"];
+/** 2026-12-07: 일반 사용자에게 보일 때의 제목·설명(스태프 시험 문구 대신). 나머지 문구는 같다. */
+const PUBLIC_HEAD = {
+  ko: { title: "로그인해서 확인하기", desc: "로그인 뒤 화면까지 들어가 기준대로 하나씩 확인해요.", none: "지금은 로그인 전 화면만 확인" },
+  en: { title: "Check while signed in", desc: "We go in behind sign-in and check each criterion.", none: "For now, check only the screens before sign-in" },
+} as const;
+
+export function AgentRunOptions({
+  value,
+  onChange,
+  locale,
+  audience = "staff",
+  modes,
+}: {
+  value: AgentRunOptionsValue;
+  onChange: (v: AgentRunOptionsValue) => void;
+  locale: "ko" | "en";
+  audience?: "staff" | "public";
+  /** 보여 줄 갈래(기본: 전부). */
+  modes?: readonly AgentLoginMode[];
+}) {
+  const L = locale === "en" ? "en" : "ko";
+  const base = AGENT_COPY[L];
+  const c = audience === "public" ? { ...base, title: PUBLIC_HEAD[L].title, desc: PUBLIC_HEAD[L].desc, modes: { ...base.modes, none: PUBLIC_HEAD[L].none } } : base;
+  const shown = modes ?? (Object.keys(c.modes) as AgentLoginMode[]);
   const set = (patch: Partial<AgentRunOptionsValue>) => onChange({ ...value, ...patch });
   return (
     <fieldset className="mt-4 space-y-2 rounded border border-gray-200 p-3" data-testid="agent-run-options">
       <legend className="px-1 text-xs font-medium text-gray-600">{c.title}</legend>
       <p className="text-xs text-gray-500">{c.desc}</p>
-      {(Object.keys(c.modes) as AgentLoginMode[]).map((m) => (
+      {shown.map((m) => (
         <label key={m} className="flex items-center gap-2 text-sm text-gray-700">
           <input type="radio" name="agent-login-mode" checked={value.loginMode === m} onChange={() => set({ loginMode: m, consent: false })} />
           {c.modes[m]}

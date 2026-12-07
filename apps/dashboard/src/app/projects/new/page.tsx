@@ -14,6 +14,8 @@ import {
   deleteProject,
 } from "@/lib/workflow-store";
 import { writeConsentPatch } from "@/lib/write-consent.mjs";
+import { LoginIntake } from "@/components/LoginIntake";
+import { DEFAULT_LOGIN_INTAKE, loginIntakeBody, loginIntakeFromStore, loginIntakeReady, loginIntakeToStore, type LoginIntakeValue } from "@/lib/login-intake.mjs";
 import { stackProfilePatch } from "@/lib/stack-profile.mjs";
 import { fetchProjectQuota, saveProjectToDb, type ProjectQuota } from "@/lib/workspace-check-api";
 import { blockedFromQuota, quotaRemainingText, type ProjectLimitInfo } from "@/lib/project-quota.mjs";
@@ -154,6 +156,8 @@ function NewProjectInner() {
   const [isCreatingCode, setIsCreatingCode] = useState(false);
   // 오픈 베타 S2-min: 첫 자동 검사에도 시험 데이터 동의(기본 꺼짐). 켜야 입력·제출까지 해 본다.
   const [writeConsent, setWriteConsent] = useState(false);
+  // 2026-12-07: 시작할 때 먼저 묻는다 — 로그인해야 쓰는 앱인가(LoginIntake).
+  const [loginIntake, setLoginIntake] = useState<LoginIntakeValue>(DEFAULT_LOGIN_INTAKE);
 
   function toggleBuiltWith(tool: string) {
     setBuiltWithTools((prev) => (prev.includes(tool) ? prev.filter((x) => x !== tool) : [...prev, tool]));
@@ -487,8 +491,8 @@ function NewProjectInner() {
     // 실패는 삼킨다 — 검수는 프로젝트 화면에서 언제든 다시 걸 수 있고, 여기서
     // 막으면 사용자가 아무 데도 못 간다.
     if (parsed.type === "website" && connected?.ok) {
-      saveExtendedProjectData(id, writeConsentPatch(writeConsent, new Date().toISOString()));
-      const first = await runVisualCheck(id, { userKey, locale, ...(writeConsent ? { writeConsent: true as const } : {}) }).catch(() => null);
+      saveExtendedProjectData(id, { ...writeConsentPatch(writeConsent, new Date().toISOString()), loginProfile: loginIntakeToStore(loginIntake) });
+      const first = await runVisualCheck(id, { userKey, locale, ...(writeConsent ? { writeConsent: true as const } : {}), ...loginIntakeBody(loginIntake) }).catch(() => null);
       // Train W — W-2: 단, 오늘 상한·일시 중지는 삼키지 않는다. 사용자는 검수가 시작된 줄
       // 알고 기다리게 된다 — 공손한 실패가 가장 나쁜 침묵이다. 나머지 실패는 종전대로.
       // #558 검증 P2-4: 사용자 잘못이 아니므로 빨간 error가 아닌 info 톤, 바로 화면을 옮기므로
@@ -742,12 +746,15 @@ function NewProjectInner() {
               )}
 
               {parsedSubmission?.ok && parsedSubmission.type === "website" && (
-                <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />
+                <>
+                  <LoginIntake value={loginIntake} onChange={setLoginIntake} locale={locale === "en" ? "en" : "ko"} />
+                  <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />
+                </>
               )}
 
               <button
                 onClick={() => void handleSubmitArtifact()}
-                disabled={isCreatingCode}
+                disabled={isCreatingCode || !loginIntakeReady(loginIntake)}
                 aria-busy={isCreatingCode}
                 data-loading={isCreatingCode}
                 className="btn btn-primary mt-6 w-full py-3"

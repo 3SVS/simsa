@@ -1235,27 +1235,29 @@ test("T-4 베이직의 월 몫(10)은 하루 상한(5)보다 크다 — 6번째�
   assert.equal(r6.json.tier, "basic");
 });
 
-test("T-5 무료 사용자의 로그인 뒤 검수 → 402 plan_required · 행·몫·컨테이너 0 · 공개 화면 검수는 그대로", async () => {
+// [정정 2026-12-07, D-24.4 PILOT] 로그인 뒤 검수는 무료 포함 모두에게 연다(Bae "무료 포함 전부에게"). 종전엔 402 plan_required(베이직부터)였다.
+test("T-5 [정정 12-07] 무료 사용자도 로그인 뒤 검수를 보낸다 — 일회용 계정 가입 · 시험 계정 로그인(agent 엔진)", async () => {
   const calls = [];
   const db = koDb({ planGrant: null });
-  const env = makeEnv({ db, inspector: acceptingNs(calls), vars: { PROBE_MAIL_DOMAIN: "probe.example.dev" } });
+  const env = makeEnv({ db, inspector: acceptingNs(calls), vars: { PROBE_MAIL_DOMAIN: "probe.example.dev", CONCLAVE_TOKEN_KEK: Buffer.alloc(32, 7).toString("base64") } });
   const r = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER, withSignup: true });
-  assert.equal(r.status, 402);
-  assert.deepEqual(
-    { error: r.json.error, feature: r.json.feature, tier: r.json.tier },
-    { error: "plan_required", feature: "login_behind_inspection", tier: "free" },
-  );
-  assert.match(r.json.message, /베이직/);
-  const en = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER, withSignup: true, locale: "en" });
-  assert.match(en.json.message, /Basic plan/);
-  assert.doesNotMatch(en.json.message, /[가-힣]/);
-  assert.equal(db.state.checks.length, 0);
-  assert.equal(calls.length, 0);
-  // 402는 하루 몫을 쓰지 않았다 — 공개 화면 검수 3회가 모두 된다.
-  for (let i = 1; i <= 3; i++) {
-    assert.equal((await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER })).status, 202, `L1 run #${i}`);
-    finishAllChecks(db);
-  }
+  assert.equal(r.status, 202, JSON.stringify(r.json).slice(0, 200));
+  assert.equal(calls.length, 1);
+  finishAllChecks(db);
+  // 시험 계정: 무료·공개 스위치 꺼짐이어도 agent 엔진으로 간다. 동의 없이는 받지 않는다.
+  const noConsent = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER, loginMode: "credentials", testCredentials: { username: "tester@example.com", password: "pw-1234" } });
+  assert.equal(noConsent.status, 400);
+  assert.equal(noConsent.json.error, "consent_required");
+  const cred = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER, loginMode: "credentials", testCredentials: { username: "tester@example.com", password: "pw-1234", consent: true } });
+  assert.equal(cred.status, 202, JSON.stringify(cred.json).slice(0, 200));
+  assert.equal(cred.json.engine, "agent");
+  // 로그인 요청이 없는 무료 검수는 여전히 기본 검사다(agent를 직접 고르면 403).
+  finishAllChecks(db);
+  const plain = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER });
+  assert.equal(plain.status, 202);
+  assert.notEqual(plain.json.engine, "agent");
+  finishAllChecks(db);
+  assert.equal((await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER, engine: "agent" })).status, 403);
 });
 
 test("T-5 베이직은 로그인 뒤 검수를 보낸다(컨테이너 페이로드에 가입 정보)", async () => {

@@ -31,6 +31,8 @@ import { WriteConsentCheckbox } from "@/components/WriteConsentCheckbox";
 import { mirrorLocalProjectToDb } from "@/lib/project-mirror";
 import { getUserKey, saveExtendedProjectData } from "@/lib/workflow-store";
 import { writeConsentPatch } from "@/lib/write-consent.mjs";
+import { LoginIntake } from "@/components/LoginIntake";
+import { DEFAULT_LOGIN_INTAKE, loginIntakeBody, loginIntakeReady, loginIntakeToStore, type LoginIntakeValue } from "@/lib/login-intake.mjs";
 import { APP_ADDRESS_ANCHOR } from "@/lib/project-steps.mjs";
 import {
   normalizeAppAddress,
@@ -60,6 +62,7 @@ export function AppAddressStart({
   const [working, setWorking] = useState(false);
   // 오픈 베타 S2-min: 첫 검사에도 시험 데이터 동의(기본 꺼짐).
   const [writeConsent, setWriteConsent] = useState(false);
+  const [loginIntake, setLoginIntake] = useState<LoginIntakeValue>(DEFAULT_LOGIN_INTAKE);
   const [errorKey, setErrorKey] = useState<ErrorKey | null>(null);
   // The address already registered in THIS attempt — so a retry after a failed
   // start reuses it instead of adding the same address again.
@@ -115,8 +118,8 @@ export function AppAddressStart({
       saved.current = { url: norm.url, sourceId };
     }
 
-    saveExtendedProjectData(projectId, writeConsentPatch(writeConsent, new Date().toISOString()));
-    const run = await runVisualCheck(projectId, { userKey, locale, sourceId, ...(writeConsent ? { writeConsent: true as const } : {}) });
+    saveExtendedProjectData(projectId, { ...writeConsentPatch(writeConsent, new Date().toISOString()), loginProfile: loginIntakeToStore(loginIntake) });
+    const run = await runVisualCheck(projectId, { userKey, locale, sourceId, ...(writeConsent ? { writeConsent: true as const } : {}), ...loginIntakeBody(loginIntake) });
     if (run.ok) {
       router.push(`/projects/${projectId}/visual-checks/${run.check.id}`);
       return;
@@ -157,12 +160,13 @@ export function AppAddressStart({
         />
         <button
           type="submit"
-          disabled={working}
+          disabled={working || !loginIntakeReady(loginIntake)}
           className={`btn btn-md ${emphasis === "secondary" ? "btn-secondary" : "btn-primary"} flex-shrink-0 disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {working ? cc.addUrlStarting : cc.addUrlStart}
         </button>
       </div>
+      <LoginIntake value={loginIntake} onChange={setLoginIntake} locale={locale === "en" ? "en" : "ko"} />
       <WriteConsentCheckbox checked={writeConsent} onChange={setWriteConsent} locale={locale === "en" ? "en" : "ko"} />
       {errorKey && (
         <p id={`${APP_ADDRESS_ANCHOR}-error`} role="alert" className="mt-2 text-sm text-red-600">

@@ -347,12 +347,12 @@ describe("0074 plan_grants 티어 — 실제 SQLite", async () => {
 // ─── D-24 T-4 · T-5 표 수치 · 천장 · 월 창 ─────────────────────────────────────
 
 describe("D-24 T-4·T-5 표 (D-24.4 [PILOT])", () => {
-  it("검수 하루 5/10/50([정정 2026-12-05] 무료 3 → 5) · 수리 월 3/10/30 · 지시서 하루 2/5/20 · 로그인 뒤 검수는 베이직부터", () => {
+  it("검수 하루 5/10/50([정정 2026-12-05] 무료 3 → 5) · 수리 월 3/10/30 · 지시서 하루 2/5/20 · 로그인 뒤 검수는 모든 티어([정정 2026-12-07])", () => {
     const pick = (t) => {
       const e = entitlementsFor(t);
       return [e.inspectionsPerDay, e.repairsPerMonth, e.devSpecsPerDay, e.loginBehindInspection];
     };
-    assert.deepEqual(pick("free"), [5, 3, 2, false]);
+    assert.deepEqual(pick("free"), [5, 3, 2, true]); // [정정 2026-12-07] 로그인 뒤 검수는 무료 포함 모두에게
     assert.deepEqual(pick("basic"), [10, 10, 5, true]);
     assert.deepEqual(pick("pro"), [50, 30, 20, true]);
     assert.deepEqual(pick("staff"), [200, 200, 200, true]);

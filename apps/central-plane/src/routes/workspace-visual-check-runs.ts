@@ -718,18 +718,36 @@ export function createWorkspaceVisualCheckRunRoutes(): Hono<{ Bindings: Env }> {
     if (engineV2 && loginRequested) {
       return c.json({ ok: false, error: "engine_v2_login_unsupported" }, 400);
     }
+    // 2026-12-07 (Bae "무료 포함 전부에게"): 시험 계정·직접 로그인으로 **로그인 뒤를 보는 검수**는 누구나 agent 엔진으로 돈다 —
+    // 기본 검사는 로그인 뒤에서 아무것도 하지 못한다(12-05 Tribo 실측). 로그인 없는 검수는 종전대로(공개 스위치·스태프).
+    // 일회용 계정 자동 가입(withSignup)은 기본 검사의 갈래라 여기 넣지 않는다.
+    const agentLoginRequested = bodyRec["loginMode"] === "credentials" || bodyRec["loginMode"] === "handover" || bodyRec["testCredentials"] !== undefined;
     // 오픈 베타: 공개 스위치가 켜지면 모든 사용자의 기본 검수가 agent 엔진(스태프는 늘 켜짐).
-    const agentAllowed = isStaff || agentPublicOn(c.env);
+    const agentAllowed = isStaff || agentPublicOn(c.env) || agentLoginRequested;
     if (requestedEngine === "agent" && !agentAllowed) {
       return c.json({ ok: false, error: "engine_staff_only", tier }, 403);
     }
     let useAgent =
       agentAllowed &&
       requestedEngine !== "classic" &&
-      (requestedEngine === "agent" || engineV2 || wasAgentRun(sourceCheck) || agentPublicOn(c.env) || (isStaff && c.env.INSPECTION_ENGINE === "agent"));
+      (requestedEngine === "agent" || engineV2 || agentLoginRequested || wasAgentRun(sourceCheck) || agentPublicOn(c.env) || (isStaff && c.env.INSPECTION_ENGINE === "agent"));
     // 서비스 하루 예산: 다 쓰면 스태프가 아닌 새 런은 기본 검수로(정직한 안내 — 조용한 실패 없음).
     let fallbackNote: string | null = null;
     if (useAgent && !isStaff && (await agentDailyBudgetReached(c.env))) {
+      // 로그인 뒤를 보겠다는 요청은 기본 검사로 대신할 수 없다 — 조용히 낮추지 않고, 오늘은 안 된다고 말한다(횟수는 깎지 않는다).
+      if (agentLoginRequested) {
+        const en = locale === "en";
+        return c.json(
+          {
+            ok: false,
+            error: "agent_budget_exhausted",
+            message: en
+              ? "Today's capacity for checks behind sign-in is used up. Please try again tomorrow — checks of the public screens still work."
+              : "오늘은 로그인 뒤 검수에 쓸 수 있는 몫이 모두 찼어요. 내일 다시 시도해 주세요 — 공개된 화면 검수는 지금도 할 수 있어요.",
+          },
+          503,
+        );
+      }
       useAgent = false;
       fallbackNote = AGENT_FALLBACK_NOTES.daily_budget[locale];
     }
