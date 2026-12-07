@@ -93,3 +93,23 @@ describe("2026-10-19 given 셋업 미동의도 같은 버튼으로 푼다", () =
     assert.equal(reportNeedsWriteConsent({ engine: "agent", acTable: [{ id: "A3", status: "not_verified", reasonCode: "precondition_not_met" }] }), false);
   });
 });
+
+describe("2026-12-07 배포 교체로 끊긴 검수 — 안내로 보여 준다", () => {
+  it("서버가 남긴 머리말로 알아본다", async () => {
+    const { isInterruptedCheck } = await import("../src/lib/visual-check-view.mjs");
+    assert.equal(isInterruptedCheck({ error: "[interrupted] inspector container was killed by SIGTERM mid-run (deploy rollout or sleepAfter)" }), true);
+    assert.equal(isInterruptedCheck({ error: "inspection failed" }), false);
+    assert.equal(isInterruptedCheck({}), false);
+    assert.equal(isInterruptedCheck(null), false);
+  });
+  it("화면: 끊긴 검수는 오류가 아니라 안내(횟수를 빼지 않았다고 말한다) · KO/EN 문구가 있다", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync(new URL("../src/app/projects/[id]/visual-checks/[runId]/page.tsx", import.meta.url), "utf8");
+    assert.match(page, /isInterruptedCheck\(check\.report\) \? \(\s*<div className="callout callout-info" data-testid="check-interrupted">/);
+    const { dictionary } = await import("../src/i18n/dictionary.mjs").then((m) => ({ dictionary: m.dictionary ?? m.default ?? m }));
+    const src = readFileSync(new URL("../src/i18n/dictionary.mjs", import.meta.url), "utf8");
+    assert.match(src, /interruptedBody: "검사 서버를 업데이트하는 중이라[^"]*오늘 횟수에서는 빼지 않았어요/);
+    assert.match(src, /interruptedBody: "Our inspection server was being updated[^"]*did not count against today's checks/);
+    assert.ok(dictionary);
+  });
+});

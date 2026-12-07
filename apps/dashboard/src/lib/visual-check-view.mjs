@@ -195,3 +195,11 @@ export function inspectionDepth(facts) {
   const nextStep = !hasUrl ? "add_url" : !hasRepo ? "add_repo" : null;
   return { level, hasUrl, hasRepo, nextStep };
 }
+
+/**
+ * 2026-12-07: 서버가 "[interrupted]" 머리말로 남긴 실패 — 검사 서버 교체로 검수가 중간에 끊긴 것이다(사용자 잘못 아님,
+ * 하루 횟수도 돌려줬다). 화면은 일반 실패 문구 대신 다시 시도 안내를 보여 준다.
+ */
+export function isInterruptedCheck(report) {
+  return !!report && typeof report === "object" && typeof report.error === "string" && report.error.startsWith("[interrupted]");
+}

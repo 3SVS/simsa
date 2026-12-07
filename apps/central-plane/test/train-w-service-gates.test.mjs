@@ -1268,3 +1268,48 @@ test("T-5 베이직은 로그인 뒤 검수를 보낸다(컨테이너 페이로�
   assert.equal(calls.length, 1);
   assert.match(JSON.stringify(calls[0].body), /probe\.example\.dev/);
 });
+
+// ─── 2026-12-07 배포 교체로 끊긴 검수 — 하루 몫을 돌려준다 ─────────────────────────────
+test("끊긴 검수(errorCode interrupted)는 실패로 닫되 사용자 하루 몫을 돌려준다 — 같은 콜백이 두 번 와도 한 번만", async () => {
+  const calls = [];
+  const db = koDb({ planGrant: null });
+  const env = makeEnv({ db, inspector: acceptingNs(calls) });
+  const first = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER });
+  assert.equal(first.status, 202);
+  const runId = first.json.check.id;
+  const cb = { runId, ok: false, errorCode: "interrupted", error: "inspector container was killed by SIGTERM mid-run (deploy rollout or sleepAfter)" };
+  const r1 = await req(env, "POST", "/internal/visual-check-done", cb, { authorization: `Bearer ${TOKEN}` });
+  assert.equal(r1.status, 200);
+  assert.deepEqual([r1.json.status, r1.json.interrupted], ["failed", true]);
+  const row = db.state.checks.find((c) => c.id === runId);
+  assert.equal(row.status, "failed");
+  // 저장되는 문장의 머리말이 화면(대시보드 isInterruptedCheck)과 같은 표지다.
+  assert.equal((await import("../dist/routes/workspace-visual-check-runs.js")).INTERRUPTED_ERROR_PREFIX, "[interrupted]");
+  // 같은 콜백이 한 번 더 — 이미 닫힌 런이라 다시 돌려주지 않는다.
+  const r2 = await req(env, "POST", "/internal/visual-check-done", cb, { authorization: `Bearer ${TOKEN}` });
+  assert.equal(r2.json.interrupted, undefined);
+  // 돌려받았으므로 오늘 5번을 온전히 쓸 수 있고, 6번째에서 막힌다(두 번 돌려줬다면 6번째도 통과했을 것이다).
+  for (let i = 1; i <= 5; i++) {
+    const r = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER });
+    assert.equal(r.status, 202, `끊긴 검수 뒤 run #${i}`);
+    finishAllChecks(db);
+  }
+  assert.equal((await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER })).status, 429);
+});
+
+test("옛 컨테이너(코드 없음)의 끊긴 문장도 알아본다 · 보통 실패는 몫을 돌려주지 않는다", async () => {
+  const { isInterruptedFailure } = await import("../dist/routes/workspace-visual-check-runs.js");
+  assert.equal(isInterruptedFailure(undefined, "inspector container was killed by SIGTERM mid-run (deploy rollout or sleepAfter)"), true);
+  assert.equal(isInterruptedFailure("interrupted", ""), true);
+  assert.equal(isInterruptedFailure(undefined, "inspection timed out after 240s"), false);
+  const calls = [];
+  const db = koDb({ planGrant: null });
+  const env = makeEnv({ db, inspector: acceptingNs(calls) });
+  const first = await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER });
+  await req(env, "POST", "/internal/visual-check-done", { runId: first.json.check.id, ok: false, error: "inspection timed out after 240s" }, { authorization: `Bearer ${TOKEN}` });
+  for (let i = 1; i <= 4; i++) {
+    assert.equal((await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER })).status, 202, `run #${i}`);
+    finishAllChecks(db);
+  }
+  assert.equal((await req(env, "POST", runPath(KO_PROJECT), { userKey: KO_USER })).status, 429, "보통 실패는 1회로 센다");
+});
