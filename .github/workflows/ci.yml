@@ -86,6 +86,7 @@ jobs:
         run: npm install --no-save --no-audit --no-fund
       - name: Run real-browser tests (a skip is a failure here)
         working-directory: apps/central-plane
+        shell: bash
         run: |
           set -o pipefail
           node --test test/agent-driver-browser.test.mjs test/inspector-server-local.test.mjs | tee browser-tests.log
