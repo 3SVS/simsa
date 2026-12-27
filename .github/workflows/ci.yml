@@ -56,11 +56,16 @@ jobs:
 
   # 2026-12-28 — the real-browser tests of the inspection engines. They skip
   # themselves when playwright is missing, and CI never installed it, so the
-  # engine's browser behavior was "not measured" on every PR. This job installs
-  # the SAME pinned playwright the production container uses
-  # (inspector-container/package.json) and fails if any of them skips.
+  # engine's browser behavior was "not measured" on every PR. This job runs
+  # inside the SAME playwright image the production inspector container is built
+  # from (inspector-container/Dockerfile — the tag must match; a test pins it),
+  # so the browser is the production browser, and fails if any test skips.
+  # (Installing the pinned playwright on ubuntu-latest does not work: 1.60 has
+  # no Chromium build for the runner's OS.)
   browser-tests:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -74,11 +79,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build central-plane (+ deps)
         run: pnpm turbo run build --filter @simsa/central-plane
-      - name: Install the container's pinned playwright + Chromium
+      - name: Install the container's pinned playwright (browsers come with the image)
         working-directory: apps/central-plane/inspector-container
-        run: |
-          npm install --no-save --no-audit --no-fund
-          npx playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm install --no-save --no-audit --no-fund
       - name: Run real-browser tests (a skip is a failure here)
         working-directory: apps/central-plane
         run: |
