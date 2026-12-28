@@ -89,5 +89,5 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          node --test test/agent-driver-browser.test.mjs test/inspector-server-local.test.mjs | tee browser-tests.log
+          node --test test/agent-driver-browser.test.mjs test/inspector-server-local.test.mjs test/fixture-regression.test.mjs | tee browser-tests.log
           grep -q '^# skipped 0$' browser-tests.log || { echo "::error::a real-browser test was skipped — playwright did not load"; exit 1; }

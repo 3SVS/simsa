@@ -12,6 +12,6 @@ test("CI runs the engines' real-browser tests with the container's pinned playwr
   const prodImage = /FROM\s+(mcr\.microsoft\.com\/playwright:v[\d.]+-\w+)/.exec(dockerfile)?.[1];
   assert.ok(prodImage, "production Dockerfile uses a pinned playwright base image");
   assert.ok(job.includes(`image: ${prodImage}`), "CI browser job runs in the production base image");
-  for (const f of ["test/agent-driver-browser.test.mjs", "test/inspector-server-local.test.mjs"]) assert.ok(job.includes(f), f);
+  for (const f of ["test/agent-driver-browser.test.mjs", "test/inspector-server-local.test.mjs", "test/fixture-regression.test.mjs"]) assert.ok(job.includes(f), f);
   assert.match(job, /# skipped 0/);
 });
