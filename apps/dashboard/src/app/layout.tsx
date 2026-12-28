@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { ToastProvider } from "@/components/Toast";
@@ -12,8 +12,9 @@ import { BRAND } from "@/lib/brand.mjs";
 
 // A distinctive grotesk (not Inter/system) is the single biggest signal that a UI
 // was designed, not AI-defaulted. Geist Sans for text, Geist Mono for code/identifiers.
-const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+// Self-hosted (src/fonts, OFL-1.1): the build must not fetch Google Fonts.
+const geistSans = localFont({ src: "../fonts/geist-latin-wght-normal.woff2", variable: "--font-geist-sans", weight: "100 900" });
+const geistMono = localFont({ src: "../fonts/geist-mono-latin-wght-normal.woff2", variable: "--font-geist-mono", weight: "100 900" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://app.trysimsa.com"),

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Crimson_Pro, JetBrains_Mono, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const SITE_URL = "https://conclave-ai.dev";
@@ -13,33 +13,35 @@ const SITE_URL = "https://conclave-ai.dev";
 //   - Newsreader Italic: secondary italic voice — used for pulled
 //     quotes and emphasis where Crimson italic would be too uniform.
 //   - JetBrains Mono: kept for cli, version markers, numerics.
-const fontDisplay = Bodoni_Moda({
-  subsets: ["latin"],
+// Self-hosted (src/fonts, OFL-1.1) — the build must not fetch Google Fonts: that fetch
+// failed intermittently in CI and turned main red for unrelated changes.
+const fontDisplay = localFont({
+  src: "../fonts/bodoni-moda-latin-wght-normal.woff2",
   display: "swap",
   variable: "--font-display",
-  weight: ["400", "500", "700", "800", "900"],
+  weight: "400 900",
 });
 
-const fontBody = Crimson_Pro({
-  subsets: ["latin"],
+const fontBody = localFont({
+  src: "../fonts/crimson-pro-latin-wght-normal.woff2",
   display: "swap",
   variable: "--font-serif-body",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "200 900",
 });
 
-const fontItalic = Newsreader({
-  subsets: ["latin"],
+const fontItalic = localFont({
+  src: "../fonts/newsreader-latin-wght-italic.woff2",
   display: "swap",
   variable: "--font-italic",
-  style: ["italic"],
-  weight: ["400", "500", "600"],
+  style: "italic",
+  weight: "200 800",
 });
 
-const fontMono = JetBrains_Mono({
-  subsets: ["latin"],
+const fontMono = localFont({
+  src: "../fonts/jetbrains-mono-latin-wght-normal.woff2",
   display: "swap",
   variable: "--font-mono",
-  weight: ["400", "500", "700"],
+  weight: "100 800",
 });
 
 export const metadata: Metadata = {

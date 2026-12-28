@@ -112,7 +112,9 @@ describe("agent 드라이버 — 실제 브라우저", { skip }, () => {
   it("(v2 S4d F2) 이름 없는 입력칸은 placeholder로 관찰 목록에 오르고, 그 placeholder로 채울 수 있다", async () => {
     await driver.goto(base + "/nolabel");
     const o = await driver.observe();
-    assert.match(o.aria, /- spinbutton\n/, "접근성 트리에는 이름이 없다(이 테스트의 전제)");
+    // 전제: 고정 버전(1.60)의 접근성 트리에는 이 칸의 이름이 없다. 더 새 브라우저 라이브러리(1.63~)는 placeholder를
+    // 이름으로 싣는다 — 그 경우에도 아래 두 단언(관찰 목록·placeholder로 채우기)은 그대로 지켜져야 한다.
+    assert.match(o.aria, /- spinbutton\n|spinbutton "예: 5"/, "접근성 트리에 이 칸이 있다(이름은 버전에 따라 없거나 placeholder)");
     assert.deepEqual(o.fields, ['spinbutton placeholder="예: 5"']);
     const r = await driver.act({ type: "fill", target: { placeholder: "예: 5" }, value: "10" });
     assert.equal(r.ok, true, r.note);

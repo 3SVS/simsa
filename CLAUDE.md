@@ -42,6 +42,8 @@ Single test file — drop into the package and run node directly:
 cd packages/core && node --test test/council.test.mjs
 ```
 
+A package's tests may import a sibling package's `dist/` (central-plane imports `packages/agent-worker` and `apps/hosting-dispatch`). Run `pnpm build` first, or go through Turbo — otherwise those tests fail with `ERR_MODULE_NOT_FOUND`, which is an unbuilt sibling, not a broken test.
+
 Tests use `node --test` only — **never add Jest or Vitest**. Mock at the seam (inject `fetch`, `spawn`, LLM clients) so tests don't hit the network.
 
 ## Releases

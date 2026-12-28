@@ -34,6 +34,16 @@ on:
         description: 'Type "deploy" to confirm a production deploy'
         required: true
         default: ''
+      ci-gate:
+        description: 'enforce = deploy only if ci succeeded on this commit (default). skip = emergency only, logged.'
+        required: false
+        default: 'enforce'
+        type: choice
+        options: [enforce, skip]
+
+permissions:
+  contents: read
+  actions: read
 
 concurrency:
   group: deploy-central-plane
@@ -52,6 +62,20 @@ jobs:
           exit 1
 
       - uses: actions/checkout@v5
+
+      # 2026-12-28 — "CI green, then deploy" as a step, not a habit. Runs before
+      # anything touches production (R2, D1 migrations, the Worker). Fail-closed.
+      # See apps/central-plane/scripts/ci-green-gate.mjs.
+      - name: Gate — refuse to deploy unless ci succeeded on this commit
+        if: inputs.ci-gate != 'skip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/central-plane/scripts/ci-green-gate.mjs
+
+      - name: CI gate SKIPPED (emergency override)
+        if: inputs.ci-gate == 'skip'
+        run: echo "::warning::ci-gate=skip — this deploy did not check CI for ${GITHUB_SHA}. Say why in the deploy report."
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
