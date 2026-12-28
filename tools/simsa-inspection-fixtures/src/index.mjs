@@ -13,6 +13,8 @@
 import { INTENT_MISMATCH_INDEX, INTENT_MISMATCH_ROUTES } from "./intent-mismatch.mjs";
 // 2026-10-04 파일럿 사전 실측에서 틀린 유형(F9~F12) — 정답지: docs/pilot-2026-10/pilot-classes-answer-key.md
 import { PILOT_CLASS_ROUTES, handlePilotClassRequest } from "./pilot-classes.mjs";
+// 2026-12-28 과거 오판 사례(#638~#643)의 고정 재현물 — CI 회귀가 돌린다.
+import { REGRESSION_ROUTES, handleRegressionRequest } from "./regressions.mjs";
 
 const SHELL = (title, body, extraHead = "") => `<!doctype html>
 <html lang="ko">
@@ -349,11 +351,12 @@ const ROUTES = {
   "/login-app": LOGIN_APP,
   ...INTENT_MISMATCH_ROUTES,
   ...PILOT_CLASS_ROUTES,
+  ...REGRESSION_ROUTES,
 };
 
 export default {
   async fetch(request) {
-    const special = await handlePilotClassRequest(request);
+    const special = (await handlePilotClassRequest(request)) ?? (await handleRegressionRequest(request));
     if (special) return special;
     const { pathname } = new URL(request.url);
     const html = ROUTES[pathname];

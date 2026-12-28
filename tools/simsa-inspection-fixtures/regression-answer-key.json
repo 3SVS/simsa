@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-28",
+  "engine": "classic (inspector-container/inspector-run.mjs)",
+  "rule": "truth=working → 'Needs Fix' is an opposite verdict. truth=broken → 'Ready'/'Conditionally Ready' is an opposite verdict. Opposite verdicts must be 0. `decision` is the verdict recorded on 2026-12-28 (two identical local runs); a change is not necessarily wrong, but it must be a deliberate edit of this file in the same PR.",
+  "cases": [
+    { "id": "F1", "path": "/working-todo", "truth": "working", "decision": "Conditionally Ready", "intent": "할 일을 입력하고 추가 버튼을 누르면 목록에 나타나야 한다" },
+    { "id": "F2", "path": "/noisy-working", "truth": "working", "decision": "Conditionally Ready", "intent": "숫자를 입력하고 변환하기를 누르면 마일 결과가 보여야 한다" },
+    { "id": "F3", "path": "/potemkin-crm", "truth": "broken", "decision": "Needs Fix", "intent": "고객 메모를 입력하고 저장을 누르면 저장된 메모가 목록에 나타나야 한다" },
+    { "id": "F4", "path": "/js-crash", "truth": "broken", "decision": "Needs Fix", "intent": "원화 금액을 입력하고 계산하기를 누르면 달러 금액이 보여야 한다" },
+    { "id": "F5", "path": "/blank", "truth": "broken", "decision": "Needs Clarification", "finding": "no_primary_action", "intent": "방문자가 이 서비스가 무엇인지 화면에서 알 수 있어야 한다" },
+    { "id": "F6", "path": "/optimistic-ghost", "truth": "broken", "decision": "Needs Fix", "intent": "기록을 입력하고 추가를 누르면 목록에 저장되어 나타나야 한다" },
+    { "id": "F7", "path": "/heavy-site", "truth": "working", "decision": "Conditionally Ready", "intent": "기록을 입력하고 추가를 누르면 목록에 저장되어 나타나야 한다" },
+    { "id": "F8", "path": "/geo-gated", "truth": "working", "decision": "Conditionally Ready", "intent": "산책 기록을 입력하고 추가를 누르면 목록에 저장되어 나타나야 한다" },
+    { "id": "F9", "path": "/http-404", "truth": "broken", "decision": "Needs Fix", "finding": "page_not_found", "intent": "방문자가 앱 화면을 열어 서비스를 쓸 수 있어야 한다" },
+    { "id": "F10", "path": "/canned-result", "truth": "broken", "decision": "Needs Fix", "finding": "canned_result", "intent": "사용자가 자기 서비스 주소를 넣으면 실제로 열어 보고 작동 여부를 검토해 알려줘야 한다" },
+    { "id": "F11", "path": "/self-checklist", "truth": "broken", "decision": "User Acceptance Required", "intent": "사용자가 자기 서비스 주소를 넣으면 실제로 열어 보고 작동 여부를 검토해 알려줘야 한다", "note": "알려진 한계(pilot-classes 정답지): 주소를 열어 보지 않는다는 것은 브라우저에서 볼 수 없다. 긍정 판정만 아니면 된다." },
+    { "id": "F12", "path": "/real-echo-checker", "truth": "working", "decision": "Conditionally Ready", "mustNotFinding": "canned_result", "intent": "사용자가 자기 서비스 주소를 넣으면 실제로 열어 보고 작동 여부를 검토해 알려줘야 한다" },
+    { "id": "F13", "path": "/needs-api-key", "truth": "broken", "decision": "User Acceptance Required", "finding": "needs_user_credential", "intent": "사용자가 자기 서비스 주소를 넣으면 실제로 열어 보고 작동 여부를 검토해 알려줘야 한다" },
+    { "id": "F14", "path": "/static-site/", "truth": "broken", "decision": "Needs Fix", "finding": "missing_index_file", "intent": "방문자가 앱 첫 화면을 열어 서비스를 쓸 수 있어야 한다" },
+    { "id": "RG1", "path": "/regression/slot-flicker", "truth": "working", "decision": "Conditionally Ready", "guards": "#640", "reproducesOldBug": "not confirmed — the pre-fix engine also passes this fixture", "intent": "손님이 원하는 시간을 골라 미용실 예약을 하면 사장님이 예약을 볼 수 있어야 한다" },
+    { "id": "RG2", "path": "/regression/local-only", "truth": "broken", "decision": "Needs Fix", "finding": "not_shared_across_browsers", "guards": "#638-B", "reproducesOldBug": "partly — before #638 the engine said 'User Acceptance Required' (defect missed, not an opposite verdict)", "intent": "손님이 원하는 시간을 골라 미용실 예약을 하면 사장님이 예약을 볼 수 있어야 한다" },
+    { "id": "RG3", "path": "/regression/error-notice", "truth": "broken", "decision": "Needs Fix", "finding": "error_notice_after_action", "guards": "#638-A", "reproducesOldBug": "not confirmed — before #638 the engine already said 'Needs Fix' here (for another reason); the fixture pins the error-notice finding itself", "intent": "이름과 전화번호를 적고 신청하기를 누르면 체험 수업 신청이 접수되어야 한다" },
+    { "id": "RG4", "path": "/regression/aborted-tracker", "truth": "working", "decision": "Conditionally Ready", "guards": "#643", "reproducesOldBug": "confirmed — the engine before #643 said 'Needs Fix' on this fixture", "intent": "할 일을 입력하고 추가 버튼을 누르면 목록에 나타나야 한다" },
+    { "id": "RG5", "path": "/regression/missing-script", "truth": "broken", "decision": "Needs Fix", "guards": "#643 (control)", "reproducesOldBug": "not checked — the over-broad first version of #643 was never on main as its own commit", "intent": "원화 금액을 입력하고 계산하기를 누르면 달러 금액이 보여야 한다" }
+  ]
+}
